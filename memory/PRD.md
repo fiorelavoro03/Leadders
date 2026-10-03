@@ -1,0 +1,48 @@
+# PRD — Leadders
+
+## Problem Statement (originale)
+Consulente finanziario (cessione del quinto, Italia). Costruire "Leadders": il primo sistema
+creditizio regolamentato, trasparente e GDPR-compliant per qualificare lead sulla cessione del
+quinto, trasformando il mercato grigio dei lead in un'infrastruttura legale, tracciabile e tutelata.
+Tagline: "Noi non vendiamo lead. Costruiamo il primo sistema in cui ogni contatto tra cittadino e
+credito avviene con consenso esplicito, valutazione trasparente e tutela garantita."
+
+## User Choices
+- MVP: quiz pubblico + dashboard CRM interna (entrambi)
+- Scoring/KO: completamente automatico secondo le regole del documento
+- Integrazioni esterne (GHL, CCIAA/Cerved, webhook): rinviate a fase successiva (standalone ora)
+- Autenticazione: nessuna per ora
+- Lingua/brand: italiano, "Leadders". Loghi utente: non ancora caricati (placeholder Scale icon)
+
+## Architecture
+- Backend: FastAPI + MongoDB (motor). Motore deterministico in `/app/backend/scoring.py`.
+  Endpoints: POST/GET/PATCH/DELETE `/api/leads`, `/api/stats`, `/api/pipeline`.
+- Frontend: React 19 + Tailwind + shadcn/ui + framer-motion.
+  - `/` Landing istituzionale (navy/oro) + Quiz Cialdini 8 step + schermata esito.
+  - `/dashboard` CRM dark: KPI, pipeline kanban 10 stage, elenco lead, drawer dettaglio.
+
+## Personas
+- Cittadino: compila il quiz, riceve esito trasparente ed empatico.
+- Consulente: gestisce i lead qualificati dalla dashboard CRM.
+
+## Core Requirements (static)
+- Soglie: netto min 700€, residuo vitale 611,87€, quinto max 20%, rata min 50€.
+- Score categoriale 0-10 (Militare 10, Pubblico 9/8, Para-pub 7, Pensionato 9, Privato per
+  dimensione+area, Cassa Edile/micro<5 = KO).
+- Score assicurativo 0-100 con detrazioni e sblocco oblio oncologico; KO duri.
+- Routing esito: qualificato / consolidamento / ad-agio (incubatore) / ko.
+- Consenso GDPR esplicito obbligatorio (doppio check).
+
+## Implemented (2026-06-03)
+- Motore di scoring completo e verificato (4 percorsi esito) — 16/16 test backend.
+- Quiz pubblico 8 step con principi di Cialdini, sub-domande condizionate, GDPR gate.
+- Schermata esito con badge, score, simulazione rata/residuo, motivi KO.
+- Dashboard CRM: KPI, pipeline kanban 10 stage, elenco lead con ricerca/filtro, drawer dettaglio
+  (score, detrazioni, tag automatici, cambio stage con storico, note consulente, elimina).
+
+## Backlog / Prossimi passi (P0/P1/P2)
+- P1: Integrazione GHL (tag, custom fields, workflow WF-01..WF-10) e webhook CCIAA/Cerved.
+- P1: Autenticazione consulente (quando richiesta).
+- P2: Sistema referral, nurturing automatizzato, sub-domande militare (corpo) e CIG date complete.
+- P2: Caricamento loghi brand utente.
+- P2: Export CSV / reportistica, drag-and-drop pipeline.

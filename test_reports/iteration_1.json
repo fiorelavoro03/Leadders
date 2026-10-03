@@ -1,0 +1,32 @@
+{
+  "summary": "End-to-end testing of Leadders app completed. 16/16 backend pytest tests pass. UI quiz (Militare→QUALIFICATO), GDPR gate, dashboard KPIs, pipeline tab, lead list, lead detail drawer, stage change, note save, and history all work correctly.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Dashboard LeadDetail drawer", "issues": ["Radix DialogContent missing DialogTitle / aria-describedby — accessibility console warnings (non-blocking)"]}
+    ]
+  },
+  "test_report_links": [
+    "/app/backend/tests/backend_test.py",
+    "/app/test_reports/pytest/pytest_results.xml"
+  ],
+  "action_items": [
+    "Minor: review request spec mentions KPI testids 'kpi-tasso/valore/qualificati' but code uses 'kpi-rate/value/qualified'. Either is fine — all 4 KPI cards render correctly with values. Align naming if spec is strict.",
+    "Optional: wrap LeadDetail Sheet/Dialog with VisuallyHidden DialogTitle+Description to silence Radix a11y warnings."
+  ],
+  "critical_code_review_comments": [
+    "scoring.py and server.py are clean, deterministic, well-structured.",
+    "MongoDB _id properly excluded via serialize().",
+    "Pydantic validation + 400/404 error codes in place.",
+    "History log appended on stage change (good traceability)."
+  ],
+  "updated_files": ["/app/backend/tests/backend_test.py"],
+  "success_rate": {"backend": "100% (16/16)", "frontend": "100% core flows"},
+  "test_credentials": "N/A (no auth, open access app)",
+  "seed_data_creation": "Created several TEST_* leads via UI/API during flows; one deleted via DELETE test, others remain (prefix TEST so easy cleanup).",
+  "retest_needed": false,
+  "main_agent_can_self_test": true,
+  "context_for_next_testing_agent": "Backend fully covered by /app/backend/tests/backend_test.py (all 4 esito routes, CRUD, stats, pipeline, GDPR gate, stage history). Frontend quiz 8-step flow + dashboard tabs + drawer verified. Only minor a11y warnings for DialogContent."
+}
