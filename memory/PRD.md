@@ -73,6 +73,9 @@ credito avviene con consenso esplicito, valutazione trasparente e tutela garanti
 - Dominio leadders.it collegato: fix API same-origin (api.js) + CORS echo origin (server.py).
 - Test: 69/69 pytest (helper full_login con TOTP).
 
+- Branding condivisione link (2026-10-03): title/meta description/Open Graph/Twitter card con logo Leadders (og-image.jpg 1200x630),
+  favicon/apple-touch-icon/manifest, lang=it. Test iteration_6.
+
 ## Backlog / Prossimi passi (P0/P1/P2)
 - P1: Vista "Oggi", attività/follow-up per lead, email al consulente a nuovo lead, drag&drop pipeline, nurturing KO.
 - P1: Inserire credenziali Twilio e token Openapi.it reali (utente) e verificare invii.
