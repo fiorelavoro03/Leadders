@@ -247,9 +247,9 @@ async def settings_test_email(current=Depends(require_admin)):
             html=notifications.email_template("Notifiche attive", [
                 "Questa è un'email di prova inviata dal CRM Leadders.",
                 "I richiami di rinnovo verranno inviati a questo indirizzo."]))
+        return {"ok": True, "to": to, "id": mid}
     except Exception as e:
         raise HTTPException(status_code=502, detail=f"Invio email non riuscito: {str(e)[:200]}")
-    return {"ok": True, "to": to, "id": mid}
 
 
 @api_router.post("/settings/test-sms")
@@ -259,9 +259,9 @@ async def settings_test_sms(current=Depends(require_admin)):
         raise HTTPException(status_code=400, detail="Inserisci il telefono del consulente")
     try:
         sid = await notifications.send_sms(cfg, cfg["telefono_consulente"], "Leadders: test SMS richiami attivo.")
+        return {"ok": True, "sid": sid}
     except Exception as e:
         raise HTTPException(status_code=502, detail=str(e)[:300])
-    return {"ok": True, "sid": sid}
 
 
 @api_router.post("/settings/test-infocamere")

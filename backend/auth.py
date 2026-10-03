@@ -57,24 +57,30 @@ async def seed_admin(db):
                                   {"$set": {"password_hash": hash_password(password)}})
 
 
+def _expired(rec) -> bool:
+    locked_until = rec.get("locked_until")
+    return bool(locked_until) and datetime.now(timezone.utc) >= datetime.fromisoformat(locked_until)
+
+
 async def check_lockout(db, identifier: str) -> bool:
     rec = await db.login_attempts.find_one({"identifier": identifier})
     if not rec:
         return False
-    if rec.get("count", 0) >= MAX_FAILED:
-        locked_until = rec.get("locked_until")
-        if locked_until and datetime.now(timezone.utc) < datetime.fromisoformat(locked_until):
-            return True
-    return False
+    if _expired(rec):
+        await db.login_attempts.delete_one({"identifier": identifier})
+        return False
+    return rec.get("count", 0) >= MAX_FAILED and bool(rec.get("locked_until"))
 
 
 async def record_failed(db, identifier: str):
     rec = await db.login_attempts.find_one({"identifier": identifier})
+    if rec and _expired(rec):
+        rec = None
     count = (rec.get("count", 0) if rec else 0) + 1
     update = {"count": count}
     if count >= MAX_FAILED:
         update["locked_until"] = (datetime.now(timezone.utc) + timedelta(minutes=LOCKOUT_MIN)).isoformat()
-    await db.login_attempts.update_one({"identifier": identifier}, {"$set": update}, upsert=True)
+    await db.login_attempts.replace_one({"identifier": identifier}, {"identifier": identifier, **update}, upsert=True)
 
 
 async def clear_attempts(db, identifier: str):

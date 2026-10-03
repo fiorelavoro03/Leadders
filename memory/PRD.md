@@ -61,6 +61,9 @@ credito avviene con consenso esplicito, valutazione trasparente e tutela garanti
   fallback stima AI. Endpoint test: /api/settings/test-email, test-sms, test-infocamere.
 - Anteprima live della landing nel tab Impostazioni (`LandingPreview.jsx`).
 - Test: iteration_5 (66/67; 1 flaky lockout pre-esistente).
+- Code review 2 (2026-10-03): fix reale lockout login (il contatore tentativi non si azzerava mai dopo i 15 min → account
+  "nonexistent" bloccato per sempre); password di test generata, non hardcoded; return dentro try in test-email/sms.
+  Falsi positivi non applicati: XSS (DOMPurify già attivo), `is False` (intenzionale: None≠False), dipendenze hook. 67/67 test.
 
 ## Backlog / Prossimi passi (P0/P1/P2)
 - P1: Inserire credenziali Twilio e token Openapi.it reali (utente) e verificare invii.
