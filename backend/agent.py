@@ -133,7 +133,7 @@ async def extract_data(history):
     try:
         return json.loads(_clean_json(resp))
     except Exception as e:
-        logger.error(f"Extraction parse error: {e} -- raw: {resp}")
+        logger.error(f"Extraction parse error: {e}")
         return {}
 
 

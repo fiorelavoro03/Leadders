@@ -1,17 +1,21 @@
-from fastapi import FastAPI, APIRouter, HTTPException, Request, Response
+from fastapi import FastAPI, APIRouter, HTTPException, Request, Response, Depends
+from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
 from dotenv import load_dotenv
 from starlette.middleware.cors import CORSMiddleware
 from motor.motor_asyncio import AsyncIOMotorClient
 import os
+import time
 import logging
 from pathlib import Path
 from pydantic import BaseModel, Field, ConfigDict
 from typing import List, Optional, Any, Dict
 import uuid
 from datetime import datetime, timezone
+import jwt as pyjwt
 
 import scoring
 import agent
+import auth
 
 ROOT_DIR = Path(__file__).parent
 load_dotenv(ROOT_DIR / '.env')
@@ -23,6 +27,40 @@ db = client[os.environ['DB_NAME']]
 app = FastAPI(title="Leadders API")
 api_router = APIRouter(prefix="/api")
 logger = logging.getLogger(__name__)
+security = HTTPBearer(auto_error=False)
+
+
+async def get_current_user(credentials: Optional[HTTPAuthorizationCredentials] = Depends(security)):
+    if not credentials or not credentials.credentials:
+        raise HTTPException(status_code=401, detail="Non autenticato")
+    try:
+        payload = auth.decode_token(credentials.credentials)
+        if payload.get("type") != "access":
+            raise HTTPException(status_code=401, detail="Token non valido")
+    except pyjwt.ExpiredSignatureError:
+        raise HTTPException(status_code=401, detail="Sessione scaduta")
+    except pyjwt.InvalidTokenError:
+        raise HTTPException(status_code=401, detail="Token non valido")
+    user = await db.users.find_one({"email": payload.get("email")})
+    if not user:
+        raise HTTPException(status_code=401, detail="Utente non trovato")
+    return {"email": user["email"], "name": user.get("name"), "role": user.get("role")}
+
+
+# ---- Rate limiter in-memory (per IP) per endpoint pubblici ----
+_rate_buckets: Dict[str, list] = {}
+
+
+def rate_limit(request: Request, key: str, limit: int, window: int):
+    xff = request.headers.get("x-forwarded-for", "")
+    ip = xff.split(",")[0].strip() if xff else (request.client.host if request.client else "anon")
+    now = time.time()
+    bucket_key = f"{key}:{ip}"
+    hits = [t for t in _rate_buckets.get(bucket_key, []) if now - t < window]
+    if len(hits) >= limit:
+        raise HTTPException(status_code=429, detail="Troppe richieste, riprova tra poco.")
+    hits.append(now)
+    _rate_buckets[bucket_key] = hits
 
 
 def now_iso():
@@ -77,7 +115,35 @@ class NoteUpdate(BaseModel):
 
 class ChatMessage(BaseModel):
     session_id: str
-    text: str
+    text: str = Field(..., min_length=1, max_length=2000)
+
+
+class LoginRequest(BaseModel):
+    email: str
+    password: str
+
+
+# ---------- Auth ----------
+@api_router.post("/auth/login")
+async def login(payload: LoginRequest, request: Request):
+    email = payload.email.strip().lower()
+    xff = request.headers.get("x-forwarded-for", "")
+    ip = xff.split(",")[0].strip() if xff else (request.client.host if request.client else "anon")
+    identifier = f"{ip}:{email}"
+    if await auth.check_lockout(db, identifier):
+        raise HTTPException(status_code=429, detail="Troppi tentativi falliti. Riprova tra 15 minuti.")
+    user = await db.users.find_one({"email": email})
+    if not user or not auth.verify_password(payload.password, user["password_hash"]):
+        await auth.record_failed(db, identifier)
+        raise HTTPException(status_code=401, detail="Email o password non corretti")
+    await auth.clear_attempts(db, identifier)
+    token = auth.create_access_token(str(user.get("_id")), user["email"])
+    return {"token": token, "user": {"email": user["email"], "name": user.get("name"), "role": user.get("role")}}
+
+
+@api_router.get("/auth/me")
+async def me(current=Depends(get_current_user)):
+    return current
 
 
 # ---------- Health ----------
@@ -88,7 +154,8 @@ async def root():
 
 # ---------- Chat agente AI ----------
 @api_router.post("/chat/start")
-async def chat_start():
+async def chat_start(request: Request):
+    rate_limit(request, "chat_start", limit=10, window=60)
     session_id = str(uuid.uuid4())
     history = [{"role": "assistant", "content": agent.GREETING}]
     await db.chat_sessions.insert_one({
@@ -161,6 +228,7 @@ async def _finalize(session, history, meta=None):
 
 @api_router.post("/chat/message")
 async def chat_message(payload: ChatMessage, request: Request):
+    rate_limit(request, "chat_message", limit=40, window=300)
     session = await db.chat_sessions.find_one({"id": payload.session_id})
     if not session:
         raise HTTPException(status_code=404, detail="Sessione non trovata")
@@ -192,7 +260,7 @@ async def chat_message(payload: ChatMessage, request: Request):
 
 # ---------- Lead CRUD ----------
 @api_router.get("/leads")
-async def list_leads(esito: Optional[str] = None, stage: Optional[str] = None):
+async def list_leads(esito: Optional[str] = None, stage: Optional[str] = None, current=Depends(get_current_user)):
     query: Dict[str, Any] = {}
     if esito:
         query["esito_algoritmo"] = esito
@@ -203,7 +271,7 @@ async def list_leads(esito: Optional[str] = None, stage: Optional[str] = None):
 
 
 @api_router.get("/leads/{lead_id}")
-async def get_lead(lead_id: str):
+async def get_lead(lead_id: str, current=Depends(get_current_user)):
     doc = await db.leads.find_one({"id": lead_id})
     if not doc:
         raise HTTPException(status_code=404, detail="Lead non trovato")
@@ -211,7 +279,7 @@ async def get_lead(lead_id: str):
 
 
 @api_router.patch("/leads/{lead_id}/stage")
-async def update_stage(lead_id: str, payload: StageUpdate):
+async def update_stage(lead_id: str, payload: StageUpdate, current=Depends(get_current_user)):
     if payload.pipeline_stage not in scoring.PIPELINE_STAGES:
         raise HTTPException(status_code=400, detail="Stage non valido")
     doc = await db.leads.find_one({"id": lead_id})
@@ -226,7 +294,7 @@ async def update_stage(lead_id: str, payload: StageUpdate):
 
 
 @api_router.patch("/leads/{lead_id}/note")
-async def update_note(lead_id: str, payload: NoteUpdate):
+async def update_note(lead_id: str, payload: NoteUpdate, current=Depends(get_current_user)):
     doc = await db.leads.find_one({"id": lead_id})
     if not doc:
         raise HTTPException(status_code=404, detail="Lead non trovato")
@@ -236,7 +304,7 @@ async def update_note(lead_id: str, payload: NoteUpdate):
 
 
 @api_router.delete("/leads/{lead_id}")
-async def delete_lead(lead_id: str):
+async def delete_lead(lead_id: str, current=Depends(get_current_user)):
     res = await db.leads.delete_one({"id": lead_id})
     if res.deleted_count == 0:
         raise HTTPException(status_code=404, detail="Lead non trovato")
@@ -244,7 +312,7 @@ async def delete_lead(lead_id: str):
 
 
 @api_router.get("/stats")
-async def stats():
+async def stats(current=Depends(get_current_user)):
     docs = await db.leads.find({}).to_list(5000)
     total = len(docs)
     qualificati = sum(1 for d in docs if d.get("esito_algoritmo") == "qualificato")
@@ -267,7 +335,7 @@ async def stats():
 
 
 @api_router.get("/pipeline")
-async def pipeline():
+async def pipeline(current=Depends(get_current_user)):
     docs = await db.leads.find({}).sort("created_at", -1).to_list(2000)
     board = {s: [] for s in scoring.PIPELINE_STAGES}
     for d in docs:
@@ -279,25 +347,32 @@ async def pipeline():
 
 # ---------- Registro consensi GDPR ----------
 @api_router.get("/consents")
-async def list_consents():
+async def list_consents(current=Depends(get_current_user)):
     docs = await db.consent_log.find({}).sort("timestamp", -1).to_list(5000)
     return [serialize(d) for d in docs]
 
 
 @api_router.get("/consents/export")
-async def export_consents():
+async def export_consents(current=Depends(get_current_user)):
     docs = await db.consent_log.find({}).sort("timestamp", -1).to_list(5000)
     import csv
     import io
+
+    def csv_safe(v):
+        s = "" if v is None else str(v)
+        if s and s[0] in ("=", "+", "-", "@", "\t", "\r"):
+            return "'" + s
+        return s
+
     buf = io.StringIO()
     writer = csv.writer(buf)
     writer.writerow(["timestamp", "nome", "email", "telefono", "consenso", "versione", "ip", "user_agent", "lead_id", "testo"])
     for d in docs:
-        writer.writerow([
+        writer.writerow([csv_safe(x) for x in [
             d.get("timestamp", ""), d.get("nome", ""), d.get("email", ""), d.get("telefono", ""),
             "SI" if d.get("consenso") else "NO", d.get("versione", ""), d.get("ip", ""),
             d.get("user_agent", ""), d.get("lead_id", ""), d.get("testo", ""),
-        ])
+        ]])
     return Response(
         content=buf.getvalue(),
         media_type="text/csv",
@@ -317,6 +392,12 @@ app.add_middleware(
 
 logging.basicConfig(level=logging.INFO,
                     format='%(asctime)s - %(name)s - %(levelname)s - %(message)s')
+
+
+@app.on_event("startup")
+async def startup():
+    await auth.ensure_indexes(db)
+    await auth.seed_admin(db)
 
 
 @app.on_event("shutdown")

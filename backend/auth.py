@@ -1,0 +1,81 @@
+"""Autenticazione JWT consulente Leadders."""
+import os
+import jwt
+import bcrypt
+from datetime import datetime, timezone, timedelta
+
+JWT_ALGORITHM = "HS256"
+ACCESS_TTL_HOURS = 12
+MAX_FAILED = 5
+LOCKOUT_MIN = 15
+
+
+def hash_password(password: str) -> str:
+    return bcrypt.hashpw(password.encode("utf-8"), bcrypt.gensalt()).decode("utf-8")
+
+
+def verify_password(plain: str, hashed: str) -> bool:
+    try:
+        return bcrypt.checkpw(plain.encode("utf-8"), hashed.encode("utf-8"))
+    except Exception:
+        return False
+
+
+def _secret() -> str:
+    return os.environ["JWT_SECRET"]
+
+
+def create_access_token(user_id: str, email: str) -> str:
+    payload = {
+        "sub": user_id, "email": email, "type": "access",
+        "exp": datetime.now(timezone.utc) + timedelta(hours=ACCESS_TTL_HOURS),
+    }
+    return jwt.encode(payload, _secret(), algorithm=JWT_ALGORITHM)
+
+
+def decode_token(token: str) -> dict:
+    return jwt.decode(token, _secret(), algorithms=[JWT_ALGORITHM])
+
+
+async def ensure_indexes(db):
+    await db.users.create_index("email", unique=True)
+    await db.login_attempts.create_index("identifier")
+
+
+async def seed_admin(db):
+    email = os.environ.get("ADMIN_EMAIL", "admin@leadders.it").lower()
+    password = os.environ.get("ADMIN_PASSWORD", "changeme123")
+    existing = await db.users.find_one({"email": email})
+    if existing is None:
+        await db.users.insert_one({
+            "email": email, "password_hash": hash_password(password),
+            "name": "Consulente Admin", "role": "admin",
+            "created_at": datetime.now(timezone.utc).isoformat(),
+        })
+    elif not verify_password(password, existing["password_hash"]):
+        await db.users.update_one({"email": email},
+                                  {"$set": {"password_hash": hash_password(password)}})
+
+
+async def check_lockout(db, identifier: str) -> bool:
+    rec = await db.login_attempts.find_one({"identifier": identifier})
+    if not rec:
+        return False
+    if rec.get("count", 0) >= MAX_FAILED:
+        locked_until = rec.get("locked_until")
+        if locked_until and datetime.now(timezone.utc) < datetime.fromisoformat(locked_until):
+            return True
+    return False
+
+
+async def record_failed(db, identifier: str):
+    rec = await db.login_attempts.find_one({"identifier": identifier})
+    count = (rec.get("count", 0) if rec else 0) + 1
+    update = {"count": count}
+    if count >= MAX_FAILED:
+        update["locked_until"] = (datetime.now(timezone.utc) + timedelta(minutes=LOCKOUT_MIN)).isoformat()
+    await db.login_attempts.update_one({"identifier": identifier}, {"$set": update}, upsert=True)
+
+
+async def clear_attempts(db, identifier: str):
+    await db.login_attempts.delete_one({"identifier": identifier})

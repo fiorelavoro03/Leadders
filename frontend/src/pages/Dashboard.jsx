@@ -1,7 +1,7 @@
 import { useState, useEffect, useCallback } from "react";
 import { Link } from "react-router-dom";
 import {
-  Users, Target, Wallet, Clock, Search, Filter, ArrowLeft, Inbox, ShieldCheck, Download,
+  Users, Target, Wallet, Clock, Search, Filter, ArrowLeft, Inbox, ShieldCheck, Download, LogOut,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -10,9 +10,10 @@ import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import {
   Select, SelectTrigger, SelectValue, SelectContent, SelectItem,
 } from "@/components/ui/select";
-import { getStats, listLeads, getPipeline, listConsents, exportConsentsUrl } from "@/lib/api";
+import { getStats, listLeads, getPipeline, listConsents, exportConsents } from "@/lib/api";
 import LeadDetail from "@/components/LeadDetail";
 import { LOGO } from "@/lib/brand";
+import { useAuth } from "@/lib/auth";
 
 const fmt = (n) => new Intl.NumberFormat("it-IT", { style: "currency", currency: "EUR", maximumFractionDigits: 0 }).format(n || 0);
 
@@ -25,6 +26,7 @@ const ESITO_BADGE = {
 const ESITO_LABEL = { qualificato: "Qualificato", consolidamento: "Consolidamento", "ad-agio": "Incubatore", ko: "Non Fattibile" };
 
 export default function Dashboard() {
+  const { user, signOut } = useAuth();
   const [stats, setStats] = useState(null);
   const [leads, setLeads] = useState([]);
   const [board, setBoard] = useState(null);
@@ -52,6 +54,16 @@ export default function Dashboard() {
     return `${c.nome} ${c.email} ${c.telefono}`.toLowerCase().includes(search.toLowerCase());
   });
 
+  const downloadConsents = async () => {
+    const blob = await exportConsents();
+    const url = window.URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "registro_consensi_gdpr.csv";
+    a.click();
+    window.URL.revokeObjectURL(url);
+  };
+
   return (
     <div className="min-h-screen bg-background dark">
       <div className="bg-slate-950 min-h-screen text-slate-100">
@@ -62,9 +74,16 @@ export default function Dashboard() {
               <img src={LOGO} alt="Leadders" className="h-8 w-auto brightness-0 invert" />
               <span className="text-slate-400 text-sm border-l border-white/20 pl-3">CRM Consulente</span>
             </div>
-            <Button data-testid="back-home-link" asChild variant="ghost" size="sm" className="gap-2 text-slate-300 hover:text-white">
-              <Link to="/"><ArrowLeft className="h-4 w-4" /> Landing</Link>
-            </Button>
+            <div className="flex items-center gap-2">
+              <span className="hidden sm:inline text-sm text-slate-400 mr-1">{user?.email}</span>
+              <Button data-testid="back-home-link" asChild variant="ghost" size="sm" className="gap-2 text-slate-300 hover:text-white">
+                <Link to="/"><ArrowLeft className="h-4 w-4" /> Landing</Link>
+              </Button>
+              <Button data-testid="logout-button" onClick={signOut} variant="ghost" size="sm"
+                className="gap-2 text-slate-300 hover:text-white">
+                <LogOut className="h-4 w-4" /> Esci
+              </Button>
+            </div>
           </div>
         </header>
 
@@ -192,9 +211,9 @@ export default function Dashboard() {
                   <ShieldCheck className="h-5 w-5 text-emerald-400" />
                   <span className="text-sm">Registro consensi tracciato e immutabile — {consents.length} record</span>
                 </div>
-                <Button data-testid="export-consents-button" asChild size="sm"
+                <Button data-testid="export-consents-button" onClick={downloadConsents} size="sm"
                   className="gap-2 bg-accent hover:bg-accent/90 text-white">
-                  <a href={exportConsentsUrl()}><Download className="h-4 w-4" /> Esporta CSV</a>
+                  <Download className="h-4 w-4" /> Esporta CSV
                 </Button>
               </div>
               <div className="rounded-xl border border-white/10 overflow-hidden">

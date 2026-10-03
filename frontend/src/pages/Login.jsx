@@ -1,0 +1,82 @@
+import { useState, useEffect } from "react";
+import { useNavigate } from "react-router-dom";
+import { motion } from "framer-motion";
+import { Scale, Lock, Loader2, ShieldCheck } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { useAuth } from "@/lib/auth";
+import { LOGO } from "@/lib/brand";
+import { toast } from "sonner";
+
+const formatErr = (detail) => {
+  if (!detail) return "Accesso non riuscito. Riprova.";
+  if (typeof detail === "string") return detail;
+  if (Array.isArray(detail)) return detail.map((e) => e?.msg || JSON.stringify(e)).join(" ");
+  return String(detail);
+};
+
+export default function Login() {
+  const { user, ready, signIn } = useAuth();
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [loading, setLoading] = useState(false);
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    if (ready && user) navigate("/dashboard", { replace: true });
+  }, [ready, user, navigate]);
+
+  const submit = async (e) => {
+    e.preventDefault();
+    setLoading(true);
+    try {
+      await signIn(email.trim(), password);
+      toast.success("Accesso effettuato");
+      navigate("/dashboard", { replace: true });
+    } catch (err) {
+      toast.error(formatErr(err?.response?.data?.detail));
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <div className="min-h-screen bg-slate-950 flex items-center justify-center p-4 grain">
+      <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4 }}
+        className="w-full max-w-md">
+        <div className="flex justify-center mb-8">
+          <img src={LOGO} alt="Leadders" className="h-10 w-auto brightness-0 invert" />
+        </div>
+        <div className="bg-slate-900 border border-white/10 rounded-2xl p-8 shadow-2xl">
+          <div className="flex items-center gap-2 mb-1">
+            <Lock className="h-5 w-5 text-accent" />
+            <h1 className="font-display text-xl font-bold text-white">Area Consulente</h1>
+          </div>
+          <p className="text-sm text-slate-400 mb-6">Accesso riservato ai consulenti autorizzati.</p>
+          <form onSubmit={submit} className="space-y-4">
+            <div>
+              <label className="text-xs font-bold uppercase tracking-wider text-slate-400">Email</label>
+              <Input data-testid="login-email" type="email" required value={email}
+                onChange={(e) => setEmail(e.target.value)} placeholder="nome@email.it"
+                className="mt-1 bg-slate-950 border-white/10 text-white" />
+            </div>
+            <div>
+              <label className="text-xs font-bold uppercase tracking-wider text-slate-400">Password</label>
+              <Input data-testid="login-password" type="password" required value={password}
+                onChange={(e) => setPassword(e.target.value)} placeholder="••••••••"
+                className="mt-1 bg-slate-950 border-white/10 text-white" />
+            </div>
+            <Button data-testid="login-submit" type="submit" disabled={loading}
+              className="w-full bg-accent hover:bg-accent/90 text-white gap-2">
+              {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <ShieldCheck className="h-4 w-4" />}
+              Accedi
+            </Button>
+          </form>
+        </div>
+        <p className="text-center text-xs text-slate-600 mt-6">
+          Leadders · CRM protetto · Dati trattati ai sensi del GDPR UE 2016/679
+        </p>
+      </motion.div>
+    </div>
+  );
+}
