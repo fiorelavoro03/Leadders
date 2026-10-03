@@ -51,9 +51,19 @@ credito avviene con consenso esplicito, valutazione trasparente e tutela garanti
   key React stabili al posto degli indici. Non applicati (volutamente): refactor complessità scoring.py (motore verificato,
   rischio regressione), "is None" (idiomatico Python, falso positivo), dipendenze hook (import di modulo stabili).
 
+## Implemented (2026-10-03, fase 2) — Richiami reali, scoring modulare, dati aziendali, anteprima
+- Richiami automatici: `reminders` creati a fine chat per ogni finanziamento (richiamo = 4 mesi prima del rinnovo).
+  Invio email via Emergent managed email (EMERGENT_EMAIL_KEY/EMAIL_FROM_NAME in backend/.env), SMS via Twilio REST
+  (credenziali in Impostazioni → Notifiche, token mascherato). Cron giornaliero 9:00 Europe/Rome in `.emergent/crons.yml`
+  → POST /api/cron/reminders (Bearer WEBHOOK_CRON_SECRET, idempotente su X-Webhook-Id). Tab "Richiami" nel CRM.
+- Scoring: logica in `scoring.py`, tabelle/regole in `scoring_rules.py`; golden test (80k casi) `tests/test_scoring_golden.py`.
+- Dati aziendali pluggable `company_data.py`: InfoCamere via Openapi.it (token in Impostazioni → Integrazioni),
+  fallback stima AI. Endpoint test: /api/settings/test-email, test-sms, test-infocamere.
+- Anteprima live della landing nel tab Impostazioni (`LandingPreview.jsx`).
+- Test: iteration_5 (66/67; 1 flaky lockout pre-esistente).
+
 ## Backlog / Prossimi passi (P0/P1/P2)
-- P0: Richiami automatici reali (Twilio SMS / Resend email) 4 mesi prima del rinnovo.
-- P1: Integrazione dati aziendali reali (Cerved / CCIAA) al posto della stima AI.
+- P1: Inserire credenziali Twilio e token Openapi.it reali (utente) e verificare invii.
 - P1: Integrazione GHL (tag, custom fields, workflow WF-01..WF-10) e webhook CCIAA/Cerved.
 - P1: Autenticazione consulente (quando richiesta).
 - P2: Sistema referral, nurturing automatizzato, sub-domande militare (corpo) e CIG date complete.

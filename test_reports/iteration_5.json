@@ -1,0 +1,40 @@
+{
+  "summary": "Added 20 new backend tests for new features (reminders CRUD + run-due RBAC + cron auth/idempotency, settings mask/preserve-secret, test-email/test-sms/test-infocamere, public hides secrets). Final: 66/67 pytest pass (1 known-flaky brute-force lockout test polluting IP state between runs — pre-existing). Frontend E2E on public URL: Reminders tab shows table, sync button triggers toast (3 reminders synced previously → idempotent 0 now), reminder-send-<id> dispatches with log, reminders-run-due-button visible for admin and executes OK. Settings tab live preview VERIFIED: typing in setting-landing-titolo_evidenziato updates preview-title instantly (preview showed 'Scopri in LIVE-TEST-123 ...'); typing in setting-chatbot-nome_assistente updates preview-assistant-name instantly. Notifiche switch + test-email/test-sms/test-infocamere buttons all present. test-sms with no Twilio shows error toast containing 'Twilio'. Public landing / and POST /api/chat/start still work (saluto returned, session_id present). Settings restored to defaults (titolo_evidenziato='60 secondi', nome_assistente='Assistente Leadders', twilio_token='', email_consulente='').",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "/api/auth/login", "issue": "test_login_wrong_password flakes with 429 instead of 401 due to IP-based brute-force lockout cross-run pollution (test_brute_force_lockout leaves the client IP locked for ~minutes). Pre-existing issue unrelated to this iteration."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [
+      {"flow": "Settings → Test buttons (email/sms/infocamere)", "issue": "runTest() calls saveSettings(data) BEFORE the test API — i.e. clicking any 'Test …' button silently persists every unsaved edit in the Settings panel (titolo, saluto, soglie, …). This can surprise an admin who was only experimenting with text/preview and then clicks 'Test SMS' to probe the integration. Suggest either: (a) only save notifiche/integrazioni sections, (b) require Salva first and show a hint, or (c) show an explicit toast 'Impostazioni salvate automaticamente prima del test'.", "affected_selectors": ["settings-test-email", "settings-test-sms", "settings-test-infocamere"]}
+    ],
+    "design_issues": []
+  },
+  "test_report_links": [
+    "/app/backend/tests/backend_test.py",
+    "/app/test_reports/pytest/pytest_results.xml"
+  ],
+  "action_items": [
+    "Consider changing SettingsPanel.runTest() to NOT silently save all unsaved fields; or scope the pre-test save to only notifiche/integrazioni so test buttons are side-effect minimal.",
+    "Optional: namespace brute-force rate-limit by (ip, email) rather than ip-only, or lower window, so test_login_wrong_password stops flaking after test_brute_force_lockout."
+  ],
+  "critical_code_review_comments": [
+    "SettingsPanel.runTest performs a full saveSettings(data) before each test call — unsaved edits leak into persistent config as a side effect of pressing Test buttons (confirmed during E2E).",
+    "site_settings._unmask only triggers when value starts with MASK ('••••••••'); empty-string overwrites real secret to empty. That matches 'restore' semantics in tests but note the UX: typing a single visible char deletes the stored secret entirely (same as any password field).",
+    "reminders.py uses MongoDB cursor without projection filter besides {_id:0} — fine for small collections; add indexes on reminders.lead_id and reminders.due_at/status for scalability.",
+    "cron/reminders returns 200 for duplicate webhook id (good, idempotent) and stores cron_runs row — no TTL index; collection will grow unbounded. Add TTL index on cron_runs.ts.",
+    "notifications.send_sms raises ValueError when Twilio not configured; server maps to 502. Semantically 503 (service dependency unavailable) or 400 (misconfig) would be more accurate; 502 implies upstream reached-but-failed. Not blocking.",
+    "SettingsPanel save button only visible for admin, but consulente can still edit the form locally (fields are not disabled) — save would fail with 403; harmless but minor UX polish."
+  ],
+  "updated_files": ["/app/backend/tests/backend_test.py"],
+  "success_rate": {"backend": "98.5% (66/67 — 1 flaky pre-existing)", "frontend": "100% all scripted flows"},
+  "test_credentials": "fiorelavoro03@gmail.com / jYPa9HkmZupC2P3H (admin). WEBHOOK_CRON_SECRET read from backend/.env.",
+  "seed_data_creation": "None persisted. Reminders present (3) are from pre-existing leads with rinnovi; sync is idempotent. Temporary consulente users created and immediately deleted. Settings restored to defaults after testing.",
+  "retest_needed": false,
+  "main_agent_can_self_test": true,
+  "context_for_next_testing_agent": "backend_test.py now has 67 tests. New sections: 'Reminders endpoints' (7 tests), 'Cron reminders' (3 tests), 'Settings notifiche/integrazioni masking' (3 tests), 'Settings test-email/sms/infocamere' (4 tests). Note: Cloudflare rewrites upstream 5xx bodies to HTML — do not call r.json() on expected 502 responses from public URL; assert on status_code only. WEBHOOK_CRON_SECRET is loaded from backend/.env at module level. If settings end up polluted during a failed run, PUT /api/settings with {landing:{titolo_evidenziato:'60 secondi'}, chatbot:{nome_assistente:'Assistente Leadders'}, notifiche:{twilio_token:'',telefono_consulente:'',email_consulente:''}, integrazioni:{openapi_token:''}} to restore.",
+  "rca of the issue": "N/A — all requested new features functional. Only minor UX improvement identified in SettingsPanel.runTest implicit auto-save."
+}

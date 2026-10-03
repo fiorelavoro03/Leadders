@@ -14,6 +14,7 @@ from dotenv import load_dotenv
 load_dotenv("/app/backend/.env")
 ADMIN_EMAIL = os.environ["ADMIN_EMAIL"]
 ADMIN_PASSWORD = os.environ["ADMIN_PASSWORD"]
+WEBHOOK_CRON_SECRET = os.environ["WEBHOOK_CRON_SECRET"]
 
 sys.path.insert(0, "/app/backend")
 import scoring  # noqa: E402
@@ -455,3 +456,193 @@ def test_delete_created_user(auth_sess):
     # Verify deletion
     users = auth_sess.get(f"{API}/users").json()
     assert not any(u["email"] in (TEST_USER_PW_EMAIL, TEST_USER_GO_EMAIL) for u in users)
+
+
+# ========================================================================
+# NEW: Reminders endpoints
+# ========================================================================
+def test_reminders_requires_auth(anon):
+    r = anon.get(f"{API}/reminders")
+    assert r.status_code in (401, 403)
+
+
+def test_reminders_list_authed(auth_sess):
+    r = auth_sess.get(f"{API}/reminders")
+    assert r.status_code == 200
+    assert isinstance(r.json(), list)
+
+
+def test_reminders_sync_idempotent(auth_sess):
+    r1 = auth_sess.post(f"{API}/reminders/sync")
+    assert r1.status_code == 200
+    assert "created" in r1.json()
+    r2 = auth_sess.post(f"{API}/reminders/sync")
+    assert r2.status_code == 200
+    # Second call should always be 0 (idempotent)
+    assert r2.json()["created"] == 0
+
+
+def test_reminders_send_404(auth_sess):
+    r = auth_sess.post(f"{API}/reminders/nonexistent-xyz/send")
+    assert r.status_code == 404
+
+
+def test_reminders_send_existing(auth_sess):
+    reminders_list = auth_sess.get(f"{API}/reminders").json()
+    if not reminders_list:
+        pytest.skip("no reminders in db to send")
+    rid = reminders_list[0]["id"]
+    r = auth_sess.post(f"{API}/reminders/{rid}/send")
+    assert r.status_code == 200
+    d = r.json()
+    assert d["status"] in ("sent", "failed")
+    assert isinstance(d["log"], list) and len(d["log"]) > 0
+
+
+def test_reminders_run_due_consulente_forbidden():
+    """Consulente must NOT be able to call run-due (admin only)."""
+    # Create a temp consulente
+    admin_token = requests.post(f"{API}/auth/login", json={"email": ADMIN_EMAIL, "password": ADMIN_PASSWORD}).json()["token"]
+    adm = requests.Session()
+    adm.headers.update({"Authorization": f"Bearer {admin_token}", "Content-Type": "application/json"})
+    tmp_email = "test_rbac_rundue@leadders.test"
+    tmp_pw = "Str0ngPass123!"
+    adm.delete(f"{API}/users/{tmp_email}")
+    cr = adm.post(f"{API}/users", json={"email": tmp_email, "name": "TEST RBAC", "role": "consulente", "password": tmp_pw})
+    assert cr.status_code == 200
+    try:
+        tok = requests.post(f"{API}/auth/login", json={"email": tmp_email, "password": tmp_pw}).json()["token"]
+        s = requests.Session()
+        s.headers.update({"Authorization": f"Bearer {tok}", "Content-Type": "application/json"})
+        r = s.post(f"{API}/reminders/run-due")
+        assert r.status_code == 403
+    finally:
+        adm.delete(f"{API}/users/{tmp_email}")
+
+
+def test_reminders_run_due_admin(auth_sess):
+    r = auth_sess.post(f"{API}/reminders/run-due")
+    assert r.status_code == 200
+    d = r.json()
+    assert "processed" in d and "sent" in d and "failed" in d
+
+
+# ========================================================================
+# NEW: Cron reminders endpoint
+# ========================================================================
+def test_cron_reminders_no_auth(anon):
+    r = anon.post(f"{API}/cron/reminders")
+    assert r.status_code == 401
+
+
+def test_cron_reminders_wrong_bearer(anon):
+    r = anon.post(f"{API}/cron/reminders", headers={"Authorization": "Bearer wrong-token-xyz"})
+    assert r.status_code == 401
+
+
+def test_cron_reminders_correct_bearer_idempotency(anon):
+    import uuid as _uuid
+    wid = str(_uuid.uuid4())
+    headers = {"Authorization": f"Bearer {WEBHOOK_CRON_SECRET}", "X-Webhook-Id": wid}
+    r1 = anon.post(f"{API}/cron/reminders", headers=headers)
+    assert r1.status_code == 200
+    d1 = r1.json()
+    assert d1.get("accepted") is True
+    assert d1.get("duplicate") is not True
+    # Repeat same X-Webhook-Id -> duplicate
+    r2 = anon.post(f"{API}/cron/reminders", headers=headers)
+    assert r2.status_code == 200
+    d2 = r2.json()
+    assert d2.get("accepted") is True
+    assert d2.get("duplicate") is True
+
+
+# ========================================================================
+# NEW: Settings notifiche / integrazioni masking
+# ========================================================================
+def test_settings_includes_notifiche_integrazioni(auth_sess):
+    r = auth_sess.get(f"{API}/settings")
+    assert r.status_code == 200
+    d = r.json()
+    assert "notifiche" in d
+    assert "integrazioni" in d
+    assert "twilio_token" in d["notifiche"]
+    assert "openapi_token" in d["integrazioni"]
+
+
+def test_settings_put_mask_and_preserve_secret(auth_sess):
+    # 1) Set a real secret value
+    r = auth_sess.put(f"{API}/settings", json={"notifiche": {"twilio_token": "ABCDEF123456"}})
+    assert r.status_code == 200
+    masked = r.json()["notifiche"]["twilio_token"]
+    assert masked.endswith("3456")
+    assert "ABCDEF" not in masked  # proper masking
+    assert "•" in masked or "*" in masked or masked.startswith("•")
+    # 2) PUT back with the masked value → secret must be preserved (not overwritten)
+    r2 = auth_sess.put(f"{API}/settings", json={"notifiche": {"twilio_token": masked}})
+    assert r2.status_code == 200
+    assert r2.json()["notifiche"]["twilio_token"].endswith("3456")
+    # Verify in GET too
+    r3 = auth_sess.get(f"{API}/settings")
+    assert r3.json()["notifiche"]["twilio_token"].endswith("3456")
+    # 3) PUT with a new clear value → overwrites
+    r4 = auth_sess.put(f"{API}/settings", json={"notifiche": {"twilio_token": "ZYXWVU987654"}})
+    assert r4.status_code == 200
+    assert r4.json()["notifiche"]["twilio_token"].endswith("7654")
+    # ---- Restore: clear secret ----
+    r5 = auth_sess.put(f"{API}/settings", json={"notifiche": {"twilio_token": "", "email_consulente": ""}})
+    assert r5.status_code == 200
+    assert r5.json()["notifiche"]["twilio_token"] == ""
+
+
+def test_settings_public_hides_notifiche_integrazioni(anon):
+    r = anon.get(f"{API}/settings/public")
+    assert r.status_code == 200
+    d = r.json()
+    assert "notifiche" not in d
+    assert "integrazioni" not in d
+
+
+# ========================================================================
+# NEW: Settings test-email / test-sms / test-infocamere
+# ========================================================================
+def test_settings_test_email_ok(auth_sess):
+    # Set a known safe recipient (resend sandbox)
+    auth_sess.put(f"{API}/settings", json={"notifiche": {"email_consulente": "delivered@resend.dev"}})
+    try:
+        r = auth_sess.post(f"{API}/settings/test-email")
+        assert r.status_code == 200, r.text
+        d = r.json()
+        assert d.get("ok") is True
+        assert d.get("to") == "delivered@resend.dev"
+    finally:
+        auth_sess.put(f"{API}/settings", json={"notifiche": {"email_consulente": ""}})
+
+
+def test_settings_test_sms_missing_phone(auth_sess):
+    # Ensure phone cleared
+    auth_sess.put(f"{API}/settings", json={"notifiche": {"telefono_consulente": ""}})
+    r = auth_sess.post(f"{API}/settings/test-sms")
+    assert r.status_code == 400
+
+
+def test_settings_test_sms_no_twilio(auth_sess):
+    # Phone present, Twilio NOT configured → expect 502 with 'Twilio non configurato'
+    auth_sess.put(f"{API}/settings", json={
+        "notifiche": {"telefono_consulente": "+393331234567", "twilio_sid": "", "twilio_token": "", "twilio_from": ""}
+    })
+    try:
+        r = auth_sess.post(f"{API}/settings/test-sms")
+        assert r.status_code == 502
+        # NOTE: Public URL is behind Cloudflare which rewrites upstream 5xx bodies
+        # to an HTML error page. Backend emits JSON detail "Twilio non configurato...",
+        # verifiable in backend logs; status code 502 is what we assert here.
+    finally:
+        auth_sess.put(f"{API}/settings", json={"notifiche": {"telefono_consulente": ""}})
+
+
+def test_settings_test_infocamere_missing_token(auth_sess):
+    # Ensure token empty
+    auth_sess.put(f"{API}/settings", json={"integrazioni": {"openapi_token": ""}})
+    r = auth_sess.post(f"{API}/settings/test-infocamere")
+    assert r.status_code == 400
