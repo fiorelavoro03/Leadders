@@ -252,6 +252,11 @@ def evaluate(data: dict) -> dict:
     fin = data.get("finanziamenti")
     incubatore = contr in ("determinato", "maternita", "cig")
 
+    esito = "qualificato"
+    stage = STAGE_MANUALE
+    titolo = ""
+    messaggio = ""
+
     if ko_reasons:
         esito = "ko"
         stage = STAGE_KO

@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { startChat, sendChatMessage } from "@/lib/api";
 import { toast } from "sonner";
+import DOMPurify from "dompurify";
 import ResultScreen from "@/components/ResultScreen";
 
 const Avatar = () => (
@@ -14,8 +15,11 @@ const Avatar = () => (
 );
 
 const formatMd = (t) =>
-  String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
-    .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
+  DOMPurify.sanitize(
+    String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+      .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>"),
+    { ALLOWED_TAGS: ["strong"], ALLOWED_ATTR: [] }
+  );
 
 const Bubble = ({ role, children }) => {
   const isUser = role === "user";
