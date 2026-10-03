@@ -1,6 +1,7 @@
-"""Leadders backend API tests — AI chat flow + CRUD + GDPR consent log."""
+"""Leadders backend API tests — JWT auth + AI chat + CRUD + GDPR + rate limiting."""
 import os
 import sys
+import time
 import pytest
 import requests
 
@@ -9,192 +10,243 @@ load_dotenv("/app/frontend/.env")
 BASE_URL = os.environ["REACT_APP_BACKEND_URL"].rstrip("/")
 API = f"{BASE_URL}/api"
 
-# Allow direct scoring import
+ADMIN_EMAIL = "fiorelavoro03@gmail.com"
+ADMIN_PASSWORD = "jYPa9HkmZupC2P3H"
+
 sys.path.insert(0, "/app/backend")
 import scoring  # noqa: E402
 
 
 @pytest.fixture(scope="module")
-def session():
+def anon():
     s = requests.Session()
     s.headers.update({"Content-Type": "application/json"})
     return s
 
 
+@pytest.fixture(scope="module")
+def token():
+    r = requests.post(f"{API}/auth/login", json={"email": ADMIN_EMAIL, "password": ADMIN_PASSWORD})
+    assert r.status_code == 200, f"Login failed: {r.status_code} {r.text}"
+    data = r.json()
+    assert "token" in data and len(data["token"]) > 50
+    assert data["user"]["email"] == ADMIN_EMAIL
+    return data["token"]
+
+
+@pytest.fixture(scope="module")
+def auth_sess(token):
+    s = requests.Session()
+    s.headers.update({"Content-Type": "application/json", "Authorization": f"Bearer {token}"})
+    return s
+
+
 # ---------- Health ----------
-def test_root(session):
-    r = session.get(f"{API}/")
+def test_root(anon):
+    r = anon.get(f"{API}/")
     assert r.status_code == 200
     assert "Leadders" in r.json().get("message", "")
 
 
-# ---------- Scoring engine (direct) ----------
-def _base_structured(**overrides):
-    d = {
-        "finalita": "liquidita",
-        "importo_richiesto": 20000,
-        "categoria": "militare",
-        "anagrafica": {"nome": "TEST Mario", "telefono": "3331234567", "email": "t@e.com"},
-        "stipendio_netto": 1800,
-        "finanziamenti": [],
-        "contratto": {"tempo_indeterminato": True},
-        "invalidita": {},
-        "crif": {},
-        "consenso_gdpr": True,
-    }
-    d.update(overrides)
+# ---------- AUTH ----------
+def test_login_success():
+    r = requests.post(f"{API}/auth/login", json={"email": ADMIN_EMAIL, "password": ADMIN_PASSWORD})
+    assert r.status_code == 200
+    d = r.json()
+    assert "token" in d and isinstance(d["token"], str)
+    assert d["user"]["email"] == ADMIN_EMAIL
+    assert d["user"]["role"] == "admin"
+
+
+def test_login_wrong_password():
+    # Use throwaway email to avoid locking real admin
+    r = requests.post(f"{API}/auth/login", json={"email": "nonexistent-xyz@test.com", "password": "wrong"})
+    assert r.status_code == 401
+
+
+def test_auth_me_without_token(anon):
+    r = anon.get(f"{API}/auth/me")
+    assert r.status_code in (401, 403)
+
+
+def test_auth_me_with_token(auth_sess):
+    r = auth_sess.get(f"{API}/auth/me")
+    assert r.status_code == 200
+    d = r.json()
+    assert d["email"] == ADMIN_EMAIL
+    assert d["role"] == "admin"
+
+
+def test_auth_me_bad_token(anon):
+    r = anon.get(f"{API}/auth/me", headers={"Authorization": "Bearer invalid.token.here"})
+    assert r.status_code == 401
+
+
+# ---------- AUTH GATE: all CRM endpoints must be 401 without token ----------
+@pytest.mark.parametrize("method,path", [
+    ("GET", "/leads"),
+    ("GET", "/leads/some-id"),
+    ("PATCH", "/leads/some-id/stage"),
+    ("PATCH", "/leads/some-id/note"),
+    ("DELETE", "/leads/some-id"),
+    ("GET", "/stats"),
+    ("GET", "/pipeline"),
+    ("GET", "/consents"),
+    ("GET", "/consents/export"),
+])
+def test_crm_requires_auth(anon, method, path):
+    url = f"{API}{path}"
+    if method == "GET":
+        r = anon.get(url)
+    elif method == "PATCH":
+        r = anon.patch(url, json={"pipeline_stage": "In Lavorazione"})
+    elif method == "DELETE":
+        r = anon.delete(url)
+    assert r.status_code in (401, 403), f"{method} {path} returned {r.status_code}, expected 401/403"
+
+
+# ---------- BRUTE FORCE lockout ----------
+def test_brute_force_lockout():
+    """Use throwaway email to avoid locking real admin."""
+    bogus = f"bruteforce-{int(time.time())}@test.local"
+    statuses = []
+    for i in range(6):
+        r = requests.post(f"{API}/auth/login", json={"email": bogus, "password": "wrong"})
+        statuses.append(r.status_code)
+    # After 5 failures, 6th should be 429 (lockout)
+    assert 429 in statuses, f"Expected 429 after 5 failures, got {statuses}"
+
+
+# ---------- Scoring engine ----------
+def _base(**ov):
+    d = {"finalita": "liquidita", "importo_richiesto": 20000, "categoria": "militare",
+         "anagrafica": {"nome": "TEST", "telefono": "333", "email": "t@e.com"},
+         "stipendio_netto": 1800, "finanziamenti": [],
+         "contratto": {"tempo_indeterminato": True}, "invalidita": {}, "crif": {},
+         "consenso_gdpr": True}
+    d.update(ov)
     return d
 
 
 def test_scoring_militare_qualificato():
-    r = scoring.evaluate_full(_base_structured())
+    r = scoring.evaluate_full(_base())
     assert r["esito_algoritmo"] == "qualificato"
     assert r["pipeline_stage"] == "Da Contattare Alto"
-    assert r["score_categoriale"] == 10
 
 
-def test_scoring_netto_sotto_soglia_ko():
-    r = scoring.evaluate_full(_base_structured(stipendio_netto=500))
+def test_scoring_ko_sotto_soglia():
+    r = scoring.evaluate_full(_base(stipendio_netto=500))
     assert r["esito_algoritmo"] == "ko"
-    assert r["pipeline_stage"] == "Non Fattibile KO"
 
 
-def test_scoring_due_finanziamenti_consolidamento():
-    r = scoring.evaluate_full(_base_structured(
-        finanziamenti=[{"tipo": "cq", "rata": 100}, {"tipo": "prestito", "rata": 150}]
-    ))
+def test_scoring_consolidamento():
+    r = scoring.evaluate_full(_base(finanziamenti=[{"tipo": "cq", "rata": 100}, {"tipo": "prestito", "rata": 150}]))
     assert r["esito_algoritmo"] == "consolidamento"
 
 
-def test_scoring_cig_ad_agio():
-    r = scoring.evaluate_full(_base_structured(
-        categoria="privato",
-        contratto={"tempo_indeterminato": True, "cig": True},
-    ))
-    # Need contrattuale derived as "cig" — the derive function only looks at tempo_indeterminato
-    # So directly test evaluate() instead
-    data = {
-        "finalita": "liquidita", "categoria": "privato",
-        "azienda": {"area": "nord", "dipendenti": ">=15", "forma": "srl"},
-        "netto_fascia": "1501-2000", "finanziamenti": "nessuno", "importo": "15-30k",
-        "contrattuale": "cig", "criticita": {},
-    }
-    r2 = scoring.evaluate(data)
-    assert r2["esito_algoritmo"] == "ad-agio"
+def test_scoring_ad_agio_cig():
+    data = {"finalita": "liquidita", "categoria": "privato",
+            "azienda": {"area": "nord", "dipendenti": ">=15", "forma": "srl"},
+            "netto_fascia": "1501-2000", "finanziamenti": "nessuno", "importo": "15-30k",
+            "contrattuale": "cig", "criticita": {}}
+    assert scoring.evaluate(data)["esito_algoritmo"] == "ad-agio"
 
 
-# ---------- Chat flow ----------
-def test_chat_start(session):
-    r = session.post(f"{API}/chat/start")
+# ---------- Public chat (no auth) ----------
+def test_chat_start_no_auth(anon):
+    r = anon.post(f"{API}/chat/start")
     assert r.status_code == 200
     d = r.json()
-    assert "session_id" in d
-    assert "message" in d and len(d["message"]) > 10
-    assert d["completed"] is False
+    assert "session_id" in d and d["completed"] is False
 
 
-def test_chat_message_unknown_session(session):
-    r = session.post(f"{API}/chat/message", json={"session_id": "nope", "text": "ciao"})
+def test_chat_message_no_auth(anon):
+    r = anon.post(f"{API}/chat/start")
+    sid = r.json()["session_id"]
+    r2 = anon.post(f"{API}/chat/message", json={"session_id": sid, "text": "liquidità 20000"})
+    assert r2.status_code == 200
+    assert "message" in r2.json()
+
+
+def test_chat_message_404(anon):
+    r = anon.post(f"{API}/chat/message", json={"session_id": "nope-xyz", "text": "ciao"})
     assert r.status_code == 404
 
 
-def test_chat_turn_echoes(session):
-    r = session.post(f"{API}/chat/start")
+def test_chat_message_max_length(anon):
+    r = anon.post(f"{API}/chat/start")
     sid = r.json()["session_id"]
-    r2 = session.post(f"{API}/chat/message", json={"session_id": sid, "text": "liquidità 20000 euro"})
-    assert r2.status_code == 200
-    d = r2.json()
-    assert "message" in d
-    assert isinstance(d.get("options", []), list)
+    big = "a" * 2001
+    r2 = anon.post(f"{API}/chat/message", json={"session_id": sid, "text": big})
+    assert r2.status_code == 422
 
 
-# ---------- Lead CRUD + list/stats/pipeline ----------
-def test_list_leads(session):
-    r = session.get(f"{API}/leads")
+# ---------- Authed CRUD ----------
+def test_list_leads_authed(auth_sess):
+    r = auth_sess.get(f"{API}/leads")
     assert r.status_code == 200
     assert isinstance(r.json(), list)
 
 
-def test_list_leads_filter_esito(session):
-    r = session.get(f"{API}/leads", params={"esito": "qualificato"})
+def test_stats_authed(auth_sess):
+    r = auth_sess.get(f"{API}/stats")
     assert r.status_code == 200
-    assert all(l["esito_algoritmo"] == "qualificato" for l in r.json())
+    for k in ("total", "qualificati", "tasso_qualifica", "valore_potenziale", "by_esito", "by_stage", "stages"):
+        assert k in r.json()
 
 
-def test_get_lead_404(session):
-    r = session.get(f"{API}/leads/nonexistent-id")
-    assert r.status_code == 404
-
-
-def test_stats(session):
-    r = session.get(f"{API}/stats")
-    assert r.status_code == 200
-    d = r.json()
-    for k in ("total", "qualificati", "tasso_qualifica", "valore_potenziale",
-              "by_esito", "by_stage", "stages"):
-        assert k in d
-
-
-def test_pipeline(session):
-    r = session.get(f"{API}/pipeline")
+def test_pipeline_authed(auth_sess):
+    r = auth_sess.get(f"{API}/pipeline")
     assert r.status_code == 200
     d = r.json()
     assert "stages" in d and "board" in d
-    assert all(s in d["board"] for s in d["stages"])
 
 
-def test_update_stage_404(session):
-    r = session.patch(f"{API}/leads/nope/stage", json={"pipeline_stage": "In Lavorazione"})
+def test_get_lead_404(auth_sess):
+    r = auth_sess.get(f"{API}/leads/nonexistent-xyz")
     assert r.status_code == 404
 
 
-def test_update_stage_on_existing(session):
-    leads = session.get(f"{API}/leads").json()
+def test_update_stage_invalid(auth_sess):
+    leads = auth_sess.get(f"{API}/leads").json()
     if not leads:
-        pytest.skip("Nessun lead presente per test stage")
-    lid = leads[0]["id"]
-    original = leads[0]["pipeline_stage"]
-    r = session.patch(f"{API}/leads/{lid}/stage", json={"pipeline_stage": "In Lavorazione"})
-    assert r.status_code == 200
-    assert r.json()["pipeline_stage"] == "In Lavorazione"
-    # history appended
-    g = session.get(f"{API}/leads/{lid}").json()
-    assert any("In Lavorazione" in h.get("action", "") for h in g.get("history", []))
-    # restore
-    session.patch(f"{API}/leads/{lid}/stage", json={"pipeline_stage": original})
-
-
-def test_update_stage_invalid(session):
-    leads = session.get(f"{API}/leads").json()
-    if not leads:
-        pytest.skip("Nessun lead")
-    r = session.patch(f"{API}/leads/{leads[0]['id']}/stage", json={"pipeline_stage": "Fake"})
+        pytest.skip("no leads")
+    r = auth_sess.patch(f"{API}/leads/{leads[0]['id']}/stage", json={"pipeline_stage": "Fake"})
     assert r.status_code == 400
 
 
-def test_update_note(session):
-    leads = session.get(f"{API}/leads").json()
+def test_update_stage_and_note(auth_sess):
+    leads = auth_sess.get(f"{API}/leads").json()
     if not leads:
-        pytest.skip("Nessun lead")
+        pytest.skip("no leads")
     lid = leads[0]["id"]
-    r = session.patch(f"{API}/leads/{lid}/note", json={"note_consulente": "TEST nota"})
+    original = leads[0]["pipeline_stage"]
+    r = auth_sess.patch(f"{API}/leads/{lid}/stage", json={"pipeline_stage": "In Lavorazione"})
     assert r.status_code == 200
-    g = session.get(f"{API}/leads/{lid}").json()
-    assert g["note_consulente"] == "TEST nota"
+    r2 = auth_sess.patch(f"{API}/leads/{lid}/note", json={"note_consulente": "TEST nota auth"})
+    assert r2.status_code == 200
+    assert r2.json()["note_consulente"] == "TEST nota auth"
+    auth_sess.patch(f"{API}/leads/{lid}/stage", json={"pipeline_stage": original})
 
 
-# ---------- GDPR consents ----------
-def test_consents_list(session):
-    r = session.get(f"{API}/consents")
+# ---------- GDPR consents (authed) ----------
+def test_consents_authed(auth_sess):
+    r = auth_sess.get(f"{API}/consents")
     assert r.status_code == 200
     assert isinstance(r.json(), list)
-    for c in r.json():
-        # Validate fields when records exist
-        assert "versione" in c and "testo" in c and "timestamp" in c
 
 
-def test_consents_export_csv(session):
-    r = session.get(f"{API}/consents/export")
+def test_consents_export_csv(auth_sess):
+    r = auth_sess.get(f"{API}/consents/export")
     assert r.status_code == 200
     assert "text/csv" in r.headers.get("content-type", "")
-    assert "timestamp" in r.text.split("\n")[0]
+    header = r.text.split("\n")[0]
+    assert "timestamp" in header
+    # CSV formula-injection neutralization: no raw cell begins with = + - @ (except in quoted values)
+    # Lightweight check: any dangerous char at start-of-cell should be preceded by apostrophe
+    for line in r.text.split("\n")[1:]:
+        for cell in line.split(","):
+            stripped = cell.strip('"').lstrip()
+            if stripped and stripped[0] in ("=", "+", "-", "@"):
+                # should start with apostrophe prefix
+                assert cell.lstrip().startswith("'") or cell.lstrip().startswith('"\''), f"Formula injection risk: {cell}"

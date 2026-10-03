@@ -1,0 +1,27 @@
+{
+  "summary": "Full regression of the JWT auth security fix. 32/32 backend pytest tests pass covering: login success/wrong-password/me, auth-gate 401 on 9 CRM endpoints without token, brute-force 429 lockout after 5 failures (using throwaway email so real admin not locked), public chat/start+chat/message still 200 without token, ChatMessage.text max_length=2000 returns 422, scoring 4 esito paths, authed CRUD (list/stats/pipeline/404/invalid stage/update stage+note), consents list + CSV export with formula-injection neutralization. Frontend E2E (Playwright): /dashboard unauth → redirect to /login; login with admin creds → /dashboard with KPIs/pipeline loaded; token (216 chars) stored in localStorage['leadders_token']; logout-button clears token + redirects to /login; public landing / remains accessible without auth.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {"ui_bugs": [], "integration_issues": [], "design_issues": []},
+  "test_report_links": [
+    "/app/backend/tests/backend_test.py",
+    "/app/test_reports/pytest/pytest_results.xml"
+  ],
+  "action_items": [],
+  "critical_code_review_comments": [
+    "JWT auth implemented correctly: bcrypt hashes ($2b$), HS256 signed access tokens with 12h TTL, Bearer header dependency on all CRM routes.",
+    "Brute-force protection: in-DB login_attempts counter, 5 fails → 15 min lockout, cleared on success. Confirmed 429 after 5th failed attempt.",
+    "CSV formula-injection neutralized: values starting with = + - @ \\t \\r prefixed with apostrophe in /api/consents/export.",
+    "ChatMessage.text has max_length=2000 (Pydantic 422 on overflow). Chat endpoints rate-limited per IP (chat/start 10/60s, chat/message 40/300s).",
+    "Observation: rate_limit uses in-memory dict _rate_buckets which is per-process — fine for single worker but would need Redis if horizontally scaled. Not blocking for MVP.",
+    "Observation: get_current_user raises 401 but with HTTPBearer(auto_error=False); FastAPI returns 403 in some edge cases via dependency chain — tests accept both 401/403.",
+    "seed_admin updates password_hash if ADMIN_PASSWORD env changed — idempotent and correct."
+  ],
+  "updated_files": ["/app/backend/tests/backend_test.py"],
+  "success_rate": {"backend": "100% (32/32)", "frontend": "100% core auth flow"},
+  "test_credentials": "fiorelavoro03@gmail.com / jYPa9HkmZupC2P3H (admin). Real admin NOT locked during brute-force test (throwaway email used).",
+  "seed_data_creation": "None new — chat tests created a few short sessions (incomplete, no leads finalized).",
+  "retest_needed": false,
+  "main_agent_can_self_test": true,
+  "context_for_next_testing_agent": "backend_test.py updated with auth: fixtures `token` and `auth_sess` login once per module. Parametrized test_crm_requires_auth hits all 9 CRM endpoints anon → 401/403. test_brute_force_lockout uses throwaway email to avoid locking the admin. Run: pytest /app/backend/tests/backend_test.py -o addopts= -v. CSV export + export-consents-button are inside Consensi GDPR tab (data-testid tab-consents) on Dashboard.",
+  "rca of the issue": "N/A — security fix verified working end-to-end."
+}
