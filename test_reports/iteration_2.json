@@ -1,0 +1,24 @@
+{
+  "summary": "Regression testing after code-quality fixes (safe defaults in scoring.evaluate + DOMPurify in Chat.jsx). All 19 pytest backend tests pass. Full Pensionato chat interview completed end-to-end via AI agent → QUALIFICATO 9/10 cat / 100/100 ins, result screen rendered with outcome badge, scores, simulation. GDPR consent (v1.0, text, timestamp, IP) persisted and visible in /api/consents and dashboard 'Consensi GDPR' tab with Esporta CSV button. Lead detail drawer shows GDPR block, stage select, note save. Bold **markdown** correctly sanitized to <strong> — no raw asterisks or HTML leak in bot messages.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {"ui_bugs": [], "integration_issues": [], "design_issues": []},
+  "test_report_links": [
+    "/app/backend/tests/backend_test.py",
+    "/app/test_reports/pytest/pytest_results.xml"
+  ],
+  "action_items": [],
+  "critical_code_review_comments": [
+    "scoring.evaluate() safe defaults (esito/stage/titolo/messaggio) correctly preserve all 4 esito routes — verified via direct unit tests on evaluate_full and evaluate.",
+    "DOMPurify sanitization in Chat.jsx formatMd correctly escapes < > & and only allows <strong>; no raw ** or HTML leaks observed across 9 bot turns.",
+    "GDPR consent record contains all required fields: version 1.0, full informativa text, ISO timestamp, client IP (via x-forwarded-for), user_agent, lead_id linkage.",
+    "No MongoDB _id leaks (serialize() applied). Pydantic validation + proper 400/404 error codes in place."
+  ],
+  "updated_files": ["/app/backend/tests/backend_test.py"],
+  "success_rate": {"backend": "100% (19/19)", "frontend": "100% core flows"},
+  "test_credentials": "N/A (no auth)",
+  "seed_data_creation": "Created 1 Pensionato lead (Mario Rossi, mario.rossi@test.com) via chat flow; now 3 total leads + 2 GDPR consent records in DB.",
+  "retest_needed": false,
+  "main_agent_can_self_test": true,
+  "context_for_next_testing_agent": "backend_test.py rewritten for AI-chat architecture (no more POST /api/leads quiz endpoint). Covers: scoring engine direct (4 esito paths), chat/start, chat/message (404 + echo), leads list/filter/get/404, stats, pipeline, stage CRUD (404/invalid/success+history), note update, consents list + CSV export. Uses dotenv load from /app/frontend/.env for REACT_APP_BACKEND_URL. Run with: pytest backend/tests/backend_test.py -o addopts=\"\".",
+  "rca of the issue": "N/A — no issues found. Prior iteration_1 test file was pre-chat (POST /api/leads) and returned 405 after refactor; fixed in this iteration."
+}
