@@ -16,6 +16,8 @@ import jwt as pyjwt
 import scoring
 import agent
 import auth
+import google_auth
+import site_settings
 
 ROOT_DIR = Path(__file__).parent
 load_dotenv(ROOT_DIR / '.env')
@@ -30,11 +32,12 @@ logger = logging.getLogger(__name__)
 security = HTTPBearer(auto_error=False)
 
 
-async def get_current_user(credentials: Optional[HTTPAuthorizationCredentials] = Depends(security)):
-    if not credentials or not credentials.credentials:
+async def get_current_user(request: Request, credentials: Optional[HTTPAuthorizationCredentials] = Depends(security)):
+    token = credentials.credentials if credentials and credentials.credentials else request.cookies.get("session_token")
+    if not token:
         raise HTTPException(status_code=401, detail="Non autenticato")
     try:
-        payload = auth.decode_token(credentials.credentials)
+        payload = auth.decode_token(token)
         if payload.get("type") != "access":
             raise HTTPException(status_code=401, detail="Token non valido")
     except pyjwt.ExpiredSignatureError:
@@ -44,7 +47,18 @@ async def get_current_user(credentials: Optional[HTTPAuthorizationCredentials] =
     user = await db.users.find_one({"email": payload.get("email")})
     if not user:
         raise HTTPException(status_code=401, detail="Utente non trovato")
-    return {"email": user["email"], "name": user.get("name"), "role": user.get("role")}
+    return public_user(user)
+
+
+def public_user(user):
+    return {"email": user["email"], "name": user.get("name"), "role": user.get("role"),
+            "picture": user.get("picture"), "google_only": not user.get("password_hash")}
+
+
+async def require_admin(current=Depends(get_current_user)):
+    if current.get("role") != "admin":
+        raise HTTPException(status_code=403, detail="Riservato all'amministratore")
+    return current
 
 
 # ---- Rate limiter in-memory (per IP) per endpoint pubblici ----
@@ -123,9 +137,101 @@ class LoginRequest(BaseModel):
     password: str
 
 
+class GoogleSession(BaseModel):
+    session_id: str = Field(..., min_length=8, max_length=512)
+
+
+class UserCreate(BaseModel):
+    email: str
+    name: str = ""
+    role: str = "consulente"
+    password: Optional[str] = Field(None, min_length=8, max_length=128)
+
+
+class SettingsUpdate(BaseModel):
+    landing: Optional[Dict[str, Any]] = None
+    chatbot: Optional[Dict[str, Any]] = None
+    soglie: Optional[Dict[str, Any]] = None
+
+
+def _set_session_cookie(response: Response, token: str):
+    response.set_cookie("session_token", token, httponly=True, secure=True, samesite="none",
+                        path="/", max_age=auth.ACCESS_TTL_HOURS * 3600)
+
+
 # ---------- Auth ----------
+@api_router.post("/auth/google/session")
+async def google_session(payload: GoogleSession, request: Request, response: Response):
+    rate_limit(request, "google_session", limit=10, window=60)
+    data = await google_auth.fetch_session_data(payload.session_id)
+    user = await google_auth.resolve_user(db, data)
+    token = auth.create_access_token(str(user.get("_id")), user["email"])
+    _set_session_cookie(response, token)
+    return {"token": token, "user": public_user(user)}
+
+
+@api_router.post("/auth/logout")
+async def logout(response: Response):
+    response.delete_cookie("session_token", path="/", samesite="none", secure=True)
+    return {"ok": True}
+
+
+# ---------- Gestione utenti (solo admin) ----------
+@api_router.get("/users")
+async def list_users(current=Depends(require_admin)):
+    docs = await db.users.find({}, {"_id": 0}).sort("email", 1).to_list(200)
+    return [{**{k: v for k, v in d.items() if k != "password_hash"}, "google_only": not d.get("password_hash")} for d in docs]
+
+
+@api_router.post("/users")
+async def create_user(payload: UserCreate, current=Depends(require_admin)):
+    email = payload.email.strip().lower()
+    if "@" not in email:
+        raise HTTPException(status_code=400, detail="Email non valida")
+    if payload.role not in ("admin", "consulente"):
+        raise HTTPException(status_code=400, detail="Ruolo non valido")
+    if await db.users.find_one({"email": email}):
+        raise HTTPException(status_code=409, detail="Utente già presente")
+    doc = {
+        "email": email, "name": payload.name.strip() or email.split("@")[0], "role": payload.role,
+        "password_hash": auth.hash_password(payload.password) if payload.password else None,
+        "has_password": bool(payload.password),
+        "created_at": now_iso(), "created_by": current["email"],
+    }
+    await db.users.insert_one(dict(doc))
+    doc.pop("password_hash", None)
+    return doc
+
+
+@api_router.delete("/users/{email}")
+async def delete_user(email: str, current=Depends(require_admin)):
+    email = email.strip().lower()
+    if email == current["email"]:
+        raise HTTPException(status_code=400, detail="Non puoi eliminare il tuo account")
+    res = await db.users.delete_one({"email": email})
+    if res.deleted_count == 0:
+        raise HTTPException(status_code=404, detail="Utente non trovato")
+    return {"deleted": True}
+
+
+# ---------- Impostazioni sito & chatbot ----------
+@api_router.get("/settings/public")
+async def settings_public():
+    return site_settings.public_view(await site_settings.get(db))
+
+
+@api_router.get("/settings")
+async def settings_get(current=Depends(get_current_user)):
+    return await site_settings.get(db)
+
+
+@api_router.put("/settings")
+async def settings_put(payload: SettingsUpdate, current=Depends(require_admin)):
+    return await site_settings.save(db, payload.model_dump(exclude_none=True), current["email"])
+
+
 @api_router.post("/auth/login")
-async def login(payload: LoginRequest, request: Request):
+async def login(payload: LoginRequest, request: Request, response: Response):
     email = payload.email.strip().lower()
     xff = request.headers.get("x-forwarded-for", "")
     ip = xff.split(",")[0].strip() if xff else (request.client.host if request.client else "anon")
@@ -133,12 +239,13 @@ async def login(payload: LoginRequest, request: Request):
     if await auth.check_lockout(db, identifier):
         raise HTTPException(status_code=429, detail="Troppi tentativi falliti. Riprova tra 15 minuti.")
     user = await db.users.find_one({"email": email})
-    if not user or not auth.verify_password(payload.password, user["password_hash"]):
+    if not user or not user.get("password_hash") or not auth.verify_password(payload.password, user["password_hash"]):
         await auth.record_failed(db, identifier)
         raise HTTPException(status_code=401, detail="Email o password non corretti")
     await auth.clear_attempts(db, identifier)
     token = auth.create_access_token(str(user.get("_id")), user["email"])
-    return {"token": token, "user": {"email": user["email"], "name": user.get("name"), "role": user.get("role")}}
+    _set_session_cookie(response, token)
+    return {"token": token, "user": public_user(user)}
 
 
 @api_router.get("/auth/me")
@@ -157,12 +264,13 @@ async def root():
 async def chat_start(request: Request):
     rate_limit(request, "chat_start", limit=10, window=60)
     session_id = str(uuid.uuid4())
-    history = [{"role": "assistant", "content": agent.GREETING}]
+    greeting = (await site_settings.get(db))["chatbot"]["saluto"]
+    history = [{"role": "assistant", "content": greeting}]
     await db.chat_sessions.insert_one({
         "id": session_id, "history": history, "completed": False,
         "lead_id": None, "created_at": now_iso(),
     })
-    return {"session_id": session_id, "message": agent.GREETING, "completed": False, "options": []}
+    return {"session_id": session_id, "message": greeting, "completed": False, "options": []}
 
 
 async def _finalize(session, history, meta=None):
@@ -238,7 +346,7 @@ async def chat_message(payload: ChatMessage, request: Request):
     history = session.get("history", [])
     history.append({"role": "user", "content": payload.text})
 
-    reply = await agent.next_message(history[:-1], payload.text)
+    reply = await agent.next_message(history[:-1], payload.text, (await site_settings.get(db))["chatbot"])
 
     completed = "[FINE_INTERVISTA]" in reply
     reply_clean = reply.replace("[FINE_INTERVISTA]", "").strip()
@@ -398,6 +506,7 @@ logging.basicConfig(level=logging.INFO,
 async def startup():
     await auth.ensure_indexes(db)
     await auth.seed_admin(db)
+    await site_settings.load(db)
 
 
 @app.on_event("shutdown")

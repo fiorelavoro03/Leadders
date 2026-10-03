@@ -37,7 +37,7 @@ const Bubble = ({ role, children }) => {
   );
 };
 
-export default function Chat() {
+export default function Chat({ assistantName = "Assistente Leadders" }) {
   const [messages, setMessages] = useState([]);
   const [sessionId, setSessionId] = useState(null);
   const [options, setOptions] = useState([]);
@@ -102,7 +102,7 @@ export default function Chat() {
         <div className="flex items-center gap-3 px-5 py-4 border-b border-border bg-card">
           <Avatar />
           <div className="flex-1">
-            <div className="font-display font-semibold text-primary">Assistente Leadders</div>
+            <div className="font-display font-semibold text-primary" data-testid="chat-assistant-name">{assistantName}</div>
             <div className="flex items-center gap-1.5 text-xs text-emerald-600">
               <span className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" /> Online · risponde in tempo reale
             </div>

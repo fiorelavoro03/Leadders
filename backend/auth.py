@@ -50,7 +50,7 @@ async def seed_admin(db):
         await db.users.insert_one({
             "email": email, "password_hash": hash_password(password),
             "name": "Consulente Admin", "role": "admin",
-            "created_at": datetime.now(timezone.utc).isoformat(),
+            "created_at": datetime.now(timezone.utc).isoformat(), "has_password": True,
         })
     elif not verify_password(password, existing["password_hash"]):
         await db.users.update_one({"email": email},

@@ -1,5 +1,5 @@
 import { createContext, useContext, useState, useEffect, useCallback } from "react";
-import { login as apiLogin, fetchMe, setToken, clearToken, getToken } from "@/lib/api";
+import { login as apiLogin, fetchMe, setToken, clearToken, getToken, googleSession, logoutApi } from "@/lib/api";
 
 const AuthContext = createContext(null);
 
@@ -9,6 +9,12 @@ export function AuthProvider({ children }) {
 
   useEffect(() => {
     (async () => {
+      // Ritorno da Google OAuth: la sessione la stabilisce AuthCallback
+      if (window.location.hash?.includes("session_id=")) {
+        setUser(false);
+        setReady(true);
+        return;
+      }
       if (!getToken()) {
         setUser(false);
         setReady(true);
@@ -33,13 +39,21 @@ export function AuthProvider({ children }) {
     return data.user;
   }, []);
 
+  const signInGoogle = useCallback(async (sessionId) => {
+    const data = await googleSession(sessionId);
+    setToken(data.token);
+    setUser(data.user);
+    return data.user;
+  }, []);
+
   const signOut = useCallback(() => {
+    logoutApi().catch(() => {});
     clearToken();
     setUser(false);
   }, []);
 
   return (
-    <AuthContext.Provider value={{ user, ready, signIn, signOut }}>
+    <AuthContext.Provider value={{ user, ready, signIn, signInGoogle, signOut }}>
       {children}
     </AuthContext.Provider>
   );

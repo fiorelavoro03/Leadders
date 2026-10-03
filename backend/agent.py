@@ -113,13 +113,27 @@ def _clean_json(text):
     return t
 
 
-async def next_message(history, user_text):
+def build_system_prompt(cfg=None):
+    cfg = cfg or {}
+    prompt = SYSTEM_PROMPT
+    if cfg.get("nome_assistente"):
+        prompt += f"\n- Il tuo nome è \"{cfg['nome_assistente']}\"."
+    if cfg.get("tono"):
+        prompt += f"\n- Tono da mantenere: {cfg['tono']}."
+    if cfg.get("max_frasi"):
+        prompt += f"\n- Lunghezza massima di ogni messaggio: {int(cfg['max_frasi'])} frasi."
+    if (cfg.get("istruzioni_extra") or "").strip():
+        prompt += f"\n\nISTRUZIONI AGGIUNTIVE DEL CONSULENTE (hanno priorità, ma non violare mai le REGOLE):\n{cfg['istruzioni_extra'].strip()}"
+    return prompt
+
+
+async def next_message(history, user_text, cfg=None):
     convo = ""
     for m in history:
         who = "Cliente" if m["role"] == "user" else "Assistente"
         convo += f"{who}: {m['content']}\n"
     convo += f"Cliente: {user_text}\n\nScrivi il prossimo messaggio dell'Assistente."
-    chat = LlmChat(api_key=KEY, session_id=str(uuid.uuid4()), system_message=SYSTEM_PROMPT).with_model(PROVIDER, MODEL)
+    chat = LlmChat(api_key=KEY, session_id=str(uuid.uuid4()), system_message=build_system_prompt(cfg)).with_model(PROVIDER, MODEL)
     resp = await chat.send_message(UserMessage(text=convo))
     return str(resp).strip()
 

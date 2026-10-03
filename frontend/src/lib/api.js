@@ -8,7 +8,7 @@ export const getToken = () => localStorage.getItem(TOKEN_KEY);
 export const setToken = (t) => localStorage.setItem(TOKEN_KEY, t);
 export const clearToken = () => localStorage.removeItem(TOKEN_KEY);
 
-const client = axios.create({ baseURL: API });
+const client = axios.create({ baseURL: API, withCredentials: true });
 client.interceptors.request.use((config) => {
   const t = getToken();
   if (t) config.headers.Authorization = `Bearer ${t}`;
@@ -19,6 +19,19 @@ client.interceptors.request.use((config) => {
 export const login = (email, password) =>
   client.post("/auth/login", { email, password }).then((r) => r.data);
 export const fetchMe = () => client.get("/auth/me").then((r) => r.data);
+export const googleSession = (session_id) =>
+  client.post("/auth/google/session", { session_id }).then((r) => r.data);
+export const logoutApi = () => client.post("/auth/logout").then((r) => r.data);
+
+// Utenti CRM (admin)
+export const listUsers = () => client.get("/users").then((r) => r.data);
+export const createUser = (payload) => client.post("/users", payload).then((r) => r.data);
+export const deleteUser = (email) => client.delete(`/users/${encodeURIComponent(email)}`).then((r) => r.data);
+
+// Impostazioni sito & chatbot
+export const getPublicSettings = () => client.get("/settings/public").then((r) => r.data);
+export const getSettings = () => client.get("/settings").then((r) => r.data);
+export const saveSettings = (payload) => client.put("/settings", payload).then((r) => r.data);
 
 // Chat agente AI (pubblico)
 export const startChat = () => client.post("/chat/start").then((r) => r.data);

@@ -1,0 +1,84 @@
+"""Impostazioni modificabili di sito e chatbot (collezione `settings`)."""
+import scoring
+
+DEFAULTS = {
+    "landing": {
+        "badge": "La legalità come infrastruttura",
+        "titolo": "Scopri in",
+        "titolo_evidenziato": "60 secondi",
+        "titolo_coda": "se puoi accedere alla cessione del quinto",
+        "sottotitolo": "Valutazione algoritmica trasparente, consenso esplicito e tutela garantita. "
+                       "Nessuna intermediazione opaca: solo un percorso chiaro verso un consulente iscritto OAM.",
+        "cta": "Inizia la verifica gratuita",
+        "cta_nota": "Gratis · Senza impegno · GDPR compliant",
+        "chat_titolo": "Parla con il nostro assistente",
+        "chat_sottotitolo": "Niente moduli freddi: un assistente intelligente ti guida con poche domande e calcola in "
+                            "tempo reale la tua fattibilità, inclusi rinnovi ed estensioni dei finanziamenti in corso.",
+        "visione_titolo": "Non vendiamo lead. Costruiamo il primo sistema creditizio regolamentato d'Europa.",
+        "footer_testo": "Il servizio si limita alla trasmissione dei dati a partner finanziari autorizzati e non "
+                        "costituisce erogazione diretta di credito. Dati trattati ai sensi del GDPR UE 2016/679.",
+        "contatto_email": "",
+        "contatto_telefono": "",
+    },
+    "chatbot": {
+        "nome_assistente": "Assistente Leadders",
+        "saluto": "Ciao, benvenuto in Leadders. Sono il tuo assistente per la cessione del quinto: "
+                  "in pochi minuti verifico in modo chiaro e trasparente se puoi accedere alla liquidità, "
+                  "senza impegno. Partiamo dall'inizio: **a cosa ti servirebbe la liquidità e quale importo "
+                  "avresti indicativamente in mente?**",
+        "istruzioni_extra": "",
+        "tono": "professionale, empatico e rassicurante",
+        "max_frasi": 4,
+    },
+    "soglie": {
+        "netto_minimo": scoring.NETTO_MINIMO,
+        "minimo_vitale": scoring.MINIMO_VITALE,
+        "quinto_ratio": scoring.QUINTO_RATIO,
+        "rata_minima": scoring.RATA_MINIMA,
+    },
+}
+
+_cache = None
+
+
+def merge(doc):
+    out = {}
+    for section, defaults in DEFAULTS.items():
+        out[section] = {**defaults, **((doc or {}).get(section) or {})}
+    return out
+
+
+def apply_soglie(soglie):
+    scoring.NETTO_MINIMO = float(soglie.get("netto_minimo", scoring.NETTO_MINIMO))
+    scoring.MINIMO_VITALE = float(soglie.get("minimo_vitale", scoring.MINIMO_VITALE))
+    scoring.QUINTO_RATIO = float(soglie.get("quinto_ratio", scoring.QUINTO_RATIO))
+    scoring.RATA_MINIMA = float(soglie.get("rata_minima", scoring.RATA_MINIMA))
+
+
+async def load(db):
+    global _cache
+    doc = await db.settings.find_one({"key": "site"}, {"_id": 0})
+    _cache = merge(doc)
+    apply_soglie(_cache["soglie"])
+    return _cache
+
+
+async def get(db):
+    return _cache if _cache is not None else await load(db)
+
+
+async def save(db, payload, updated_by):
+    current = await get(db)
+    new = merge({s: {**current[s], **(payload.get(s) or {})} for s in DEFAULTS})
+    from datetime import datetime, timezone
+    await db.settings.update_one(
+        {"key": "site"},
+        {"$set": {**new, "key": "site", "updated_at": datetime.now(timezone.utc).isoformat(), "updated_by": updated_by}},
+        upsert=True,
+    )
+    return await load(db)
+
+
+def public_view(settings):
+    cb = settings["chatbot"]
+    return {"landing": settings["landing"], "chatbot": {"nome_assistente": cb["nome_assistente"]}}

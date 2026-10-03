@@ -1,18 +1,40 @@
-import { useState, useRef } from "react";
+import { useState, useRef, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
 import {
   ShieldCheck, Zap, Scale, Users2, ArrowRight, CheckCircle2,
-  Lock, TrendingUp, Building2, LayoutDashboard,
+  Lock, TrendingUp, Building2, LayoutDashboard, Mail, Phone,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import Chat from "@/components/Chat";
 import { LOGO, MASCOT } from "@/lib/brand";
+import { getPublicSettings } from "@/lib/api";
 
 const HERO = "https://images.unsplash.com/photo-1583855604333-8981393dfde5?crop=entropy&cs=srgb&fm=jpg&q=85&w=1600";
 
+const DEFAULT_LANDING = {
+  badge: "La legalità come infrastruttura", titolo: "Scopri in", titolo_evidenziato: "60 secondi",
+  titolo_coda: "se puoi accedere alla cessione del quinto",
+  sottotitolo: "Valutazione algoritmica trasparente, consenso esplicito e tutela garantita. Nessuna intermediazione opaca: solo un percorso chiaro verso un consulente iscritto OAM.",
+  cta: "Inizia la verifica gratuita", cta_nota: "Gratis · Senza impegno · GDPR compliant",
+  chat_titolo: "Parla con il nostro assistente",
+  chat_sottotitolo: "Niente moduli freddi: un assistente intelligente ti guida con poche domande e calcola in tempo reale la tua fattibilità, inclusi rinnovi ed estensioni dei finanziamenti in corso.",
+  visione_titolo: "Non vendiamo lead. Costruiamo il primo sistema creditizio regolamentato d'Europa.",
+  footer_testo: "Il servizio si limita alla trasmissione dei dati a partner finanziari autorizzati e non costituisce erogazione diretta di credito. Dati trattati ai sensi del GDPR UE 2016/679.",
+  contatto_email: "", contatto_telefono: "",
+};
+
 export default function Home() {
   const quizRef = useRef(null);
+  const [L, setL] = useState(DEFAULT_LANDING);
+  const [assistantName, setAssistantName] = useState("Assistente Leadders");
+
+  useEffect(() => {
+    getPublicSettings().then((s) => {
+      setL({ ...DEFAULT_LANDING, ...s.landing });
+      if (s.chatbot?.nome_assistente) setAssistantName(s.chatbot.nome_assistente);
+    }).catch(() => {});
+  }, []);
 
   const scrollToQuiz = () => quizRef.current?.scrollIntoView({ behavior: "smooth" });
 
@@ -44,22 +66,21 @@ export default function Home() {
             className="max-w-3xl">
             <div className="inline-flex items-center gap-2 rounded-full border border-accent/30 bg-accent/10 px-4 py-1.5 mb-6">
               <ShieldCheck className="h-4 w-4 text-accent" />
-              <span className="text-sm font-medium text-accent">La legalità come infrastruttura</span>
+              <span className="text-sm font-medium text-accent" data-testid="hero-badge">{L.badge}</span>
             </div>
-            <h1 className="font-display text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-white leading-[1.05]">
-              Scopri in <span className="text-gradient-brand">60 secondi</span> se puoi accedere alla cessione del quinto
+            <h1 data-testid="hero-title" className="font-display text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-white leading-[1.05]">
+              {L.titolo} <span className="text-gradient-brand">{L.titolo_evidenziato}</span> {L.titolo_coda}
             </h1>
-            <p className="text-lg sm:text-xl text-slate-300 mt-6 max-w-2xl leading-relaxed">
-              Valutazione algoritmica trasparente, consenso esplicito e tutela garantita.
-              Nessuna intermediazione opaca: solo un percorso chiaro verso un consulente iscritto OAM.
+            <p data-testid="hero-subtitle" className="text-lg sm:text-xl text-slate-300 mt-6 max-w-2xl leading-relaxed">
+              {L.sottotitolo}
             </p>
             <div className="flex flex-col sm:flex-row gap-3 mt-8">
               <Button data-testid="hero-cta-button" size="lg" onClick={scrollToQuiz}
                 className="bg-accent hover:bg-accent/90 text-white text-base px-8 h-14 gap-2 font-semibold">
-                Inizia la verifica gratuita <ArrowRight className="h-5 w-5" />
+                {L.cta} <ArrowRight className="h-5 w-5" />
               </Button>
               <div className="flex items-center gap-2 text-slate-300 text-sm px-4">
-                <CheckCircle2 className="h-5 w-5 text-emerald-400" /> Gratis · Senza impegno · GDPR compliant
+                <CheckCircle2 className="h-5 w-5 text-emerald-400" /> {L.cta_nota}
               </div>
             </div>
           </motion.div>
@@ -92,15 +113,12 @@ export default function Home() {
       <section ref={quizRef} className="py-16 sm:py-24 bg-background scroll-mt-16">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-10 max-w-2xl mx-auto">
-            <h2 className="font-display text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight text-primary">
-              Parla con il nostro assistente
+            <h2 data-testid="chat-section-title" className="font-display text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight text-primary">
+              {L.chat_titolo}
             </h2>
-            <p className="text-muted-foreground mt-3">
-              Niente moduli freddi: un assistente intelligente ti guida con poche domande e calcola in
-              tempo reale la tua fattibilità, inclusi rinnovi ed estensioni dei finanziamenti in corso.
-            </p>
+            <p className="text-muted-foreground mt-3">{L.chat_sottotitolo}</p>
           </div>
-          <Chat />
+          <Chat assistantName={assistantName} />
         </div>
       </section>
 
@@ -110,7 +128,7 @@ export default function Home() {
           <div className="max-w-2xl mb-12">
             <span className="text-xs font-bold uppercase tracking-wider text-accent">La visione</span>
             <h2 className="font-display text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight text-white mt-2">
-              Non vendiamo lead. Costruiamo il primo sistema creditizio regolamentato d'Europa.
+              {L.visione_titolo}
             </h2>
           </div>
           <div className="grid md:grid-cols-3 gap-6">
@@ -134,14 +152,19 @@ export default function Home() {
       {/* Footer */}
       <footer className="bg-slate-950 border-t border-white/10 py-10">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4">
-          <div className="flex items-center gap-2">
-            <Scale className="h-5 w-5 text-accent" />
-            <span className="font-display font-bold text-white">Leadders</span>
+          <div className="flex flex-col items-center sm:items-start gap-2">
+            <div className="flex items-center gap-2">
+              <Scale className="h-5 w-5 text-accent" />
+              <span className="font-display font-bold text-white">Leadders</span>
+            </div>
+            {(L.contatto_email || L.contatto_telefono) && (
+              <div className="flex flex-wrap gap-4 text-xs text-slate-400" data-testid="footer-contacts">
+                {L.contatto_email && <a href={`mailto:${L.contatto_email}`} className="inline-flex items-center gap-1 hover:text-white"><Mail className="h-3.5 w-3.5" />{L.contatto_email}</a>}
+                {L.contatto_telefono && <a href={`tel:${L.contatto_telefono}`} className="inline-flex items-center gap-1 hover:text-white"><Phone className="h-3.5 w-3.5" />{L.contatto_telefono}</a>}
+              </div>
+            )}
           </div>
-          <p className="text-sm text-slate-400 text-center sm:text-right max-w-xl">
-            Il servizio si limita alla trasmissione dei dati a partner finanziari autorizzati e non costituisce
-            erogazione diretta di credito. Dati trattati ai sensi del GDPR UE 2016/679.
-          </p>
+          <p className="text-sm text-slate-400 text-center sm:text-right max-w-xl">{L.footer_testo}</p>
         </div>
       </footer>
     </div>
