@@ -1,4 +1,4 @@
-from fastapi import FastAPI, APIRouter, HTTPException
+from fastapi import FastAPI, APIRouter, HTTPException, Request, Response
 from dotenv import load_dotenv
 from starlette.middleware.cors import CORSMiddleware
 from motor.motor_asyncio import AsyncIOMotorClient
@@ -48,6 +48,24 @@ def parse_options(text):
     return "\n".join(kept).strip(), options
 
 
+# ---------- GDPR ----------
+CONSENT_VERSION = "1.0"
+INFORMATIVA_GDPR = (
+    "Ai sensi del Regolamento UE 2016/679 (GDPR), acconsento al trattamento dei miei dati "
+    "personali da parte di Leadders per la valutazione di fattibilità creditizia (cessione del "
+    "quinto) e alla trasmissione dei soli dati qualificati a un consulente finanziario iscritto "
+    "all'OAM. Il servizio si limita alla trasmissione dei dati a partner finanziari autorizzati e "
+    "non costituisce erogazione diretta di credito. Ho preso visione dell'informativa privacy e dei "
+    "miei diritti (accesso, rettifica, cancellazione, opposizione, portabilità)."
+)
+
+
+def client_meta(request: Request):
+    xff = request.headers.get("x-forwarded-for", "")
+    ip = xff.split(",")[0].strip() if xff else (request.client.host if request.client else "")
+    return {"ip": ip, "user_agent": request.headers.get("user-agent", "")}
+
+
 # ---------- Models ----------
 class StageUpdate(BaseModel):
     pipeline_stage: str
@@ -80,7 +98,8 @@ async def chat_start():
     return {"session_id": session_id, "message": agent.GREETING, "completed": False, "options": []}
 
 
-async def _finalize(session, history):
+async def _finalize(session, history, meta=None):
+    meta = meta or {}
     structured = await agent.extract_data(history)
     result = scoring.evaluate_full(structured)
 
@@ -101,14 +120,37 @@ async def _finalize(session, history):
         "anno_nascita": ana.get("data_nascita", ""),
     }
 
+    lead_id = str(uuid.uuid4())
+
+    # GDPR: registro consenso tracciato e immutabile
+    consenso = bool(structured.get("consenso_gdpr"))
+    gdpr_consent = None
+    if consenso:
+        gdpr_consent = {
+            "id": str(uuid.uuid4()),
+            "lead_id": lead_id,
+            "session_id": session.get("id"),
+            "nome": contatto["nome"],
+            "email": contatto["email"],
+            "telefono": contatto["telefono"],
+            "consenso": True,
+            "versione": CONSENT_VERSION,
+            "testo": INFORMATIVA_GDPR,
+            "timestamp": now_iso(),
+            "ip": meta.get("ip", ""),
+            "user_agent": meta.get("user_agent", ""),
+        }
+        await db.consent_log.insert_one(dict(gdpr_consent))
+
     lead = {
-        "id": str(uuid.uuid4()),
+        "id": lead_id,
         "created_at": now_iso(), "updated_at": now_iso(),
         "source": "ai-agent",
         "contatto": contatto,
         "structured": structured,
         "azienda_analysis": azienda_analysis,
         **result,
+        "gdpr_consent": gdpr_consent,
         "note_consulente": "",
         "history": [{"ts": now_iso(), "action": f"Lead da agente AI → {result['pipeline_stage']}"}],
         "transcript": history,
@@ -118,7 +160,7 @@ async def _finalize(session, history):
 
 
 @api_router.post("/chat/message")
-async def chat_message(payload: ChatMessage):
+async def chat_message(payload: ChatMessage, request: Request):
     session = await db.chat_sessions.find_one({"id": payload.session_id})
     if not session:
         raise HTTPException(status_code=404, detail="Sessione non trovata")
@@ -138,7 +180,7 @@ async def chat_message(payload: ChatMessage):
     result_payload = None
     if completed:
         options = []
-        lead = await _finalize(session, history)
+        lead = await _finalize(session, history, client_meta(request))
         await db.chat_sessions.update_one({"id": payload.session_id}, {"$set": {
             "history": history, "completed": True, "lead_id": lead["id"]}})
         result_payload = serialize(lead)
@@ -233,6 +275,34 @@ async def pipeline():
         if s in board:
             board[s].append(serialize(d))
     return {"stages": scoring.PIPELINE_STAGES, "board": board}
+
+
+# ---------- Registro consensi GDPR ----------
+@api_router.get("/consents")
+async def list_consents():
+    docs = await db.consent_log.find({}).sort("timestamp", -1).to_list(5000)
+    return [serialize(d) for d in docs]
+
+
+@api_router.get("/consents/export")
+async def export_consents():
+    docs = await db.consent_log.find({}).sort("timestamp", -1).to_list(5000)
+    import csv
+    import io
+    buf = io.StringIO()
+    writer = csv.writer(buf)
+    writer.writerow(["timestamp", "nome", "email", "telefono", "consenso", "versione", "ip", "user_agent", "lead_id", "testo"])
+    for d in docs:
+        writer.writerow([
+            d.get("timestamp", ""), d.get("nome", ""), d.get("email", ""), d.get("telefono", ""),
+            "SI" if d.get("consenso") else "NO", d.get("versione", ""), d.get("ip", ""),
+            d.get("user_agent", ""), d.get("lead_id", ""), d.get("testo", ""),
+        ])
+    return Response(
+        content=buf.getvalue(),
+        media_type="text/csv",
+        headers={"Content-Disposition": "attachment; filename=registro_consensi_gdpr.csv"},
+    )
 
 
 app.include_router(api_router)

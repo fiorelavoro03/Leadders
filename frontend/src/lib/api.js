@@ -20,3 +20,7 @@ export const updateNote = (id, note_consulente) =>
 export const deleteLead = (id) => client.delete(`/leads/${id}`).then((r) => r.data);
 export const getStats = () => client.get("/stats").then((r) => r.data);
 export const getPipeline = () => client.get("/pipeline").then((r) => r.data);
+
+// GDPR
+export const listConsents = () => client.get("/consents").then((r) => r.data);
+export const exportConsentsUrl = () => `${API}/consents/export`;

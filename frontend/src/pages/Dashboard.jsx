@@ -1,7 +1,7 @@
 import { useState, useEffect, useCallback } from "react";
 import { Link } from "react-router-dom";
 import {
-  Scale, Users, Target, Wallet, Clock, Search, Filter, ArrowLeft, Inbox,
+  Users, Target, Wallet, Clock, Search, Filter, ArrowLeft, Inbox, ShieldCheck, Download,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -10,7 +10,7 @@ import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import {
   Select, SelectTrigger, SelectValue, SelectContent, SelectItem,
 } from "@/components/ui/select";
-import { getStats, listLeads, getPipeline } from "@/lib/api";
+import { getStats, listLeads, getPipeline, listConsents, exportConsentsUrl } from "@/lib/api";
 import LeadDetail from "@/components/LeadDetail";
 import { LOGO } from "@/lib/brand";
 
@@ -32,14 +32,16 @@ export default function Dashboard() {
   const [selected, setSelected] = useState(null);
   const [esitoFilter, setEsitoFilter] = useState("all");
   const [search, setSearch] = useState("");
+  const [consents, setConsents] = useState([]);
 
   const refresh = useCallback(async () => {
-    const [s, l, p] = await Promise.all([
+    const [s, l, p, c] = await Promise.all([
       getStats(),
       listLeads(esitoFilter === "all" ? {} : { esito: esitoFilter }),
       getPipeline(),
+      listConsents(),
     ]);
-    setStats(s); setLeads(l); setBoard(p.board); setStages(p.stages);
+    setStats(s); setLeads(l); setBoard(p.board); setStages(p.stages); setConsents(c);
   }, [esitoFilter]);
 
   useEffect(() => { refresh(); }, [refresh]);
@@ -79,6 +81,7 @@ export default function Dashboard() {
             <TabsList className="bg-slate-900 border border-white/10">
               <TabsTrigger data-testid="tab-pipeline" value="pipeline">Pipeline</TabsTrigger>
               <TabsTrigger data-testid="tab-leads" value="leads">Elenco Lead</TabsTrigger>
+              <TabsTrigger data-testid="tab-consents" value="consents">Consensi GDPR</TabsTrigger>
             </TabsList>
 
             {/* Pipeline Kanban */}
@@ -176,14 +179,66 @@ export default function Dashboard() {
                 {filtered.length === 0 && (
                   <div className="text-center py-16 text-slate-500">
                     <Inbox className="h-10 w-10 mx-auto mb-3 opacity-40" />
-                    Nessun lead. Completa il quiz dalla landing per generarne uno.
+                    Nessun lead. Completa l'intervista dalla landing per generarne uno.
+                  </div>
+                )}
+              </div>
+            </TabsContent>
+
+            {/* Consensi GDPR */}
+            <TabsContent value="consents" className="mt-6">
+              <div className="flex items-center justify-between mb-4">
+                <div className="flex items-center gap-2 text-slate-300">
+                  <ShieldCheck className="h-5 w-5 text-emerald-400" />
+                  <span className="text-sm">Registro consensi tracciato e immutabile — {consents.length} record</span>
+                </div>
+                <Button data-testid="export-consents-button" asChild size="sm"
+                  className="gap-2 bg-accent hover:bg-accent/90 text-white">
+                  <a href={exportConsentsUrl()}><Download className="h-4 w-4" /> Esporta CSV</a>
+                </Button>
+              </div>
+              <div className="rounded-xl border border-white/10 overflow-hidden">
+                <table className="w-full text-sm">
+                  <thead className="bg-slate-900 text-slate-400">
+                    <tr>
+                      <th className="text-left font-medium px-4 py-3">Interessato</th>
+                      <th className="text-left font-medium px-4 py-3 hidden sm:table-cell">Data/ora</th>
+                      <th className="text-center font-medium px-4 py-3">Consenso</th>
+                      <th className="text-center font-medium px-4 py-3 hidden md:table-cell">Versione</th>
+                      <th className="text-left font-medium px-4 py-3 hidden lg:table-cell">IP</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {consents.map((c) => (
+                      <tr key={c.id} data-testid={`consent-row-${c.id}`} className="border-t border-white/5">
+                        <td className="px-4 py-3">
+                          <div className="font-medium text-white">{c.nome || "—"}</div>
+                          <div className="text-xs text-slate-500">{c.email}</div>
+                        </td>
+                        <td className="px-4 py-3 text-slate-400 font-mono text-xs hidden sm:table-cell">
+                          {new Date(c.timestamp).toLocaleString("it-IT")}
+                        </td>
+                        <td className="px-4 py-3 text-center">
+                          <span className="text-[10px] font-bold uppercase px-2 py-1 rounded border bg-emerald-100 text-emerald-800 border-emerald-300">
+                            Acconsente
+                          </span>
+                        </td>
+                        <td className="px-4 py-3 text-center text-slate-400 hidden md:table-cell">v{c.versione}</td>
+                        <td className="px-4 py-3 text-slate-500 font-mono text-xs hidden lg:table-cell">{c.ip || "n.d."}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+                {consents.length === 0 && (
+                  <div className="text-center py-16 text-slate-500">
+                    <ShieldCheck className="h-10 w-10 mx-auto mb-3 opacity-40" />
+                    Nessun consenso registrato. Verrà tracciato automaticamente al termine di ogni intervista.
                   </div>
                 )}
               </div>
             </TabsContent>
           </Tabs>
         </main>
-
         {selected && (
           <LeadDetail leadId={selected} onClose={() => setSelected(null)}
             onUpdated={() => { refresh(); }} stages={stages} />

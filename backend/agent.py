@@ -90,9 +90,10 @@ EXTRACTION_PROMPT = """Sei un parser. Ricevi la trascrizione di un'intervista di
   "finanziamenti": [{"tipo": "CQS|DELEGA|PP", "inizio": "YYYY-MM", "durata_mesi": numero, "rata": numero, "con_chi": "", "rinnovabile": true/false/null}],
   "invalidita": {"presente": true/false, "tipo": "", "percentuale": numero_o_null, "istanza": true/false, "oblio_oncologico": true/false, "tipo_cat": "nessuna|lieve|media|grave|invalidita-civile-pensione"},
   "crif": {"ritardi": true/false, "disguidi": true/false, "pignoramenti": true/false, "bocciature_recenti": true/false},
+  "consenso_gdpr": true/false,
   "anagrafica": {"nome": "", "data_nascita": "", "luogo_nascita": "", "telefono": "", "email": ""}
 }
-Note: per il pensionato usa pensione.importo anche come stipendio_netto. tipo_cat invalidità: lieve <45%, media 46-66%, grave >67%, invalidita-civile-pensione se è una pensione di invalidità civile. Deduci "area" dalla provincia/città se possibile. Restituisci SOLO il JSON."""
+Note: per il pensionato usa pensione.importo anche come stipendio_netto. tipo_cat invalidità: lieve <45%, media 46-66%, grave >67%, invalidita-civile-pensione se è una pensione di invalidità civile. consenso_gdpr = true SOLO se il cliente ha esplicitamente acconsentito al trattamento dei dati. Deduci "area" dalla provincia/città se possibile. Restituisci SOLO il JSON."""
 
 COMPANY_PROMPT = """Sei un analista di rischio aziendale. Ricevi il nome di un'azienda italiana. Sulla base delle tue conoscenze fornisci una STIMA INDICATIVA (non ufficiale) in SOLO JSON valido:
 {"fatturato_stimato": "testo es. '5-10 mln €' o 'non determinabile'", "dipendenti_stimati": "testo o 'n.d.'", "giudizio_bilancio": "sano|incerto|in perdita|non determinabile", "provvedimenti_noti": "testo breve o 'nessuno noto'", "rischio": "basso|medio|alto|non determinabile", "note": "1 frase di sintesi"}

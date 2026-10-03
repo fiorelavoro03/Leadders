@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { X, Phone, Mail, Calendar, Save, Trash2, History } from "lucide-react";
+import { X, Phone, Mail, Calendar, Save, Trash2, History, ShieldCheck } from "lucide-react";
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -203,6 +203,26 @@ export default function LeadDetail({ leadId, onClose, onUpdated, stages }) {
                   </SelectContent>
                 </Select>
               </div>
+
+              {/* GDPR consenso */}
+              {lead.gdpr_consent ? (
+                <div data-testid="detail-gdpr" className="rounded-lg bg-emerald-950/30 border border-emerald-900 p-4">
+                  <div className="flex items-center gap-2 mb-2">
+                    <ShieldCheck className="h-4 w-4 text-emerald-400" />
+                    <div className="text-xs font-bold uppercase text-emerald-400">Consenso GDPR registrato</div>
+                  </div>
+                  <div className="grid grid-cols-2 gap-y-1 text-xs text-slate-300">
+                    <span className="text-slate-500">Data/ora</span><span className="font-mono">{new Date(lead.gdpr_consent.timestamp).toLocaleString("it-IT")}</span>
+                    <span className="text-slate-500">Versione</span><span>v{lead.gdpr_consent.versione}</span>
+                    <span className="text-slate-500">IP</span><span className="font-mono">{lead.gdpr_consent.ip || "n.d."}</span>
+                  </div>
+                  <p className="text-[11px] text-slate-400 mt-2 italic leading-snug">{lead.gdpr_consent.testo}</p>
+                </div>
+              ) : (
+                <div className="rounded-lg bg-slate-900 border border-white/10 p-3 text-xs text-slate-500">
+                  Nessun consenso GDPR registrato per questo lead.
+                </div>
+              )}
 
               {/* Note */}
               <div>
