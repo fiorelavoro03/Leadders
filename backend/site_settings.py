@@ -36,7 +36,42 @@ DEFAULTS = {
         "quinto_ratio": scoring.QUINTO_RATIO,
         "rata_minima": scoring.RATA_MINIMA,
     },
+    "notifiche": {
+        "email_consulente": "",
+        "telefono_consulente": "",
+        "sms_consulente": False,
+        "notifica_cliente": True,
+        "sms_cliente": False,
+        "twilio_sid": "",
+        "twilio_token": "",
+        "twilio_from": "",
+    },
+    "integrazioni": {
+        "openapi_token": "",
+        "openapi_base_url": "https://imprese.openapi.it",
+    },
 }
+
+SECRET_FIELDS = {"notifiche": ("twilio_token", "twilio_sid"), "integrazioni": ("openapi_token",)}
+MASK = "••••••••"
+
+
+def mask(settings):
+    out = {s: dict(v) for s, v in settings.items()}
+    for section, keys in SECRET_FIELDS.items():
+        for k in keys:
+            v = out[section].get(k) or ""
+            out[section][k] = (MASK + v[-4:]) if v else ""
+    return out
+
+
+def _unmask(payload, current):
+    for section, keys in SECRET_FIELDS.items():
+        sec = payload.get(section) or {}
+        for k in keys:
+            if k in sec and str(sec[k]).startswith(MASK):
+                sec[k] = current[section].get(k, "")
+    return payload
 
 _cache = None
 
@@ -69,6 +104,7 @@ async def get(db):
 
 async def save(db, payload, updated_by):
     current = await get(db)
+    payload = _unmask(payload, current)
     new = merge({s: {**current[s], **(payload.get(s) or {})} for s in DEFAULTS})
     from datetime import datetime, timezone
     await db.settings.update_one(

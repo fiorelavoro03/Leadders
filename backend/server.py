@@ -5,6 +5,7 @@ from starlette.middleware.cors import CORSMiddleware
 from motor.motor_asyncio import AsyncIOMotorClient
 import os
 import time
+import asyncio
 import logging
 from pathlib import Path
 from pydantic import BaseModel, Field, ConfigDict
@@ -18,6 +19,10 @@ import agent
 import auth
 import google_auth
 import site_settings
+import reminders
+import company_data
+import notifications
+import hmac
 
 ROOT_DIR = Path(__file__).parent
 load_dotenv(ROOT_DIR / '.env')
@@ -152,6 +157,8 @@ class SettingsUpdate(BaseModel):
     landing: Optional[Dict[str, Any]] = None
     chatbot: Optional[Dict[str, Any]] = None
     soglie: Optional[Dict[str, Any]] = None
+    notifiche: Optional[Dict[str, Any]] = None
+    integrazioni: Optional[Dict[str, Any]] = None
 
 
 def _set_session_cookie(response: Response, token: str):
@@ -222,12 +229,108 @@ async def settings_public():
 
 @api_router.get("/settings")
 async def settings_get(current=Depends(get_current_user)):
-    return await site_settings.get(db)
+    return site_settings.mask(await site_settings.get(db))
 
 
 @api_router.put("/settings")
 async def settings_put(payload: SettingsUpdate, current=Depends(require_admin)):
-    return await site_settings.save(db, payload.model_dump(exclude_none=True), current["email"])
+    return site_settings.mask(await site_settings.save(db, payload.model_dump(exclude_none=True), current["email"]))
+
+
+@api_router.post("/settings/test-email")
+async def settings_test_email(current=Depends(require_admin)):
+    cfg = (await site_settings.get(db))["notifiche"]
+    to = cfg.get("email_consulente") or current["email"]
+    try:
+        mid = await notifications.send_email(
+            to=to, subject="Leadders: test notifiche attivo",
+            html=notifications.email_template("Notifiche attive", [
+                "Questa è un'email di prova inviata dal CRM Leadders.",
+                "I richiami di rinnovo verranno inviati a questo indirizzo."]))
+    except Exception as e:
+        raise HTTPException(status_code=502, detail=f"Invio email non riuscito: {str(e)[:200]}")
+    return {"ok": True, "to": to, "id": mid}
+
+
+@api_router.post("/settings/test-sms")
+async def settings_test_sms(current=Depends(require_admin)):
+    cfg = (await site_settings.get(db))["notifiche"]
+    if not cfg.get("telefono_consulente"):
+        raise HTTPException(status_code=400, detail="Inserisci il telefono del consulente")
+    try:
+        sid = await notifications.send_sms(cfg, cfg["telefono_consulente"], "Leadders: test SMS richiami attivo.")
+    except Exception as e:
+        raise HTTPException(status_code=502, detail=str(e)[:300])
+    return {"ok": True, "sid": sid}
+
+
+@api_router.post("/settings/test-infocamere")
+async def settings_test_infocamere(current=Depends(require_admin)):
+    cfg = (await site_settings.get(db))["integrazioni"]
+    if not cfg.get("openapi_token"):
+        raise HTTPException(status_code=400, detail="Inserisci il token Openapi.it (InfoCamere)")
+    try:
+        return await company_data.test_connection(cfg)
+    except Exception as e:
+        raise HTTPException(status_code=502, detail=str(e)[:300])
+
+
+# ---------- Richiami ----------
+def _dash_url(request: Request):
+    origin = request.headers.get("origin") or ""
+    return f"{origin}/dashboard" if origin.startswith("https://") else ""
+
+
+@api_router.get("/reminders")
+async def list_reminders(status: Optional[str] = None, current=Depends(get_current_user)):
+    q = {"status": status} if status else {}
+    docs = await db.reminders.find(q, {"_id": 0}).sort("due_at", 1).to_list(2000)
+    return docs
+
+
+@api_router.post("/reminders/sync")
+async def sync_reminders(current=Depends(get_current_user)):
+    return {"created": await reminders.sync_all(db)}
+
+
+@api_router.post("/reminders/{reminder_id}/send")
+async def send_reminder_now(reminder_id: str, request: Request, current=Depends(get_current_user)):
+    r = await db.reminders.find_one({"id": reminder_id}, {"_id": 0})
+    if not r:
+        raise HTTPException(status_code=404, detail="Richiamo non trovato")
+    cfg = (await site_settings.get(db))["notifiche"]
+    status, log = await reminders.dispatch(db, r, cfg, _dash_url(request))
+    return {"status": status, "log": log}
+
+
+@api_router.post("/reminders/run-due")
+async def run_due_reminders(request: Request, current=Depends(require_admin)):
+    cfg = (await site_settings.get(db))["notifiche"]
+    return await reminders.dispatch_due(db, cfg, _dash_url(request))
+
+
+@api_router.post("/cron/reminders")
+async def cron_reminders(request: Request):
+    # Cron endpoints must ack 2xx immediately; enqueue/background the actual work.
+    header = request.headers.get("authorization", "")
+    token = header[7:] if header.startswith("Bearer ") else ""
+    if not hmac.compare_digest(token, os.environ.get("WEBHOOK_CRON_SECRET", "")):
+        raise HTTPException(status_code=401, detail="Non autorizzato")
+    run_id = request.headers.get("x-webhook-id") or str(uuid.uuid4())
+    if await db.cron_runs.find_one({"run_id": run_id}):
+        return {"accepted": True, "duplicate": True}
+    await db.cron_runs.insert_one({"run_id": run_id, "job": "reminders", "ts": now_iso()})
+
+    async def _work():
+        try:
+            cfg = (await site_settings.get(db))["notifiche"]
+            res = await reminders.dispatch_due(db, cfg)
+            await db.cron_runs.update_one({"run_id": run_id}, {"$set": {"result": res, "done_at": now_iso()}})
+        except Exception as e:
+            logger.error(f"cron reminders failed: {e}")
+
+    asyncio.create_task(_work())
+    return {"accepted": True, "run_id": run_id}
 
 
 @api_router.post("/auth/login")
@@ -283,7 +386,7 @@ async def _finalize(session, history, meta=None):
     azienda_analysis = None
     if structured.get("categoria", "").lower() in ("privato", "pubblico", "ministeriale", "militare", "para-pubblico") and az_nome:
         try:
-            azienda_analysis = await agent.analyze_company(az_nome)
+            azienda_analysis = await company_data.analyze(az_nome, (await site_settings.get(db))["integrazioni"])
         except Exception as e:
             logger.error(f"company analysis failed: {e}")
 
@@ -331,6 +434,10 @@ async def _finalize(session, history, meta=None):
         "transcript": history,
     }
     await db.leads.insert_one(dict(lead))
+    try:
+        await reminders.create_for_lead(db, lead)
+    except Exception as e:
+        logger.error(f"reminder creation failed: {e}")
     return lead
 
 

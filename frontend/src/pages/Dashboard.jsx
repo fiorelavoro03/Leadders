@@ -14,6 +14,7 @@ import { getStats, listLeads, getPipeline, listConsents, exportConsents } from "
 import LeadDetail from "@/components/LeadDetail";
 import SettingsPanel from "@/components/SettingsPanel";
 import UsersPanel from "@/components/UsersPanel";
+import RemindersPanel from "@/components/RemindersPanel";
 import { LOGO } from "@/lib/brand";
 import { useAuth } from "@/lib/auth";
 
@@ -103,10 +104,12 @@ export default function Dashboard() {
               <TabsTrigger data-testid="tab-pipeline" value="pipeline">Pipeline</TabsTrigger>
               <TabsTrigger data-testid="tab-leads" value="leads">Elenco Lead</TabsTrigger>
               <TabsTrigger data-testid="tab-consents" value="consents">Consensi GDPR</TabsTrigger>
+              <TabsTrigger data-testid="tab-reminders" value="reminders">Richiami</TabsTrigger>
               <TabsTrigger data-testid="tab-settings" value="settings">Impostazioni</TabsTrigger>
               {user?.role === "admin" && <TabsTrigger data-testid="tab-users" value="users">Utenti</TabsTrigger>}
             </TabsList>
 
+            <TabsContent value="reminders" className="mt-6"><RemindersPanel isAdmin={user?.role === "admin"} /></TabsContent>
             <TabsContent value="settings" className="mt-6"><SettingsPanel isAdmin={user?.role === "admin"} /></TabsContent>
             {user?.role === "admin" && <TabsContent value="users" className="mt-6"><UsersPanel /></TabsContent>}
 

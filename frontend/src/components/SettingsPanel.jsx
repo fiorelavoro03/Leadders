@@ -1,9 +1,11 @@
 import { useState, useEffect } from "react";
-import { Save, Loader2, Globe, Bot, SlidersHorizontal } from "lucide-react";
+import { Save, Loader2, Globe, Bot, SlidersHorizontal, BellRing, Building2, Mail, MessageSquare, PlugZap } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { getSettings, saveSettings } from "@/lib/api";
+import { Switch } from "@/components/ui/switch";
+import { getSettings, saveSettings, testEmail, testSms, testInfocamere } from "@/lib/api";
+import LandingPreview from "@/components/LandingPreview";
 import { toast } from "sonner";
 
 const LANDING_FIELDS = [
@@ -23,6 +25,18 @@ const SOGLIE_FIELDS = [
   ["netto_minimo", "Netto minimo (€)"], ["minimo_vitale", "Minimo vitale (€)"],
   ["quinto_ratio", "Quota massima rata (0.20 = 20%)"], ["rata_minima", "Rata minima (€)"],
 ];
+const NOTIF_TEXT = [
+  ["email_consulente", "Email consulente (riceve i richiami)", false, "email"],
+  ["telefono_consulente", "Telefono consulente (+39...)"],
+];
+const TWILIO_FIELDS = [
+  ["twilio_sid", "Twilio Account SID"], ["twilio_token", "Twilio Auth Token", false, "password"], ["twilio_from", "Numero mittente Twilio (+1... / +39...)"],
+];
+const NOTIF_SWITCHES = [
+  ["notifica_cliente", "Avvisa anche il cliente via email"],
+  ["sms_consulente", "SMS al consulente (richiede Twilio)"],
+  ["sms_cliente", "SMS al cliente (richiede Twilio)"],
+];
 
 const Field = ({ section, k, label, multi, type, value, onChange }) => (
   <div>
@@ -32,29 +46,40 @@ const Field = ({ section, k, label, multi, type, value, onChange }) => (
         onChange={(e) => onChange(section, k, e.target.value)}
         className="mt-1 bg-slate-950 border-white/10 text-white" />
     ) : (
-      <Input data-testid={`setting-${section}-${k}`} value={value ?? ""} type={type || "text"} step="any"
+      <Input data-testid={`setting-${section}-${k}`} value={value ?? ""} type={type || "text"} step="any" autoComplete="off"
         onChange={(e) => onChange(section, k, type === "number" ? Number(e.target.value) : e.target.value)}
         className="mt-1 bg-slate-950 border-white/10 text-white" />
     )}
   </div>
 );
 
-const Section = ({ icon: Icon, title, desc, children }) => (
+const Section = ({ icon: Icon, title, desc, children, action }) => (
   <div className="rounded-xl bg-slate-900 border border-white/10 p-6 space-y-4">
-    <div className="flex items-center gap-2">
-      <Icon className="h-5 w-5 text-accent" />
-      <div>
-        <h3 className="font-display font-semibold text-white">{title}</h3>
-        <p className="text-xs text-slate-400">{desc}</p>
+    <div className="flex items-start justify-between gap-3">
+      <div className="flex items-center gap-2">
+        <Icon className="h-5 w-5 text-accent" />
+        <div>
+          <h3 className="font-display font-semibold text-white">{title}</h3>
+          <p className="text-xs text-slate-400">{desc}</p>
+        </div>
       </div>
+      {action}
     </div>
     {children}
   </div>
 );
 
+const TestButton = ({ testid, label, icon: Icon, onClick, busy }) => (
+  <Button data-testid={testid} size="sm" variant="outline" disabled={busy} onClick={onClick}
+    className="gap-2 border-white/10 text-slate-200 hover:bg-slate-800 shrink-0">
+    {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Icon className="h-4 w-4" />} {label}
+  </Button>
+);
+
 export default function SettingsPanel({ isAdmin }) {
   const [data, setData] = useState(null);
   const [saving, setSaving] = useState(false);
+  const [testing, setTesting] = useState(null);
 
   useEffect(() => { getSettings().then(setData).catch(() => toast.error("Impossibile caricare le impostazioni")); }, []);
 
@@ -63,8 +88,7 @@ export default function SettingsPanel({ isAdmin }) {
   const save = async () => {
     setSaving(true);
     try {
-      const saved = await saveSettings(data);
-      setData(saved);
+      setData(await saveSettings(data));
       toast.success("Impostazioni salvate: sito e chatbot aggiornati");
     } catch (e) {
       toast.error(e?.response?.data?.detail || "Salvataggio non riuscito");
@@ -73,38 +97,82 @@ export default function SettingsPanel({ isAdmin }) {
     }
   };
 
+  const runTest = async (key, fn, okMsg) => {
+    setTesting(key);
+    try {
+      await saveSettings(data);
+      const r = await fn();
+      toast.success(okMsg(r));
+    } catch (e) {
+      toast.error(e?.response?.data?.detail || "Test non riuscito");
+    } finally {
+      setTesting(null);
+    }
+  };
+
   if (!data) return <div className="py-16 flex justify-center"><Loader2 className="h-6 w-6 animate-spin text-accent" /></div>;
+
+  const render = (section, fields) => fields.map(([k, label, multi, type]) => (
+    <Field key={k} section={section} k={k} label={label} multi={multi} type={type} value={data[section][k]} onChange={onChange} />
+  ));
 
   return (
     <div data-testid="settings-panel" className="space-y-6">
-      <div className="flex items-center justify-between">
-        <p className="text-sm text-slate-400">Modifica testi del sito e comportamento del chatbot: le modifiche sono attive subito, senza toccare il codice.</p>
+      <div className="flex items-center justify-between gap-3">
+        <p className="text-sm text-slate-400">Modifica testi del sito, chatbot, notifiche e integrazioni: le modifiche sono attive subito, senza toccare il codice.</p>
         {isAdmin && (
-          <Button data-testid="settings-save-button" onClick={save} disabled={saving} className="gap-2 bg-accent hover:bg-accent/90 text-white">
+          <Button data-testid="settings-save-button" onClick={save} disabled={saving} className="gap-2 bg-accent hover:bg-accent/90 text-white shrink-0">
             {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />} Salva
           </Button>
         )}
       </div>
-      <div className="grid lg:grid-cols-2 gap-6">
-        <Section icon={Globe} title="Sito pubblico" desc="Testi della landing page">
-          {LANDING_FIELDS.map(([k, label, multi]) => (
-            <Field key={k} section="landing" k={k} label={label} multi={multi} value={data.landing[k]} onChange={onChange} />
-          ))}
-        </Section>
+
+      <div className="grid xl:grid-cols-2 gap-6">
         <div className="space-y-6">
-          <Section icon={Bot} title="Chatbot" desc="Nome, saluto, tono e istruzioni aggiuntive dell'assistente AI">
-            {CHATBOT_FIELDS.map(([k, label, multi, type]) => (
-              <Field key={k} section="chatbot" k={k} label={label} multi={multi} type={type} value={data.chatbot[k]} onChange={onChange} />
-            ))}
-          </Section>
+          <Section icon={Globe} title="Sito pubblico" desc="Testi della landing page">{render("landing", LANDING_FIELDS)}</Section>
+          <Section icon={Bot} title="Chatbot" desc="Nome, saluto, tono e istruzioni aggiuntive dell'assistente AI">{render("chatbot", CHATBOT_FIELDS)}</Section>
+        </div>
+        <div className="space-y-6 xl:sticky xl:top-24 self-start">
+          <LandingPreview landing={data.landing} chatbot={data.chatbot} />
           <Section icon={SlidersHorizontal} title="Soglie di qualificazione" desc="Parametri del motore di scoring">
-            <div className="grid sm:grid-cols-2 gap-4">
-              {SOGLIE_FIELDS.map(([k, label]) => (
-                <Field key={k} section="soglie" k={k} label={label} type="number" value={data.soglie[k]} onChange={onChange} />
-              ))}
-            </div>
+            <div className="grid sm:grid-cols-2 gap-4">{render("soglie", SOGLIE_FIELDS)}</div>
           </Section>
         </div>
+      </div>
+
+      <div className="grid xl:grid-cols-2 gap-6">
+        <Section icon={BellRing} title="Richiami automatici" desc="Email (inclusa, nessuna configurazione) e SMS via Twilio, 4 mesi prima del rinnovo"
+          action={isAdmin && (
+            <div className="flex gap-2">
+              <TestButton testid="settings-test-email" label="Test email" icon={Mail} busy={testing === "email"}
+                onClick={() => runTest("email", testEmail, (r) => `Email di prova inviata a ${r.to}`)} />
+              <TestButton testid="settings-test-sms" label="Test SMS" icon={MessageSquare} busy={testing === "sms"}
+                onClick={() => runTest("sms", testSms, () => "SMS di prova inviato")} />
+            </div>
+          )}>
+          <div className="grid sm:grid-cols-2 gap-4">{render("notifiche", NOTIF_TEXT)}</div>
+          <div className="space-y-3 pt-1">
+            {NOTIF_SWITCHES.map(([k, label]) => (
+              <label key={k} className="flex items-center justify-between gap-3 text-sm text-slate-200">
+                <span>{label}</span>
+                <Switch data-testid={`setting-notifiche-${k}`} checked={!!data.notifiche[k]} onCheckedChange={(v) => onChange("notifiche", k, v)} />
+              </label>
+            ))}
+          </div>
+          <div className="pt-2 border-t border-white/10">
+            <p className="text-xs text-slate-400 mb-3">Credenziali Twilio (console.twilio.com). Il token resta mascherato dopo il salvataggio.</p>
+            <div className="grid sm:grid-cols-3 gap-4">{render("notifiche", TWILIO_FIELDS)}</div>
+          </div>
+        </Section>
+
+        <Section icon={Building2} title="Dati aziendali reali (InfoCamere)" desc="Registro Imprese via Openapi.it. Senza token viene usata la stima AI come fallback"
+          action={isAdmin && (
+            <TestButton testid="settings-test-infocamere" label="Verifica connessione" icon={PlugZap} busy={testing === "ic"}
+              onClick={() => runTest("ic", testInfocamere, (r) => r.ok ? "Connessione InfoCamere OK" : `Risposta ${r.status}: ${r.detail}`)} />
+          )}>
+          {render("integrazioni", [["openapi_token", "Token Openapi.it", false, "password"], ["openapi_base_url", "Endpoint API"]])}
+          <p className="text-xs text-slate-500">Fonte attiva: <span className="text-slate-300">{data.integrazioni.openapi_token ? "InfoCamere / Registro Imprese" : "Stima AI indicativa (fallback)"}</span></p>
+        </Section>
       </div>
     </div>
   );

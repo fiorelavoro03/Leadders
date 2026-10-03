@@ -23,6 +23,15 @@ export const deleteUser = (email) => client.delete(`/users/${encodeURIComponent(
 export const getPublicSettings = () => client.get("/settings/public").then((r) => r.data);
 export const getSettings = () => client.get("/settings").then((r) => r.data);
 export const saveSettings = (payload) => client.put("/settings", payload).then((r) => r.data);
+export const testEmail = () => client.post("/settings/test-email").then((r) => r.data);
+export const testSms = () => client.post("/settings/test-sms").then((r) => r.data);
+export const testInfocamere = () => client.post("/settings/test-infocamere").then((r) => r.data);
+
+// Richiami
+export const listReminders = () => client.get("/reminders").then((r) => r.data);
+export const syncReminders = () => client.post("/reminders/sync").then((r) => r.data);
+export const sendReminderNow = (id) => client.post(`/reminders/${id}/send`).then((r) => r.data);
+export const runDueReminders = () => client.post("/reminders/run-due").then((r) => r.data);
 
 // Chat agente AI (pubblico)
 export const startChat = () => client.post("/chat/start").then((r) => r.data);

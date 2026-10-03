@@ -1,0 +1,9 @@
+crons:
+  - name: richiami-rinnovo
+    description: "Invia ogni giorno alle 9:00 (Roma) i richiami di rinnovo scaduti a consulente e clienti"
+    cron: "0 9 * * *"
+    timezone: "Europe/Rome"
+    endpoint: "{{BASE_URL}}/api/cron/reminders"
+    method: POST
+    # Cron endpoints must ack 2xx immediately; enqueue/background the actual work.
+    enabled: true
