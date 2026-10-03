@@ -45,16 +45,23 @@ async def ensure_indexes(db):
 async def seed_admin(db):
     email = os.environ.get("ADMIN_EMAIL", "admin@leadders.it").lower()
     password = os.environ.get("ADMIN_PASSWORD", "changeme123")
+    name = os.environ.get("ADMIN_NAME", "Consulente Admin").strip()
+    name_key = " ".join(name.lower().split())
     existing = await db.users.find_one({"email": email})
     if existing is None:
         await db.users.insert_one({
             "email": email, "password_hash": hash_password(password),
-            "name": "Consulente Admin", "role": "admin",
+            "name": name, "name_key": name_key, "role": "admin", "totp_enabled": False,
             "created_at": datetime.now(timezone.utc).isoformat(), "has_password": True,
         })
-    elif not verify_password(password, existing["password_hash"]):
-        await db.users.update_one({"email": email},
-                                  {"$set": {"password_hash": hash_password(password)}})
+        return
+    update = {"name": name, "name_key": name_key}
+    if not verify_password(password, existing["password_hash"]):
+        update["password_hash"] = hash_password(password)
+    await db.users.update_one({"email": email}, {"$set": update})
+    # name_key per utenti creati prima del login con nome e cognome
+    async for u in db.users.find({"name_key": {"$exists": False}}):
+        await db.users.update_one({"_id": u["_id"]}, {"$set": {"name_key": " ".join((u.get("name") or "").lower().split())}})
 
 
 def _expired(rec) -> bool:

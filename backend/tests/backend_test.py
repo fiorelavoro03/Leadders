@@ -30,12 +30,30 @@ def anon():
 
 @pytest.fixture(scope="module")
 def token():
-    r = requests.post(f"{API}/auth/login", json={"email": ADMIN_EMAIL, "password": ADMIN_PASSWORD})
-    assert r.status_code == 200, f"Login failed: {r.status_code} {r.text}"
-    data = r.json()
+    data = full_login(requests.Session(), ADMIN_EMAIL, ADMIN_PASSWORD)
     assert "token" in data and len(data["token"]) > 50
     assert data["user"]["email"] == ADMIN_EMAIL
     return data["token"]
+
+
+def _totp_secret_from_db(email):
+    from pymongo import MongoClient
+    c = MongoClient(os.environ["MONGO_URL"])
+    u = c[os.environ["DB_NAME"]].users.find_one({"email": email})
+    return u.get("totp_secret") if u else None
+
+
+def full_login(sess, identifier, password):
+    """Login a 2 passaggi: credenziali → codice Google Authenticator (TOTP)."""
+    import pyotp
+    r = sess.post(f"{API}/auth/login", json={"identifier": identifier, "password": password})
+    assert r.status_code == 200, f"Login failed: {r.status_code} {r.text}"
+    step = r.json()
+    assert "token" not in step, "la sessione non deve aprirsi senza codice 2FA"
+    secret = step.get("secret") if step.get("setup_required") else _totp_secret_from_db(identifier.lower())
+    r2 = sess.post(f"{API}/auth/totp/verify", json={"mfa_token": step["mfa_token"], "code": pyotp.TOTP(secret).now()})
+    assert r2.status_code == 200, f"TOTP failed: {r2.status_code} {r2.text}"
+    return r2.json()
 
 
 @pytest.fixture(scope="module")
@@ -54,12 +72,24 @@ def test_root(anon):
 
 # ---------- AUTH ----------
 def test_login_success():
-    r = requests.post(f"{API}/auth/login", json={"email": ADMIN_EMAIL, "password": ADMIN_PASSWORD})
-    assert r.status_code == 200
-    d = r.json()
+    d = full_login(requests.Session(), ADMIN_EMAIL, ADMIN_PASSWORD)
     assert "token" in d and isinstance(d["token"], str)
     assert d["user"]["email"] == ADMIN_EMAIL
     assert d["user"]["role"] == "admin"
+    assert d["user"]["totp_enabled"] is True
+
+
+def test_login_by_full_name_requires_totp():
+    r = requests.post(f"{API}/auth/login", json={"identifier": os.environ["ADMIN_NAME"], "password": ADMIN_PASSWORD})
+    assert r.status_code == 200, r.text
+    d = r.json()
+    assert d.get("mfa_required") is True and "mfa_token" in d and "token" not in d
+
+
+def test_totp_wrong_code_401():
+    r = requests.post(f"{API}/auth/login", json={"identifier": ADMIN_EMAIL, "password": ADMIN_PASSWORD}).json()
+    r2 = requests.post(f"{API}/auth/totp/verify", json={"mfa_token": r["mfa_token"], "code": "000000"})
+    assert r2.status_code == 401
 
 
 def test_login_wrong_password():
@@ -271,8 +301,7 @@ def test_google_session_fake_401(anon):
 # ---------- NEW: auth/me via cookie ----------
 def test_auth_me_via_cookie():
     s = requests.Session()
-    r = s.post(f"{API}/auth/login", json={"email": ADMIN_EMAIL, "password": ADMIN_PASSWORD})
-    assert r.status_code == 200
+    full_login(s, ADMIN_EMAIL, ADMIN_PASSWORD)
     # Cookie should be set
     assert "session_token" in s.cookies.keys() or any(c.name == "session_token" for c in s.cookies)
     # Fresh session using only cookie (no Authorization header)
@@ -415,11 +444,7 @@ def test_delete_self_400(auth_sess):
 
 
 def test_created_user_can_login():
-    r = requests.post(f"{API}/auth/login", json={
-        "email": TEST_USER_PW_EMAIL, "password": TEST_USER_PASSWORD,
-    })
-    assert r.status_code == 200, r.text
-    data = r.json()
+    data = full_login(requests.Session(), TEST_USER_PW_EMAIL, TEST_USER_PASSWORD)
     assert data["user"]["role"] == "consulente"
 
 
@@ -433,11 +458,7 @@ def test_google_only_user_cannot_login_with_password():
 
 def test_consulente_rbac():
     # Login as consulente
-    r = requests.post(f"{API}/auth/login", json={
-        "email": TEST_USER_PW_EMAIL, "password": TEST_USER_PASSWORD,
-    })
-    assert r.status_code == 200
-    token = r.json()["token"]
+    token = full_login(requests.Session(), TEST_USER_PW_EMAIL, TEST_USER_PASSWORD)["token"]
     s = requests.Session()
     s.headers.update({"Authorization": f"Bearer {token}", "Content-Type": "application/json"})
     # PUT settings → 403
@@ -504,7 +525,7 @@ def test_reminders_send_existing(auth_sess):
 def test_reminders_run_due_consulente_forbidden():
     """Consulente must NOT be able to call run-due (admin only)."""
     # Create a temp consulente
-    admin_token = requests.post(f"{API}/auth/login", json={"email": ADMIN_EMAIL, "password": ADMIN_PASSWORD}).json()["token"]
+    admin_token = full_login(requests.Session(), ADMIN_EMAIL, ADMIN_PASSWORD)["token"]
     adm = requests.Session()
     adm.headers.update({"Authorization": f"Bearer {admin_token}", "Content-Type": "application/json"})
     tmp_email = "test_rbac_rundue@leadders.test"
@@ -513,7 +534,7 @@ def test_reminders_run_due_consulente_forbidden():
     cr = adm.post(f"{API}/users", json={"email": tmp_email, "name": "TEST RBAC", "role": "consulente", "password": tmp_pw})
     assert cr.status_code == 200
     try:
-        tok = requests.post(f"{API}/auth/login", json={"email": tmp_email, "password": tmp_pw}).json()["token"]
+        tok = full_login(requests.Session(), tmp_email, tmp_pw)["token"]
         s = requests.Session()
         s.headers.update({"Authorization": f"Bearer {tok}", "Content-Type": "application/json"})
         r = s.post(f"{API}/reminders/run-due")

@@ -7,7 +7,7 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import Chat from "@/components/Chat";
-import { LOGO, MASCOT } from "@/lib/brand";
+import { LOGO } from "@/lib/brand";
 import { getPublicSettings } from "@/lib/api";
 
 const HERO = "https://images.unsplash.com/photo-1583855604333-8981393dfde5?crop=entropy&cs=srgb&fm=jpg&q=85&w=1600";
@@ -84,8 +84,6 @@ export default function Home() {
               </div>
             </div>
           </motion.div>
-          <img src={MASCOT} alt="" aria-hidden="true"
-            className="hidden lg:block absolute right-0 bottom-0 w-[420px] xl:w-[480px] pointer-events-none select-none drop-shadow-2xl" />
         </div>
       </section>
 

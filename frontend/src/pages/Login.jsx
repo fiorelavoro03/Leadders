@@ -1,7 +1,7 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
-import { Lock, Loader2, ShieldCheck, KeyRound, ChevronDown } from "lucide-react";
+import { Lock, Loader2, ShieldCheck, Smartphone, ArrowLeft, Copy } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useAuth } from "@/lib/auth";
@@ -15,43 +15,120 @@ const formatErr = (detail) => {
   return String(detail);
 };
 
-const GoogleIcon = () => (
-  <svg className="h-5 w-5" viewBox="0 0 24 24" aria-hidden="true">
-    <path fill="#EA4335" d="M12 10.2v3.9h5.5c-.2 1.3-1.6 3.8-5.5 3.8-3.3 0-6-2.7-6-6.1s2.7-6.1 6-6.1c1.9 0 3.2.8 3.9 1.5l2.7-2.6C16.9 3 14.7 2 12 2 6.5 2 2 6.5 2 12s4.5 10 10 10c5.8 0 9.6-4.1 9.6-9.8 0-.7-.1-1.2-.2-1.7H12z" />
-  </svg>
-);
+const Label = ({ children }) => <label className="text-xs font-bold uppercase tracking-wider text-slate-400">{children}</label>;
 
-export default function Login() {
-  const { user, ready, signIn } = useAuth();
-  const [email, setEmail] = useState("");
+function CredentialsStep({ onNext }) {
+  const { signIn } = useAuth();
+  const [identifier, setIdentifier] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
-  const [showPwd, setShowPwd] = useState(false);
-  const navigate = useNavigate();
-
-  useEffect(() => {
-    if (ready && user) navigate("/dashboard", { replace: true });
-  }, [ready, user, navigate]);
-
-  const loginGoogle = () => {
-    // REMINDER: DO NOT HARDCODE THE URL, OR ADD ANY FALLBACKS OR REDIRECT URLS, THIS BREAKS THE AUTH
-    const redirectUrl = window.location.origin + "/dashboard";
-    window.location.href = `https://auth.emergentagent.com/?redirect=${encodeURIComponent(redirectUrl)}`;
-  };
 
   const submit = async (e) => {
     e.preventDefault();
     setLoading(true);
     try {
-      await signIn(email.trim(), password);
-      toast.success("Accesso effettuato");
-      navigate("/dashboard", { replace: true });
+      onNext(await signIn(identifier.trim(), password));
     } catch (err) {
       toast.error(formatErr(err?.response?.data?.detail));
     } finally {
       setLoading(false);
     }
   };
+
+  return (
+    <form onSubmit={submit} className="space-y-4" data-testid="login-password-form">
+      <div>
+        <Label>Nome e cognome</Label>
+        <Input data-testid="login-identifier" required value={identifier} autoComplete="username"
+          onChange={(e) => setIdentifier(e.target.value)} placeholder="Es. Gabriele Fiore"
+          className="mt-1 bg-slate-950 border-white/10 text-white" />
+      </div>
+      <div>
+        <Label>Password</Label>
+        <Input data-testid="login-password" type="password" required value={password} autoComplete="current-password"
+          onChange={(e) => setPassword(e.target.value)} placeholder="••••••••"
+          className="mt-1 bg-slate-950 border-white/10 text-white" />
+      </div>
+      <Button data-testid="login-submit" type="submit" disabled={loading}
+        className="w-full h-11 bg-accent hover:bg-accent/90 text-white gap-2">
+        {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <ShieldCheck className="h-4 w-4" />} Continua
+      </Button>
+    </form>
+  );
+}
+
+function CodeStep({ step, onBack }) {
+  const { confirmTotp } = useAuth();
+  const navigate = useNavigate();
+  const [code, setCode] = useState("");
+  const [loading, setLoading] = useState(false);
+  const inputRef = useRef(null);
+  const isSetup = !!step.setup_required;
+
+  useEffect(() => { inputRef.current?.focus(); }, []);
+
+  const submit = async (e) => {
+    e.preventDefault();
+    setLoading(true);
+    try {
+      const user = await confirmTotp(step.mfa_token, code);
+      toast.success(isSetup ? "Google Authenticator attivato. Benvenuto!" : `Benvenuto ${user.name || ""}`);
+      navigate("/dashboard", { replace: true });
+    } catch (err) {
+      toast.error(formatErr(err?.response?.data?.detail));
+      setCode("");
+      inputRef.current?.focus();
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <form onSubmit={submit} className="space-y-4" data-testid="login-totp-form">
+      {isSetup ? (
+        <div className="space-y-3" data-testid="totp-setup">
+          <p className="text-sm text-slate-300">
+            <span className="font-semibold text-white">Primo accesso:</span> apri <span className="text-white">Google Authenticator</span>,
+            tocca <span className="text-white">+</span> e inquadra il QR. Comparirà la voce <span className="text-white">"Leadders CRM: {step.user?.name}"</span>.
+          </p>
+          <div className="flex justify-center">
+            <img src={step.qr} alt="QR Google Authenticator" data-testid="totp-qr" className="rounded-lg bg-white p-2 w-44 h-44" />
+          </div>
+          <button type="button" data-testid="totp-copy-secret"
+            onClick={() => { navigator.clipboard?.writeText(step.secret); toast.success("Chiave copiata"); }}
+            className="w-full flex items-center justify-center gap-2 text-[11px] text-slate-500 hover:text-slate-300 font-mono">
+            <Copy className="h-3 w-3" /> {step.secret}
+          </button>
+        </div>
+      ) : (
+        <p className="text-sm text-slate-300">Ciao <span className="text-white font-semibold">{step.user?.name}</span>, inserisci il codice a 6 cifre di Google Authenticator.</p>
+      )}
+      <div>
+        <Label>Codice Authenticator</Label>
+        <Input ref={inputRef} data-testid="login-totp-code" inputMode="numeric" autoComplete="one-time-code" required
+          value={code} maxLength={7} onChange={(e) => setCode(e.target.value.replace(/[^\d ]/g, ""))} placeholder="000 000"
+          className="mt-1 bg-slate-950 border-white/10 text-white text-center text-2xl tracking-[0.4em] font-mono h-14" />
+      </div>
+      <Button data-testid="login-totp-submit" type="submit" disabled={loading || code.replace(/\s/g, "").length !== 6}
+        className="w-full h-11 bg-accent hover:bg-accent/90 text-white gap-2">
+        {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Smartphone className="h-4 w-4" />} {isSetup ? "Attiva e accedi" : "Accedi"}
+      </Button>
+      <button type="button" data-testid="login-totp-back" onClick={onBack}
+        className="w-full flex items-center justify-center gap-1 text-xs text-slate-500 hover:text-slate-300">
+        <ArrowLeft className="h-3 w-3" /> Torna indietro
+      </button>
+    </form>
+  );
+}
+
+export default function Login() {
+  const { user, ready } = useAuth();
+  const [step, setStep] = useState(null);
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    if (ready && user) navigate("/dashboard", { replace: true });
+  }, [ready, user, navigate]);
 
   return (
     <div className="min-h-screen bg-slate-950 flex items-center justify-center p-4 grain">
@@ -65,43 +142,13 @@ export default function Login() {
             <Lock className="h-5 w-5 text-accent" />
             <h1 className="font-display text-xl font-bold text-white">Area Consulente</h1>
           </div>
-          <p className="text-sm text-slate-400 mb-6">Accesso riservato agli account autorizzati.</p>
-
-          <Button data-testid="login-google-button" type="button" onClick={loginGoogle}
-            className="w-full h-12 bg-white hover:bg-slate-100 text-slate-900 gap-3 font-semibold text-base">
-            <GoogleIcon /> Accedi con Google
-          </Button>
-
-          <button data-testid="login-toggle-password" type="button" onClick={() => setShowPwd((v) => !v)}
-            className="mt-6 w-full flex items-center justify-center gap-2 text-xs uppercase tracking-wider text-slate-500 hover:text-slate-300 transition-colors">
-            <KeyRound className="h-3.5 w-3.5" /> Accesso con email e password
-            <ChevronDown className={`h-3.5 w-3.5 transition-transform ${showPwd ? "rotate-180" : ""}`} />
-          </button>
-
-          {showPwd && (
-            <form onSubmit={submit} className="space-y-4 mt-4" data-testid="login-password-form">
-              <div>
-                <label className="text-xs font-bold uppercase tracking-wider text-slate-400">Email</label>
-                <Input data-testid="login-email" type="email" required value={email}
-                  onChange={(e) => setEmail(e.target.value)} placeholder="nome@email.it"
-                  className="mt-1 bg-slate-950 border-white/10 text-white" />
-              </div>
-              <div>
-                <label className="text-xs font-bold uppercase tracking-wider text-slate-400">Password</label>
-                <Input data-testid="login-password" type="password" required value={password}
-                  onChange={(e) => setPassword(e.target.value)} placeholder="••••••••"
-                  className="mt-1 bg-slate-950 border-white/10 text-white" />
-              </div>
-              <Button data-testid="login-submit" type="submit" disabled={loading}
-                className="w-full bg-accent hover:bg-accent/90 text-white gap-2">
-                {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <ShieldCheck className="h-4 w-4" />}
-                Accedi
-              </Button>
-            </form>
-          )}
+          <p className="text-sm text-slate-400 mb-6">
+            {step ? "Verifica in due passaggi" : "Accesso riservato: nome e cognome, password e codice Google Authenticator."}
+          </p>
+          {step ? <CodeStep step={step} onBack={() => setStep(null)} /> : <CredentialsStep onNext={setStep} />}
         </div>
         <p className="text-center text-xs text-slate-600 mt-6">
-          Leadders · CRM protetto · Dati trattati ai sensi del GDPR UE 2016/679
+          Leadders · CRM protetto con autenticazione a due fattori · GDPR UE 2016/679
         </p>
       </motion.div>
     </div>

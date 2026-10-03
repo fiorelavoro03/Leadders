@@ -19,6 +19,9 @@ import agent
 import auth
 import google_auth
 import site_settings
+import totp
+import re
+from bson import ObjectId
 import reminders
 import company_data
 import notifications
@@ -57,7 +60,8 @@ async def get_current_user(request: Request, credentials: Optional[HTTPAuthoriza
 
 def public_user(user):
     return {"email": user["email"], "name": user.get("name"), "role": user.get("role"),
-            "picture": user.get("picture"), "google_only": not user.get("password_hash")}
+            "picture": user.get("picture"), "google_only": not user.get("password_hash"),
+            "totp_enabled": bool(user.get("totp_enabled"))}
 
 
 async def require_admin(current=Depends(get_current_user)):
@@ -138,8 +142,18 @@ class ChatMessage(BaseModel):
 
 
 class LoginRequest(BaseModel):
-    email: str
+    email: Optional[str] = None
+    identifier: Optional[str] = None
     password: str
+
+
+class MfaVerify(BaseModel):
+    mfa_token: str
+    code: str = Field(..., min_length=6, max_length=7)
+
+
+class MfaToken(BaseModel):
+    mfa_token: str
 
 
 class GoogleSession(BaseModel):
@@ -187,7 +201,9 @@ async def logout(response: Response):
 @api_router.get("/users")
 async def list_users(current=Depends(require_admin)):
     docs = await db.users.find({}, {"_id": 0}).sort("email", 1).to_list(200)
-    return [{**{k: v for k, v in d.items() if k != "password_hash"}, "google_only": not d.get("password_hash")} for d in docs]
+    hidden = {"password_hash", "totp_secret", "totp_pending_secret"}
+    return [{**{k: v for k, v in d.items() if k not in hidden}, "google_only": not d.get("password_hash"),
+             "totp_enabled": bool(d.get("totp_enabled"))} for d in docs]
 
 
 @api_router.post("/users")
@@ -201,13 +217,23 @@ async def create_user(payload: UserCreate, current=Depends(require_admin)):
         raise HTTPException(status_code=409, detail="Utente già presente")
     doc = {
         "email": email, "name": payload.name.strip() or email.split("@")[0], "role": payload.role,
+        "name_key": re.sub(r"\s+", " ", (payload.name.strip() or email.split("@")[0]).lower()),
         "password_hash": auth.hash_password(payload.password) if payload.password else None,
-        "has_password": bool(payload.password),
+        "has_password": bool(payload.password), "totp_enabled": False,
         "created_at": now_iso(), "created_by": current["email"],
     }
     await db.users.insert_one(dict(doc))
     doc.pop("password_hash", None)
     return doc
+
+
+@api_router.post("/users/{email}/reset-totp")
+async def reset_user_totp(email: str, current=Depends(require_admin)):
+    res = await db.users.update_one({"email": email.strip().lower()}, {
+        "$set": {"totp_enabled": False}, "$unset": {"totp_secret": "", "totp_pending_secret": ""}})
+    if res.matched_count == 0:
+        raise HTTPException(status_code=404, detail="Utente non trovato")
+    return {"reset": True}
 
 
 @api_router.delete("/users/{email}")
@@ -335,18 +361,54 @@ async def cron_reminders(request: Request):
 
 @api_router.post("/auth/login")
 async def login(payload: LoginRequest, request: Request, response: Response):
-    email = payload.email.strip().lower()
+    ident = (payload.identifier or payload.email or "").strip()
+    if not ident:
+        raise HTTPException(status_code=422, detail="Inserisci nome e cognome o email")
     xff = request.headers.get("x-forwarded-for", "")
     ip = xff.split(",")[0].strip() if xff else (request.client.host if request.client else "anon")
-    identifier = f"{ip}:{email}"
+    identifier = f"{ip}:{ident.lower()}"
     if await auth.check_lockout(db, identifier):
         raise HTTPException(status_code=429, detail="Troppi tentativi falliti. Riprova tra 15 minuti.")
-    user = await db.users.find_one({"email": email})
+    user = await db.users.find_one({"$or": [
+        {"email": ident.lower()},
+        {"name_key": re.sub(r"\s+", " ", ident.lower())},
+    ]})
     if not user or not user.get("password_hash") or not auth.verify_password(payload.password, user["password_hash"]):
         await auth.record_failed(db, identifier)
-        raise HTTPException(status_code=401, detail="Email o password non corretti")
+        raise HTTPException(status_code=401, detail="Credenziali non corrette")
     await auth.clear_attempts(db, identifier)
-    token = auth.create_access_token(str(user.get("_id")), user["email"])
+    uid = str(user.get("_id"))
+    if user.get("totp_enabled"):
+        return {"mfa_required": True, "mfa_token": totp.create_mfa_token(uid, "verify"), "user": {"name": user.get("name")}}
+    # Primo accesso: configurazione obbligatoria di Google Authenticator
+    secret = user.get("totp_pending_secret") or totp.new_secret()
+    await db.users.update_one({"_id": user["_id"]}, {"$set": {"totp_pending_secret": secret}})
+    uri, qr = totp.provisioning(secret, user.get("name") or user["email"])
+    return {"setup_required": True, "mfa_token": totp.create_mfa_token(uid, "setup"),
+            "otpauth_uri": uri, "qr": qr, "secret": secret, "user": {"name": user.get("name")}}
+
+
+@api_router.post("/auth/totp/verify")
+async def totp_verify(payload: MfaVerify, request: Request, response: Response):
+    rate_limit(request, "totp_verify", limit=15, window=300)
+    try:
+        data = totp.decode_mfa_token(payload.mfa_token)
+        user = await db.users.find_one({"_id": ObjectId(data["sub"])})
+    except Exception:
+        raise HTTPException(status_code=401, detail="Sessione scaduta: ripeti l'accesso")
+    if not user:
+        raise HTTPException(status_code=401, detail="Utente non trovato")
+    if data["purpose"] == "setup":
+        secret = user.get("totp_pending_secret")
+        if not totp.verify_code(secret, payload.code):
+            raise HTTPException(status_code=401, detail="Codice non valido: controlla l'app Authenticator")
+        await db.users.update_one({"_id": user["_id"]}, {
+            "$set": {"totp_secret": secret, "totp_enabled": True, "totp_enabled_at": now_iso()},
+            "$unset": {"totp_pending_secret": ""}})
+    elif not totp.verify_code(user.get("totp_secret"), payload.code):
+        raise HTTPException(status_code=401, detail="Codice non valido")
+    user = await db.users.find_one({"_id": user["_id"]})
+    token = auth.create_access_token(str(user["_id"]), user["email"])
     _set_session_cookie(response, token)
     return {"token": token, "user": public_user(user)}
 

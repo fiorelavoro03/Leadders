@@ -1,5 +1,5 @@
 import { createContext, useContext, useState, useEffect, useCallback } from "react";
-import { login as apiLogin, fetchMe, googleSession, logoutApi } from "@/lib/api";
+import { login as apiLogin, fetchMe, googleSession, logoutApi, verifyTotp } from "@/lib/api";
 
 const AuthContext = createContext(null);
 
@@ -27,8 +27,12 @@ export function AuthProvider({ children }) {
     checkAuth();
   }, [checkAuth]);
 
-  const signIn = useCallback(async (email, password) => {
-    const data = await apiLogin(email, password);
+  // Step 1: credenziali → ritorna { mfa_required | setup_required, mfa_token, qr... } senza aprire sessione
+  const signIn = useCallback(async (identifier, password) => apiLogin(identifier, password), []);
+
+  // Step 2: codice Google Authenticator → apre la sessione
+  const confirmTotp = useCallback(async (mfaToken, code) => {
+    const data = await verifyTotp(mfaToken, code);
     setUser(data.user);
     return data.user;
   }, []);
@@ -45,7 +49,7 @@ export function AuthProvider({ children }) {
   }, []);
 
   return (
-    <AuthContext.Provider value={{ user, ready, signIn, signInGoogle, signOut }}>
+    <AuthContext.Provider value={{ user, ready, signIn, confirmTotp, signInGoogle, signOut }}>
       {children}
     </AuthContext.Provider>
   );

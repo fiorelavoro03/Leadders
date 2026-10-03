@@ -65,7 +65,16 @@ credito avviene con consenso esplicito, valutazione trasparente e tutela garanti
   "nonexistent" bloccato per sempre); password di test generata, non hardcoded; return dentro try in test-email/sms.
   Falsi positivi non applicati: XSS (DOMPurify già attivo), `is False` (intenzionale: None≠False), dipendenze hook. 67/67 test.
 
+## Implemented (2026-10-03, fase 3) — Login 2FA Google Authenticator, dominio leadders.it
+- Accesso CRM: **nome e cognome** (o email) + password → codice **Google Authenticator** (TOTP, pyotp/qrcode, issuer "Leadders CRM").
+  2FA obbligatoria: al primo accesso il login mostra il QR (setup_required) e attiva l'app. Google OAuth rimosso dalla UI (endpoint resta).
+  Admin: Gabriele Fiore / Mantide3 (ADMIN_NAME/ADMIN_PASSWORD in .env). Admin può azzerare l'Authenticator di un utente (tab Utenti).
+- Rimosso il grafico telefono/mascotte dalla hero della landing.
+- Dominio leadders.it collegato: fix API same-origin (api.js) + CORS echo origin (server.py).
+- Test: 69/69 pytest (helper full_login con TOTP).
+
 ## Backlog / Prossimi passi (P0/P1/P2)
+- P1: Vista "Oggi", attività/follow-up per lead, email al consulente a nuovo lead, drag&drop pipeline, nurturing KO.
 - P1: Inserire credenziali Twilio e token Openapi.it reali (utente) e verificare invii.
 - P1: Integrazione GHL (tag, custom fields, workflow WF-01..WF-10) e webhook CCIAA/Cerved.
 - P1: Autenticazione consulente (quando richiesta).

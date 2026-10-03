@@ -10,8 +10,11 @@ export const API = `${sameOrigin ? window.location.origin : BACKEND_URL}/api`;
 const client = axios.create({ baseURL: API, withCredentials: true });
 
 // Auth
-export const login = (email, password) =>
-  client.post("/auth/login", { email, password }).then((r) => r.data);
+export const login = (identifier, password) =>
+  client.post("/auth/login", { identifier, password }).then((r) => r.data);
+export const verifyTotp = (mfa_token, code) =>
+  client.post("/auth/totp/verify", { mfa_token, code }).then((r) => r.data);
+export const resetUserTotp = (email) => client.post(`/users/${encodeURIComponent(email)}/reset-totp`).then((r) => r.data);
 export const fetchMe = () => client.get("/auth/me").then((r) => r.data);
 export const googleSession = (session_id) =>
   client.post("/auth/google/session", { session_id }).then((r) => r.data);
