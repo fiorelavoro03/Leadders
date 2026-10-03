@@ -7,6 +7,7 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import Chat from "@/components/Chat";
+import { LOGO, MASCOT } from "@/lib/brand";
 
 const HERO = "https://images.unsplash.com/photo-1583855604333-8981393dfde5?crop=entropy&cs=srgb&fm=jpg&q=85&w=1600";
 
@@ -21,10 +22,7 @@ export default function Home() {
       <header className="sticky top-0 z-50 backdrop-blur-md bg-background/80 border-b border-border">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <div className="h-8 w-8 rounded-lg bg-primary flex items-center justify-center">
-              <Scale className="h-5 w-5 text-accent" />
-            </div>
-            <span className="font-display font-extrabold text-xl tracking-tight text-primary">Leadders</span>
+            <img src={LOGO} alt="Leadders" className="h-9 w-auto" data-testid="nav-logo" />
           </div>
           <nav className="flex items-center gap-2">
             <Button data-testid="nav-dashboard-link" asChild variant="ghost" size="sm" className="gap-2">
@@ -49,7 +47,7 @@ export default function Home() {
               <span className="text-sm font-medium text-accent">La legalità come infrastruttura</span>
             </div>
             <h1 className="font-display text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-white leading-[1.05]">
-              Scopri in <span className="text-gradient-gold">60 secondi</span> se puoi accedere alla cessione del quinto
+              Scopri in <span className="text-gradient-brand">60 secondi</span> se puoi accedere alla cessione del quinto
             </h1>
             <p className="text-lg sm:text-xl text-slate-300 mt-6 max-w-2xl leading-relaxed">
               Valutazione algoritmica trasparente, consenso esplicito e tutela garantita.
@@ -65,6 +63,8 @@ export default function Home() {
               </div>
             </div>
           </motion.div>
+          <img src={MASCOT} alt="" aria-hidden="true"
+            className="hidden lg:block absolute right-0 bottom-0 w-[420px] xl:w-[480px] pointer-events-none select-none drop-shadow-2xl" />
         </div>
       </section>
 

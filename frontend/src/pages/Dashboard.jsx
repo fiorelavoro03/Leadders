@@ -12,6 +12,7 @@ import {
 } from "@/components/ui/select";
 import { getStats, listLeads, getPipeline } from "@/lib/api";
 import LeadDetail from "@/components/LeadDetail";
+import { LOGO } from "@/lib/brand";
 
 const fmt = (n) => new Intl.NumberFormat("it-IT", { style: "currency", currency: "EUR", maximumFractionDigits: 0 }).format(n || 0);
 
@@ -56,13 +57,8 @@ export default function Dashboard() {
         <header className="sticky top-0 z-40 backdrop-blur-md bg-slate-950/80 border-b border-white/10">
           <div className="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
             <div className="flex items-center gap-3">
-              <div className="h-8 w-8 rounded-lg bg-accent flex items-center justify-center">
-                <Scale className="h-5 w-5 text-slate-950" />
-              </div>
-              <div>
-                <span className="font-display font-extrabold text-lg tracking-tight text-white">Leadders</span>
-                <span className="text-slate-400 text-sm ml-2">CRM Consulente</span>
-              </div>
+              <img src={LOGO} alt="Leadders" className="h-8 w-auto brightness-0 invert" />
+              <span className="text-slate-400 text-sm border-l border-white/20 pl-3">CRM Consulente</span>
             </div>
             <Button data-testid="back-home-link" asChild variant="ghost" size="sm" className="gap-2 text-slate-300 hover:text-white">
               <Link to="/"><ArrowLeft className="h-4 w-4" /> Landing</Link>

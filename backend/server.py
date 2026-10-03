@@ -35,6 +35,19 @@ def serialize(doc):
     return doc
 
 
+def parse_options(text):
+    options = []
+    kept = []
+    for ln in text.splitlines():
+        s = ln.strip()
+        if s.upper().startswith("[OPZIONI]"):
+            payload = s[len("[OPZIONI]"):].strip()
+            options = [o.strip() for o in payload.split("|") if o.strip()][:6]
+        else:
+            kept.append(ln)
+    return "\n".join(kept).strip(), options
+
+
 # ---------- Models ----------
 class StageUpdate(BaseModel):
     pipeline_stage: str
@@ -64,7 +77,7 @@ async def chat_start():
         "id": session_id, "history": history, "completed": False,
         "lead_id": None, "created_at": now_iso(),
     })
-    return {"session_id": session_id, "message": agent.GREETING, "completed": False}
+    return {"session_id": session_id, "message": agent.GREETING, "completed": False, "options": []}
 
 
 async def _finalize(session, history):
@@ -119,10 +132,12 @@ async def chat_message(payload: ChatMessage):
 
     completed = "[FINE_INTERVISTA]" in reply
     reply_clean = reply.replace("[FINE_INTERVISTA]", "").strip()
+    reply_clean, options = parse_options(reply_clean)
     history.append({"role": "assistant", "content": reply_clean})
 
     result_payload = None
     if completed:
+        options = []
         lead = await _finalize(session, history)
         await db.chat_sessions.update_one({"id": payload.session_id}, {"$set": {
             "history": history, "completed": True, "lead_id": lead["id"]}})
@@ -130,7 +145,7 @@ async def chat_message(payload: ChatMessage):
     else:
         await db.chat_sessions.update_one({"id": payload.session_id}, {"$set": {"history": history}})
 
-    return {"message": reply_clean, "completed": completed, "result": result_payload}
+    return {"message": reply_clean, "completed": completed, "result": result_payload, "options": options}
 
 
 # ---------- Lead CRUD ----------
