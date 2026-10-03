@@ -1,0 +1,208 @@
+import { useState, useEffect, useCallback } from "react";
+import { Link } from "react-router-dom";
+import {
+  Scale, Users, Target, Wallet, Clock, Search, Filter, ArrowLeft, Inbox,
+} from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Badge } from "@/components/ui/badge";
+import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
+import {
+  Select, SelectTrigger, SelectValue, SelectContent, SelectItem,
+} from "@/components/ui/select";
+import { getStats, listLeads, getPipeline } from "@/lib/api";
+import LeadDetail from "@/components/LeadDetail";
+
+const fmt = (n) => new Intl.NumberFormat("it-IT", { style: "currency", currency: "EUR", maximumFractionDigits: 0 }).format(n || 0);
+
+const ESITO_BADGE = {
+  qualificato: "bg-emerald-100 text-emerald-800 border-emerald-300",
+  consolidamento: "bg-blue-100 text-blue-800 border-blue-300",
+  "ad-agio": "bg-amber-100 text-amber-800 border-amber-300",
+  ko: "bg-rose-100 text-rose-800 border-rose-300",
+};
+const ESITO_LABEL = { qualificato: "Qualificato", consolidamento: "Consolidamento", "ad-agio": "Incubatore", ko: "Non Fattibile" };
+
+export default function Dashboard() {
+  const [stats, setStats] = useState(null);
+  const [leads, setLeads] = useState([]);
+  const [board, setBoard] = useState(null);
+  const [stages, setStages] = useState([]);
+  const [selected, setSelected] = useState(null);
+  const [esitoFilter, setEsitoFilter] = useState("all");
+  const [search, setSearch] = useState("");
+
+  const refresh = useCallback(async () => {
+    const [s, l, p] = await Promise.all([
+      getStats(),
+      listLeads(esitoFilter === "all" ? {} : { esito: esitoFilter }),
+      getPipeline(),
+    ]);
+    setStats(s); setLeads(l); setBoard(p.board); setStages(p.stages);
+  }, [esitoFilter]);
+
+  useEffect(() => { refresh(); }, [refresh]);
+
+  const filtered = leads.filter((l) => {
+    if (!search) return true;
+    const c = l.contatto || {};
+    return `${c.nome} ${c.email} ${c.telefono}`.toLowerCase().includes(search.toLowerCase());
+  });
+
+  return (
+    <div className="min-h-screen bg-background dark">
+      <div className="bg-slate-950 min-h-screen text-slate-100">
+        {/* Header */}
+        <header className="sticky top-0 z-40 backdrop-blur-md bg-slate-950/80 border-b border-white/10">
+          <div className="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <div className="flex items-center gap-3">
+              <div className="h-8 w-8 rounded-lg bg-accent flex items-center justify-center">
+                <Scale className="h-5 w-5 text-slate-950" />
+              </div>
+              <div>
+                <span className="font-display font-extrabold text-lg tracking-tight text-white">Leadders</span>
+                <span className="text-slate-400 text-sm ml-2">CRM Consulente</span>
+              </div>
+            </div>
+            <Button data-testid="back-home-link" asChild variant="ghost" size="sm" className="gap-2 text-slate-300 hover:text-white">
+              <Link to="/"><ArrowLeft className="h-4 w-4" /> Landing</Link>
+            </Button>
+          </div>
+        </header>
+
+        <main className="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 py-8">
+          {/* KPI */}
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+            <Kpi testid="kpi-total" icon={Users} label="Lead totali" value={stats?.total ?? "—"} color="#60A5FA" />
+            <Kpi testid="kpi-rate" icon={Target} label="Tasso qualifica" value={stats ? `${stats.tasso_qualifica}%` : "—"} color="#34D399" />
+            <Kpi testid="kpi-value" icon={Wallet} label="Valore potenziale" value={stats ? fmt(stats.valore_potenziale) : "—"} color="#FBBF24" />
+            <Kpi testid="kpi-qualified" icon={Clock} label="Qualificati" value={stats?.qualificati ?? "—"} color="#A78BFA" />
+          </div>
+
+          <Tabs defaultValue="pipeline">
+            <TabsList className="bg-slate-900 border border-white/10">
+              <TabsTrigger data-testid="tab-pipeline" value="pipeline">Pipeline</TabsTrigger>
+              <TabsTrigger data-testid="tab-leads" value="leads">Elenco Lead</TabsTrigger>
+            </TabsList>
+
+            {/* Pipeline Kanban */}
+            <TabsContent value="pipeline" className="mt-6">
+              <div className="flex gap-4 overflow-x-auto pb-4">
+                {stages.map((stage, i) => (
+                  <div key={stage} data-testid={`pipeline-stage-${i + 1}`}
+                    className="shrink-0 w-72 bg-slate-900 rounded-xl border border-white/10">
+                    <div className="px-4 py-3 border-b border-white/10 flex items-center justify-between">
+                      <span className="font-display font-semibold text-sm text-white">{stage}</span>
+                      <Badge variant="secondary" className="bg-slate-800 text-slate-300">{board?.[stage]?.length || 0}</Badge>
+                    </div>
+                    <div className="p-2 space-y-2 max-h-[60vh] overflow-y-auto">
+                      {(board?.[stage] || []).map((l) => (
+                        <button key={l.id} data-testid={`pipeline-card-${l.id}`} onClick={() => setSelected(l.id)}
+                          className="w-full text-left p-3 rounded-lg bg-slate-800/60 hover:bg-slate-800 border border-white/5 transition-colors">
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="font-medium text-sm text-white truncate">{l.contatto?.nome || "Senza nome"}</span>
+                            <span className="font-mono text-xs text-accent font-bold shrink-0">{l.score_categoriale}/10</span>
+                          </div>
+                          <div className="text-xs text-slate-400 mt-1 truncate">{l.score_categoriale_label}</div>
+                          <div className="mt-2">
+                            <span className={`text-[10px] font-bold uppercase px-1.5 py-0.5 rounded border ${ESITO_BADGE[l.esito_algoritmo]}`}>
+                              {ESITO_LABEL[l.esito_algoritmo]}
+                            </span>
+                          </div>
+                        </button>
+                      ))}
+                      {(!board?.[stage] || board[stage].length === 0) && (
+                        <div className="text-center py-6 text-slate-600 text-xs">Vuoto</div>
+                      )}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </TabsContent>
+
+            {/* Lead list */}
+            <TabsContent value="leads" className="mt-6">
+              <div className="flex flex-col sm:flex-row gap-3 mb-4">
+                <div className="relative flex-1">
+                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-500" />
+                  <Input data-testid="lead-search" placeholder="Cerca per nome, email, telefono..."
+                    value={search} onChange={(e) => setSearch(e.target.value)}
+                    className="pl-9 bg-slate-900 border-white/10 text-white" />
+                </div>
+                <Select value={esitoFilter} onValueChange={setEsitoFilter}>
+                  <SelectTrigger data-testid="lead-filter-esito" className="w-full sm:w-56 bg-slate-900 border-white/10 text-white">
+                    <Filter className="h-4 w-4 mr-2" />
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="all">Tutti gli esiti</SelectItem>
+                    <SelectItem value="qualificato">Qualificato</SelectItem>
+                    <SelectItem value="consolidamento">Consolidamento</SelectItem>
+                    <SelectItem value="ad-agio">Incubatore Ad Agio</SelectItem>
+                    <SelectItem value="ko">Non Fattibile KO</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+
+              <div className="rounded-xl border border-white/10 overflow-hidden">
+                <table className="w-full text-sm">
+                  <thead className="bg-slate-900 text-slate-400">
+                    <tr>
+                      <th className="text-left font-medium px-4 py-3">Contatto</th>
+                      <th className="text-left font-medium px-4 py-3 hidden md:table-cell">Categoria</th>
+                      <th className="text-center font-medium px-4 py-3">Cat.</th>
+                      <th className="text-center font-medium px-4 py-3 hidden sm:table-cell">Assic.</th>
+                      <th className="text-left font-medium px-4 py-3">Esito</th>
+                      <th className="text-left font-medium px-4 py-3 hidden lg:table-cell">Stage</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {filtered.map((l) => (
+                      <tr key={l.id} data-testid={`lead-row-${l.id}`} onClick={() => setSelected(l.id)}
+                        className="border-t border-white/5 hover:bg-slate-900/60 cursor-pointer">
+                        <td className="px-4 py-3">
+                          <div className="font-medium text-white">{l.contatto?.nome || "—"}</div>
+                          <div className="text-xs text-slate-500">{l.contatto?.email}</div>
+                        </td>
+                        <td className="px-4 py-3 text-slate-400 hidden md:table-cell">{l.score_categoriale_label}</td>
+                        <td className="px-4 py-3 text-center font-mono font-bold text-accent">{l.score_categoriale}/10</td>
+                        <td className="px-4 py-3 text-center font-mono text-slate-300 hidden sm:table-cell">{l.score_assicurativo}</td>
+                        <td className="px-4 py-3">
+                          <span className={`text-[10px] font-bold uppercase px-2 py-1 rounded border ${ESITO_BADGE[l.esito_algoritmo]}`}>
+                            {ESITO_LABEL[l.esito_algoritmo]}
+                          </span>
+                        </td>
+                        <td className="px-4 py-3 text-slate-400 text-xs hidden lg:table-cell">{l.pipeline_stage}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+                {filtered.length === 0 && (
+                  <div className="text-center py-16 text-slate-500">
+                    <Inbox className="h-10 w-10 mx-auto mb-3 opacity-40" />
+                    Nessun lead. Completa il quiz dalla landing per generarne uno.
+                  </div>
+                )}
+              </div>
+            </TabsContent>
+          </Tabs>
+        </main>
+
+        {selected && (
+          <LeadDetail leadId={selected} onClose={() => setSelected(null)}
+            onUpdated={() => { refresh(); }} stages={stages} />
+        )}
+      </div>
+    </div>
+  );
+}
+
+const Kpi = ({ icon: Icon, label, value, color, testid }) => (
+  <div data-testid={testid} className="rounded-xl bg-slate-900 border border-white/10 p-5">
+    <div className="flex items-center justify-between">
+      <span className="text-xs font-bold uppercase tracking-wider text-slate-400">{label}</span>
+      <Icon className="h-5 w-5" style={{ color }} />
+    </div>
+    <div className="font-mono font-bold text-2xl sm:text-3xl text-white mt-2">{value}</div>
+  </div>
+);

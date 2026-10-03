@@ -1,0 +1,206 @@
+from fastapi import FastAPI, APIRouter, HTTPException
+from dotenv import load_dotenv
+from starlette.middleware.cors import CORSMiddleware
+from motor.motor_asyncio import AsyncIOMotorClient
+import os
+import logging
+from pathlib import Path
+from pydantic import BaseModel, Field, ConfigDict
+from typing import List, Optional, Any, Dict
+import uuid
+from datetime import datetime, timezone
+
+import scoring
+
+ROOT_DIR = Path(__file__).parent
+load_dotenv(ROOT_DIR / '.env')
+
+mongo_url = os.environ['MONGO_URL']
+client = AsyncIOMotorClient(mongo_url)
+db = client[os.environ['DB_NAME']]
+
+app = FastAPI(title="Leadders API")
+api_router = APIRouter(prefix="/api")
+
+
+def now_iso():
+    return datetime.now(timezone.utc).isoformat()
+
+
+# ---------- Models ----------
+class Contatto(BaseModel):
+    nome: str = ""
+    telefono: str = ""
+    email: str = ""
+    anno_nascita: str = ""
+
+
+class QuizSubmission(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    finalita: Optional[str] = None
+    categoria: Optional[str] = None
+    sotto_categoria: Optional[str] = None
+    azienda: Dict[str, Any] = Field(default_factory=dict)
+    netto_fascia: Optional[str] = None
+    finanziamenti: Optional[str] = None
+    importo: Optional[str] = None
+    contrattuale: Optional[str] = None
+    cig: Dict[str, Any] = Field(default_factory=dict)
+    criticita: Dict[str, Any] = Field(default_factory=dict)
+    contatto: Contatto = Field(default_factory=Contatto)
+    gdpr_consenso: bool = False
+    gdpr_cessione: bool = False
+
+
+class StageUpdate(BaseModel):
+    pipeline_stage: str
+
+
+class NoteUpdate(BaseModel):
+    note_consulente: str
+
+
+def serialize(doc):
+    doc = dict(doc)
+    doc.pop("_id", None)
+    return doc
+
+
+# ---------- Routes ----------
+@api_router.get("/")
+async def root():
+    return {"message": "Leadders API attiva"}
+
+
+@api_router.post("/leads")
+async def create_lead(submission: QuizSubmission):
+    data = submission.model_dump()
+    if not (data.get("gdpr_consenso") and data.get("gdpr_cessione")):
+        raise HTTPException(status_code=400, detail="Consensi GDPR obbligatori")
+
+    result = scoring.evaluate(data)
+
+    lead = {
+        "id": str(uuid.uuid4()),
+        "created_at": now_iso(),
+        "updated_at": now_iso(),
+        "quiz": data,
+        "contatto": data.get("contatto", {}),
+        **result,
+        "note_consulente": "",
+        "history": [{"ts": now_iso(), "action": f"Lead creato → {result['pipeline_stage']}"}],
+    }
+    await db.leads.insert_one(dict(lead))
+    return serialize(lead)
+
+
+@api_router.get("/leads")
+async def list_leads(esito: Optional[str] = None, stage: Optional[str] = None,
+                     categoria: Optional[str] = None):
+    query: Dict[str, Any] = {}
+    if esito:
+        query["esito_algoritmo"] = esito
+    if stage:
+        query["pipeline_stage"] = stage
+    if categoria:
+        query["quiz.categoria"] = categoria
+    docs = await db.leads.find(query).sort("created_at", -1).to_list(2000)
+    return [serialize(d) for d in docs]
+
+
+@api_router.get("/leads/{lead_id}")
+async def get_lead(lead_id: str):
+    doc = await db.leads.find_one({"id": lead_id})
+    if not doc:
+        raise HTTPException(status_code=404, detail="Lead non trovato")
+    return serialize(doc)
+
+
+@api_router.patch("/leads/{lead_id}/stage")
+async def update_stage(lead_id: str, payload: StageUpdate):
+    if payload.pipeline_stage not in scoring.PIPELINE_STAGES:
+        raise HTTPException(status_code=400, detail="Stage non valido")
+    doc = await db.leads.find_one({"id": lead_id})
+    if not doc:
+        raise HTTPException(status_code=404, detail="Lead non trovato")
+    history = doc.get("history", [])
+    history.append({"ts": now_iso(),
+                    "action": f"Stage: {doc.get('pipeline_stage')} → {payload.pipeline_stage}"})
+    await db.leads.update_one({"id": lead_id}, {"$set": {
+        "pipeline_stage": payload.pipeline_stage, "updated_at": now_iso(), "history": history}})
+    return serialize(await db.leads.find_one({"id": lead_id}))
+
+
+@api_router.patch("/leads/{lead_id}/note")
+async def update_note(lead_id: str, payload: NoteUpdate):
+    doc = await db.leads.find_one({"id": lead_id})
+    if not doc:
+        raise HTTPException(status_code=404, detail="Lead non trovato")
+    await db.leads.update_one({"id": lead_id}, {"$set": {
+        "note_consulente": payload.note_consulente, "updated_at": now_iso()}})
+    return serialize(await db.leads.find_one({"id": lead_id}))
+
+
+@api_router.delete("/leads/{lead_id}")
+async def delete_lead(lead_id: str):
+    res = await db.leads.delete_one({"id": lead_id})
+    if res.deleted_count == 0:
+        raise HTTPException(status_code=404, detail="Lead non trovato")
+    return {"deleted": True}
+
+
+@api_router.get("/stats")
+async def stats():
+    docs = await db.leads.find({}).to_list(5000)
+    total = len(docs)
+    qualificati = sum(1 for d in docs if d.get("esito_algoritmo") == "qualificato")
+    by_esito: Dict[str, int] = {}
+    by_stage: Dict[str, int] = {}
+    valore = 0
+    for d in docs:
+        e = d.get("esito_algoritmo", "nd")
+        by_esito[e] = by_esito.get(e, 0) + 1
+        s = d.get("pipeline_stage", "nd")
+        by_stage[s] = by_stage.get(s, 0) + 1
+        if d.get("esito_algoritmo") in ("qualificato", "consolidamento"):
+            valore += d.get("importo_desiderato", 0) or 0
+    return {
+        "total": total,
+        "qualificati": qualificati,
+        "tasso_qualifica": round((qualificati / total * 100), 1) if total else 0,
+        "valore_potenziale": valore,
+        "by_esito": by_esito,
+        "by_stage": by_stage,
+        "stages": scoring.PIPELINE_STAGES,
+    }
+
+
+@api_router.get("/pipeline")
+async def pipeline():
+    docs = await db.leads.find({}).sort("created_at", -1).to_list(2000)
+    board = {s: [] for s in scoring.PIPELINE_STAGES}
+    for d in docs:
+        s = d.get("pipeline_stage")
+        if s in board:
+            board[s].append(serialize(d))
+    return {"stages": scoring.PIPELINE_STAGES, "board": board}
+
+
+app.include_router(api_router)
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_credentials=True,
+    allow_origins=os.environ.get('CORS_ORIGINS', '*').split(','),
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+logging.basicConfig(level=logging.INFO,
+                    format='%(asctime)s - %(name)s - %(levelname)s - %(message)s')
+logger = logging.getLogger(__name__)
+
+
+@app.on_event("shutdown")
+async def shutdown_db_client():
+    client.close()
