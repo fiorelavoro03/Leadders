@@ -1,0 +1,143 @@
+import { useState, useRef, useEffect } from "react";
+import { motion, AnimatePresence } from "framer-motion";
+import { Send, Loader2, Scale, ShieldCheck } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { startChat, sendChatMessage } from "@/lib/api";
+import { toast } from "sonner";
+import ResultScreen from "@/components/ResultScreen";
+
+const Bubble = ({ role, children }) => {
+  const isUser = role === "user";
+  return (
+    <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.25 }}
+      className={`flex ${isUser ? "justify-end" : "justify-start"}`}>
+      {!isUser && (
+        <div className="shrink-0 h-9 w-9 rounded-full bg-primary flex items-center justify-center mr-2 mt-0.5">
+          <Scale className="h-5 w-5 text-accent" />
+        </div>
+      )}
+      <div data-testid={`chat-bubble-${role}`}
+        className={`max-w-[80%] rounded-2xl px-4 py-3 text-sm leading-relaxed whitespace-pre-wrap
+          ${isUser
+            ? "bg-accent text-white rounded-br-md"
+            : "bg-card border border-border text-primary rounded-bl-md shadow-sm"}`}
+        dangerouslySetInnerHTML={{ __html: formatMd(children) }} />
+    </motion.div>
+  );
+};
+
+const formatMd = (t) =>
+  String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+    .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
+
+export default function Chat() {
+  const [messages, setMessages] = useState([]);
+  const [sessionId, setSessionId] = useState(null);
+  const [input, setInput] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [result, setResult] = useState(null);
+  const scrollRef = useRef(null);
+  const startedRef = useRef(false);
+
+  useEffect(() => {
+    if (startedRef.current) return;
+    startedRef.current = true;
+    (async () => {
+      setLoading(true);
+      try {
+        const data = await startChat();
+        setSessionId(data.session_id);
+        setMessages([{ role: "assistant", content: data.message }]);
+      } catch (e) {
+        toast.error("Impossibile avviare l'assistente");
+      } finally {
+        setLoading(false);
+      }
+    })();
+  }, []);
+
+  useEffect(() => {
+    scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight, behavior: "smooth" });
+  }, [messages, loading]);
+
+  const send = async () => {
+    const text = input.trim();
+    if (!text || loading || !sessionId) return;
+    setInput("");
+    setMessages((m) => [...m, { role: "user", content: text }]);
+    setLoading(true);
+    try {
+      const data = await sendChatMessage(sessionId, text);
+      setMessages((m) => [...m, { role: "assistant", content: data.message }]);
+      if (data.completed && data.result) {
+        setTimeout(() => setResult(data.result), 600);
+      }
+    } catch (e) {
+      toast.error(e?.response?.data?.detail || "Errore di comunicazione");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  if (result) {
+    return <ResultScreen result={result} onRestart={() => window.location.reload()} />;
+  }
+
+  return (
+    <div className="w-full max-w-2xl mx-auto">
+      <div className="bg-background rounded-2xl border border-border shadow-xl shadow-slate-200/40 overflow-hidden flex flex-col"
+        style={{ height: "640px" }}>
+        {/* header */}
+        <div className="flex items-center gap-3 px-5 py-4 border-b border-border bg-card">
+          <div className="h-10 w-10 rounded-full bg-primary flex items-center justify-center">
+            <Scale className="h-5 w-5 text-accent" />
+          </div>
+          <div className="flex-1">
+            <div className="font-display font-semibold text-primary">Assistente Leadders</div>
+            <div className="flex items-center gap-1.5 text-xs text-emerald-600">
+              <span className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" /> Online · risponde in tempo reale
+            </div>
+          </div>
+          <ShieldCheck className="h-5 w-5 text-muted-foreground" />
+        </div>
+
+        {/* messages */}
+        <div ref={scrollRef} className="flex-1 overflow-y-auto p-5 space-y-4 bg-secondary/30">
+          <AnimatePresence initial={false}>
+            {messages.map((m, i) => <Bubble key={i} role={m.role}>{m.content}</Bubble>)}
+          </AnimatePresence>
+          {loading && (
+            <div className="flex justify-start">
+              <div className="shrink-0 h-9 w-9 rounded-full bg-primary flex items-center justify-center mr-2">
+                <Scale className="h-5 w-5 text-accent" />
+              </div>
+              <div className="bg-card border border-border rounded-2xl rounded-bl-md px-4 py-3 flex gap-1">
+                <span className="h-2 w-2 bg-muted-foreground/50 rounded-full animate-bounce" style={{ animationDelay: "0ms" }} />
+                <span className="h-2 w-2 bg-muted-foreground/50 rounded-full animate-bounce" style={{ animationDelay: "150ms" }} />
+                <span className="h-2 w-2 bg-muted-foreground/50 rounded-full animate-bounce" style={{ animationDelay: "300ms" }} />
+              </div>
+            </div>
+          )}
+        </div>
+
+        {/* input */}
+        <div className="p-4 border-t border-border bg-card">
+          <div className="flex items-center gap-2">
+            <Input data-testid="chat-input" value={input} onChange={(e) => setInput(e.target.value)}
+              onKeyDown={(e) => e.key === "Enter" && send()}
+              placeholder="Scrivi la tua risposta..." disabled={loading || !sessionId}
+              className="flex-1" />
+            <Button data-testid="chat-send-button" onClick={send} disabled={loading || !input.trim()}
+              size="icon" className="bg-accent hover:bg-accent/90 text-white shrink-0">
+              {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
+            </Button>
+          </div>
+          <p className="text-xs text-muted-foreground mt-2 text-center">
+            Dati trattati nel rispetto del GDPR UE 2016/679
+          </p>
+        </div>
+      </div>
+    </div>
+  );
+}

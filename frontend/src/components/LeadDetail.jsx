@@ -117,6 +117,70 @@ export default function LeadDetail({ leadId, onClose, onUpdated, stages }) {
                 </div>
               )}
 
+              {/* Finanziamenti + rinnovo */}
+              {lead.rinnovi?.length > 0 && (
+                <div>
+                  <div className="text-xs font-bold uppercase text-slate-400 mb-2">Finanziamenti in corso & rinnovi</div>
+                  <div className="space-y-2">
+                    {lead.rinnovi.map((f, i) => (
+                      <div key={i} className="rounded-lg bg-slate-900 border border-white/10 p-3 text-sm">
+                        <div className="flex items-center justify-between">
+                          <span className="font-semibold text-white">{f.tipo} · {f.con_chi || "n.d."}</span>
+                          {f.rinnovabile ? (
+                            <span className="text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-emerald-950/60 text-emerald-300 border border-emerald-800">Rinnovabile</span>
+                          ) : (
+                            <span className="text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-slate-800 text-slate-400">Non ancora</span>
+                          )}
+                        </div>
+                        <div className="text-xs text-slate-400 mt-1 grid grid-cols-2 gap-x-3 gap-y-0.5">
+                          {f.rata != null && <span>Rata: <span className="font-mono text-slate-200">{fmt(f.rata)}</span></span>}
+                          {f.durata_mesi ? <span>Durata: {f.durata_mesi} mesi</span> : null}
+                          {f.pagato_pct != null && <span>Pagato: {f.pagato_pct}%</span>}
+                          {f.data_rinnovabilita && <span>Rinnovo da: {f.data_rinnovabilita}</span>}
+                          {f.data_richiamo && <span className="text-accent col-span-2">Richiamo auto: {f.data_richiamo} (−4 mesi)</span>}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {/* Analisi azienda */}
+              {lead.azienda_analysis && (
+                <div className="rounded-lg bg-slate-900 border border-white/10 p-4">
+                  <div className="text-xs font-bold uppercase text-slate-400 mb-2">Analisi azienda (stima AI)</div>
+                  <div className="grid grid-cols-2 gap-y-1 text-sm text-slate-300">
+                    <span className="text-slate-500">Fatturato</span><span>{lead.azienda_analysis.fatturato_stimato}</span>
+                    <span className="text-slate-500">Dipendenti</span><span>{lead.azienda_analysis.dipendenti_stimati}</span>
+                    <span className="text-slate-500">Bilancio</span><span>{lead.azienda_analysis.giudizio_bilancio}</span>
+                    <span className="text-slate-500">Provvedimenti</span><span>{lead.azienda_analysis.provvedimenti_noti}</span>
+                    <span className="text-slate-500">Rischio</span><span>{lead.azienda_analysis.rischio}</span>
+                  </div>
+                  {lead.azienda_analysis.note && <p className="text-xs text-slate-400 mt-2 italic">{lead.azienda_analysis.note}</p>}
+                  <p className="text-[10px] text-slate-600 mt-1">{lead.azienda_analysis.fonte}</p>
+                </div>
+              )}
+
+              {/* CRIF */}
+              {lead.crif_flags?.length > 0 && (
+                <div className="rounded-lg bg-amber-950/40 border border-amber-900 p-4">
+                  <div className="text-xs font-bold uppercase text-amber-400 mb-2">Segnalazioni CRIF</div>
+                  <div className="flex flex-wrap gap-1.5">
+                    {lead.crif_flags.map((c) => (
+                      <span key={c} className="text-xs text-amber-300 bg-amber-950/60 border border-amber-800 rounded px-2 py-0.5">{c}</span>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {/* Motivo liquidità */}
+              {lead.structured?.motivo_liquidita && (
+                <div>
+                  <div className="text-xs font-bold uppercase text-slate-400 mb-1">Motivo liquidità</div>
+                  <p className="text-sm text-slate-300">{lead.structured.motivo_liquidita}</p>
+                </div>
+              )}
+
               {/* Tags */}
               <div>
                 <div className="text-xs font-bold uppercase text-slate-400 mb-2">Tag automatici</div>

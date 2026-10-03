@@ -32,6 +32,8 @@ def _categorical_score(data: dict):
     if cat == "militare":
         return 10, "Militare / Forze dell'Ordine", "Fast track - contatto entro 2h"
     if cat == "pubblico":
+        if sub == "ministero":
+            return 10, "Ministeriale / Amm. Centrale", "Fast track - contatto entro 2h"
         if sub in ("universita", "scuola"):
             return 8, "Pubblico - Università/Scuola", "Contatto entro 24h"
         return 9, "Pubblico - Sanità/Ente locale", "Contatto entro 4h"
@@ -305,3 +307,178 @@ def evaluate(data: dict) -> dict:
         "esito_titolo": titolo,
         "esito_messaggio": messaggio,
     }
+
+
+# ======================= EVALUATE FULL (agente AI) =======================
+def _netto_fascia(n):
+    if not n:
+        return None
+    if n < 700:
+        return "<700"
+    if n <= 1000:
+        return "700-1000"
+    if n <= 1500:
+        return "1001-1500"
+    if n <= 2000:
+        return "1501-2000"
+    return ">2000"
+
+
+def _importo_bucket(a):
+    if not a:
+        return "5-15k"
+    if a <= 15000:
+        return "5-15k"
+    if a <= 30000:
+        return "15-30k"
+    if a <= 50000:
+        return "30-50k"
+    return ">50k"
+
+
+def _fin_bucket(fins):
+    n = len([f for f in (fins or []) if f])
+    if n == 0:
+        return "nessuno"
+    if n == 1:
+        return "uno"
+    if n == 2:
+        return "due-piu"
+    return "tre-piu"
+
+
+def _parse_ym(s):
+    if not s:
+        return None
+    s = str(s).strip()
+    for sep in ("-", "/"):
+        if sep in s:
+            parts = s.split(sep)
+            if len(parts) < 2:
+                return None
+            a, b = parts[0].strip(), parts[1].strip()
+            try:
+                if len(a) == 4:
+                    y, m = int(a), int(b)
+                else:
+                    m, y = int(a), int(b)
+                from datetime import datetime, timezone
+                return datetime(y, m, 1, tzinfo=timezone.utc)
+            except Exception:
+                return None
+    return None
+
+
+def _add_months(dt, months):
+    from datetime import datetime, timezone
+    m = dt.month - 1 + months
+    y = dt.year + m // 12
+    m = m % 12 + 1
+    return datetime(y, m, 1, tzinfo=timezone.utc)
+
+
+def _months_between(d1, d2):
+    return (d2.year - d1.year) * 12 + (d2.month - d1.month)
+
+
+def rinnovo_analysis(fins):
+    from datetime import datetime, timezone
+    now = datetime.now(timezone.utc)
+    out = []
+    for f in fins or []:
+        if not f:
+            continue
+        inizio = _parse_ym(f.get("inizio"))
+        durata = f.get("durata_mesi") or 0
+        item = {
+            "tipo": f.get("tipo"), "con_chi": f.get("con_chi"), "rata": f.get("rata"),
+            "inizio": f.get("inizio"), "durata_mesi": durata,
+            "rinnovabile": f.get("rinnovabile"), "pagato_pct": None,
+            "data_rinnovabilita": None, "data_richiamo": None, "mesi_trascorsi": None,
+        }
+        if inizio and durata:
+            elapsed = max(0, _months_between(inizio, now))
+            pagato = min(1.0, elapsed / durata) if durata else 0
+            elig = _add_months(inizio, int(round(durata * 0.40)))
+            richiamo = _add_months(elig, -4)
+            item.update({
+                "mesi_trascorsi": elapsed,
+                "pagato_pct": round(pagato * 100),
+                "rinnovabile": pagato >= 0.40,
+                "data_rinnovabilita": elig.strftime("%Y-%m"),
+                "data_richiamo": richiamo.strftime("%Y-%m"),
+            })
+        out.append(item)
+    return out
+
+
+def _derive_contratto(s):
+    raw = (s.get("categoria") or "").lower()
+    if raw == "pensionato":
+        return "pensione"
+    c = s.get("contratto") or {}
+    if c.get("tempo_indeterminato") is False:
+        return "determinato"
+    return "indeterminato"
+
+
+def evaluate_full(s: dict) -> dict:
+    """Valutazione completa a partire dai dati strutturati estratti dall'agente AI."""
+    cat_map = {
+        "militare": "militare", "pubblico": "pubblico", "ministeriale": "pubblico",
+        "para-pubblico": "para-pubblico", "privato": "privato", "pensionato": "pensionato",
+    }
+    raw_cat = (s.get("categoria") or "privato").lower()
+    categoria = cat_map.get(raw_cat, "privato")
+    az = s.get("azienda") or {}
+    dip = az.get("numero_dipendenti")
+    if dip is None:
+        dip_bucket = ">=15"
+    elif dip < 5:
+        dip_bucket = "<5"
+    elif dip < 15:
+        dip_bucket = "5-14"
+    else:
+        dip_bucket = ">=15"
+    sotto = "ministero" if raw_cat == "ministeriale" else (s.get("sotto_categoria") or "")
+    forma = (az.get("forma") or "srl").lower()
+    inval = s.get("invalidita") or {}
+    crif = s.get("crif") or {}
+    fins = s.get("finanziamenti") or []
+
+    criticita = {
+        "invalidita": inval.get("tipo_cat") or "nessuna",
+        "disciplinare": "nessuno", "inps": "nessuna", "multe": "nessuna",
+        "oblio_oncologico": bool(inval.get("oblio_oncologico")),
+    }
+
+    data = {
+        "finalita": s.get("finalita") or "liquidita",
+        "categoria": categoria,
+        "sotto_categoria": sotto,
+        "azienda": {
+            "area": (az.get("area") or "nord"), "dipendenti": dip_bucket, "forma": forma,
+            "settore_edile": bool(az.get("settore_edile")),
+            "nome": az.get("nome") or az.get("ragione_sociale") or "",
+        },
+        "netto_fascia": _netto_fascia(s.get("stipendio_netto")),
+        "finanziamenti": _fin_bucket(fins),
+        "importo": _importo_bucket(s.get("importo_richiesto")),
+        "contrattuale": _derive_contratto(s),
+        "criticita": criticita,
+    }
+
+    result = evaluate(data)
+
+    crif_flags = [k for k in ("ritardi", "disguidi", "pignoramenti", "bocciature_recenti") if crif.get(k)]
+    if crif.get("pignoramenti"):
+        result["tags"].append("flag-crif-pignoramento")
+    if crif_flags:
+        result["tags"].append("flag-crif")
+
+    result.update({
+        "rinnovi": rinnovo_analysis(fins),
+        "crif_flags": crif_flags,
+        "derived": data,
+    })
+    return result

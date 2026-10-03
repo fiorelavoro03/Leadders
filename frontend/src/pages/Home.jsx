@@ -6,13 +6,11 @@ import {
   Lock, TrendingUp, Building2, LayoutDashboard,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import Quiz from "@/components/Quiz";
-import ResultScreen from "@/components/ResultScreen";
+import Chat from "@/components/Chat";
 
 const HERO = "https://images.unsplash.com/photo-1583855604333-8981393dfde5?crop=entropy&cs=srgb&fm=jpg&q=85&w=1600";
 
 export default function Home() {
-  const [result, setResult] = useState(null);
   const quizRef = useRef(null);
 
   const scrollToQuiz = () => quizRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -95,17 +93,14 @@ export default function Home() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-10 max-w-2xl mx-auto">
             <h2 className="font-display text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight text-primary">
-              La tua valutazione certificata
+              Parla con il nostro assistente
             </h2>
             <p className="text-muted-foreground mt-3">
-              7 domande, zero stress. L'algoritmo calcola in tempo reale la tua fattibilità creditizia.
+              Niente moduli freddi: un assistente intelligente ti guida con poche domande e calcola in
+              tempo reale la tua fattibilità, inclusi rinnovi ed estensioni dei finanziamenti in corso.
             </p>
           </div>
-          {result ? (
-            <ResultScreen result={result} onRestart={() => setResult(null)} />
-          ) : (
-            <Quiz onComplete={setResult} />
-          )}
+          <Chat />
         </div>
       </section>
 

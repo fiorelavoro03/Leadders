@@ -5,7 +5,12 @@ export const API = `${BACKEND_URL}/api`;
 
 const client = axios.create({ baseURL: API });
 
-export const submitQuiz = (payload) => client.post("/leads", payload).then((r) => r.data);
+// Chat agente AI
+export const startChat = () => client.post("/chat/start").then((r) => r.data);
+export const sendChatMessage = (session_id, text) =>
+  client.post("/chat/message", { session_id, text }).then((r) => r.data);
+
+// Lead CRM
 export const listLeads = (params) => client.get("/leads", { params }).then((r) => r.data);
 export const getLead = (id) => client.get(`/leads/${id}`).then((r) => r.data);
 export const updateStage = (id, pipeline_stage) =>

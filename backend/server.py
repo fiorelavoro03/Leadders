@@ -11,6 +11,7 @@ import uuid
 from datetime import datetime, timezone
 
 import scoring
+import agent
 
 ROOT_DIR = Path(__file__).parent
 load_dotenv(ROOT_DIR / '.env')
@@ -21,43 +22,11 @@ db = client[os.environ['DB_NAME']]
 
 app = FastAPI(title="Leadders API")
 api_router = APIRouter(prefix="/api")
+logger = logging.getLogger(__name__)
 
 
 def now_iso():
     return datetime.now(timezone.utc).isoformat()
-
-
-# ---------- Models ----------
-class Contatto(BaseModel):
-    nome: str = ""
-    telefono: str = ""
-    email: str = ""
-    anno_nascita: str = ""
-
-
-class QuizSubmission(BaseModel):
-    model_config = ConfigDict(extra="ignore")
-    finalita: Optional[str] = None
-    categoria: Optional[str] = None
-    sotto_categoria: Optional[str] = None
-    azienda: Dict[str, Any] = Field(default_factory=dict)
-    netto_fascia: Optional[str] = None
-    finanziamenti: Optional[str] = None
-    importo: Optional[str] = None
-    contrattuale: Optional[str] = None
-    cig: Dict[str, Any] = Field(default_factory=dict)
-    criticita: Dict[str, Any] = Field(default_factory=dict)
-    contatto: Contatto = Field(default_factory=Contatto)
-    gdpr_consenso: bool = False
-    gdpr_cessione: bool = False
-
-
-class StageUpdate(BaseModel):
-    pipeline_stage: str
-
-
-class NoteUpdate(BaseModel):
-    note_consulente: str
 
 
 def serialize(doc):
@@ -66,44 +35,112 @@ def serialize(doc):
     return doc
 
 
-# ---------- Routes ----------
+# ---------- Models ----------
+class StageUpdate(BaseModel):
+    pipeline_stage: str
+
+
+class NoteUpdate(BaseModel):
+    note_consulente: str
+
+
+class ChatMessage(BaseModel):
+    session_id: str
+    text: str
+
+
+# ---------- Health ----------
 @api_router.get("/")
 async def root():
     return {"message": "Leadders API attiva"}
 
 
-@api_router.post("/leads")
-async def create_lead(submission: QuizSubmission):
-    data = submission.model_dump()
-    if not (data.get("gdpr_consenso") and data.get("gdpr_cessione")):
-        raise HTTPException(status_code=400, detail="Consensi GDPR obbligatori")
+# ---------- Chat agente AI ----------
+@api_router.post("/chat/start")
+async def chat_start():
+    session_id = str(uuid.uuid4())
+    history = [{"role": "assistant", "content": agent.GREETING}]
+    await db.chat_sessions.insert_one({
+        "id": session_id, "history": history, "completed": False,
+        "lead_id": None, "created_at": now_iso(),
+    })
+    return {"session_id": session_id, "message": agent.GREETING, "completed": False}
 
-    result = scoring.evaluate(data)
+
+async def _finalize(session, history):
+    structured = await agent.extract_data(history)
+    result = scoring.evaluate_full(structured)
+
+    az_nome = (structured.get("azienda") or {}).get("nome") or \
+        (structured.get("azienda") or {}).get("ragione_sociale")
+    azienda_analysis = None
+    if structured.get("categoria", "").lower() in ("privato", "pubblico", "ministeriale", "militare", "para-pubblico") and az_nome:
+        try:
+            azienda_analysis = await agent.analyze_company(az_nome)
+        except Exception as e:
+            logger.error(f"company analysis failed: {e}")
+
+    ana = structured.get("anagrafica") or {}
+    contatto = {
+        "nome": (f"{ana.get('nome','')}").strip() or "Senza nome",
+        "telefono": ana.get("telefono", ""),
+        "email": ana.get("email", ""),
+        "anno_nascita": ana.get("data_nascita", ""),
+    }
 
     lead = {
         "id": str(uuid.uuid4()),
-        "created_at": now_iso(),
-        "updated_at": now_iso(),
-        "quiz": data,
-        "contatto": data.get("contatto", {}),
+        "created_at": now_iso(), "updated_at": now_iso(),
+        "source": "ai-agent",
+        "contatto": contatto,
+        "structured": structured,
+        "azienda_analysis": azienda_analysis,
         **result,
         "note_consulente": "",
-        "history": [{"ts": now_iso(), "action": f"Lead creato → {result['pipeline_stage']}"}],
+        "history": [{"ts": now_iso(), "action": f"Lead da agente AI → {result['pipeline_stage']}"}],
+        "transcript": history,
     }
     await db.leads.insert_one(dict(lead))
-    return serialize(lead)
+    return lead
 
 
+@api_router.post("/chat/message")
+async def chat_message(payload: ChatMessage):
+    session = await db.chat_sessions.find_one({"id": payload.session_id})
+    if not session:
+        raise HTTPException(status_code=404, detail="Sessione non trovata")
+    if session.get("completed"):
+        return {"message": "L'intervista è già stata completata.", "completed": True}
+
+    history = session.get("history", [])
+    history.append({"role": "user", "content": payload.text})
+
+    reply = await agent.next_message(history[:-1], payload.text)
+
+    completed = "[FINE_INTERVISTA]" in reply
+    reply_clean = reply.replace("[FINE_INTERVISTA]", "").strip()
+    history.append({"role": "assistant", "content": reply_clean})
+
+    result_payload = None
+    if completed:
+        lead = await _finalize(session, history)
+        await db.chat_sessions.update_one({"id": payload.session_id}, {"$set": {
+            "history": history, "completed": True, "lead_id": lead["id"]}})
+        result_payload = serialize(lead)
+    else:
+        await db.chat_sessions.update_one({"id": payload.session_id}, {"$set": {"history": history}})
+
+    return {"message": reply_clean, "completed": completed, "result": result_payload}
+
+
+# ---------- Lead CRUD ----------
 @api_router.get("/leads")
-async def list_leads(esito: Optional[str] = None, stage: Optional[str] = None,
-                     categoria: Optional[str] = None):
+async def list_leads(esito: Optional[str] = None, stage: Optional[str] = None):
     query: Dict[str, Any] = {}
     if esito:
         query["esito_algoritmo"] = esito
     if stage:
         query["pipeline_stage"] = stage
-    if categoria:
-        query["quiz.categoria"] = categoria
     docs = await db.leads.find(query).sort("created_at", -1).to_list(2000)
     return [serialize(d) for d in docs]
 
@@ -165,12 +202,9 @@ async def stats():
         if d.get("esito_algoritmo") in ("qualificato", "consolidamento"):
             valore += d.get("importo_desiderato", 0) or 0
     return {
-        "total": total,
-        "qualificati": qualificati,
+        "total": total, "qualificati": qualificati,
         "tasso_qualifica": round((qualificati / total * 100), 1) if total else 0,
-        "valore_potenziale": valore,
-        "by_esito": by_esito,
-        "by_stage": by_stage,
+        "valore_potenziale": valore, "by_esito": by_esito, "by_stage": by_stage,
         "stages": scoring.PIPELINE_STAGES,
     }
 
@@ -198,7 +232,6 @@ app.add_middleware(
 
 logging.basicConfig(level=logging.INFO,
                     format='%(asctime)s - %(name)s - %(levelname)s - %(message)s')
-logger = logging.getLogger(__name__)
 
 
 @app.on_event("shutdown")
