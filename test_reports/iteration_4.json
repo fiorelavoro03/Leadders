@@ -1,0 +1,28 @@
+{
+  "summary": "Full regression + new feature testing for Google auth, user management & site settings. Backend: 49/49 pytest pass. Added 17 new test cases covering: /auth/google/session (422 short, 401 fake), /auth/me via cookie (session_token httpOnly), /settings/public (anon, only nome_assistente exposed in chatbot section), /settings GET auth-gated, PUT settings (admin partial merge: landing.titolo_evidenziato='90 secondi', chatbot.saluto custom, soglie.netto_minimo=750) with reflection to /settings/public and /chat/start greeting, /users admin-only (list/create/delete/409 duplicate/400 self-delete), consulente RBAC (403 on PUT /settings & GET /users, 200 on GET /settings & /leads), created-user password login + google_only user cannot login with password. Frontend E2E (Playwright): /login shows Google button, click → auth.emergentagent.com/oauth/?redirect=<origin>/dashboard (correct); password toggle reveals form; admin login → /dashboard; Settings tab edits landing.titolo_evidenziato + chatbot.nome_assistente, save → success toast, landing hero-title and chat-assistant-name reflect changes, then restored to defaults; Users tab creates & deletes test user (window.confirm accepted); logout-button → /login; /dashboard unauth → /login.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {"ui_bugs": [], "integration_issues": [], "design_issues": []},
+  "test_report_links": [
+    "/app/backend/tests/backend_test.py",
+    "/app/test_reports/pytest/pytest_results.xml"
+  ],
+  "action_items": [],
+  "critical_code_review_comments": [
+    "Google redirect URL ends at auth.emergentagent.com/oauth/?redirect=... — correct per /app/auth_testing.md guideline (hostname auth.emergentagent.com, not demobackend). Session validation endpoint uses demobackend.emergentagent.com/auth/v1/env/oauth/session-data — correct.",
+    "site_settings._cache is module-level and single-process. Multi-worker uvicorn would see stale cache after PUT in another worker. For MVP single worker it's fine; consider pubsub/invalidation if scaling horizontally.",
+    "settings PUT merge is deep per-section (landing/chatbot/soglie) via site_settings.merge/save — correct. Public view hides istruzioni_extra/saluto/tono as required.",
+    "User creation lowercases email and validates '@' only (no RFC-compliant check), relies on frontend <input type=email>. Acceptable for MVP.",
+    "DELETE /users/{email}: forbids self-delete (400), but no safeguard against deleting the LAST admin — admin could lock everyone out. Minor hardening suggestion, not blocking.",
+    "google_only resolve: 403 'account non autorizzato' is returned to frontend AuthCallback; verify AuthCallback shows a helpful toast (not tested — real Google flow out of scope).",
+    "SettingsPanel 'number' field uses step='any' + Number(e.target.value) → empty string becomes NaN; backend accepts float cast so OK but UX could show 0.",
+    "UsersPanel sends password: null when empty — correctly handled by backend (Optional[str] + min_length=8 only when provided)."
+  ],
+  "updated_files": ["/app/backend/tests/backend_test.py"],
+  "success_rate": {"backend": "100% (49/49)", "frontend": "100% all 10 scripted flows"},
+  "test_credentials": "fiorelavoro03@gmail.com / jYPa9HkmZupC2P3H (admin). TEST users auto-cleaned via module teardown.",
+  "seed_data_creation": "None persisted — test users (test_consulente_pw/go@leadders.test, e2e_test_user@leadders.test) created and deleted within tests. Settings restored to defaults after each run.",
+  "retest_needed": false,
+  "main_agent_can_self_test": true,
+  "context_for_next_testing_agent": "backend_test.py now contains 49 tests including new sections: 'NEW: Google auth session validation', 'NEW: auth/me via cookie', 'NEW: Settings endpoints', 'NEW: Users management (admin only)'. Cleanup fixture `cleanup_test_users` auto-deletes TEST users. Playwright flow validated: Settings → landing hero-title + chat-assistant-name sync in realtime; Users CRUD; logout. Real Google OAuth not testable (verified only redirect URL + 401 on fake session_id).",
+  "rca of the issue": "N/A — all requested features working as specified."
+}

@@ -250,3 +250,206 @@ def test_consents_export_csv(auth_sess):
             if stripped and stripped[0] in ("=", "+", "-", "@"):
                 # should start with apostrophe prefix
                 assert cell.lstrip().startswith("'") or cell.lstrip().startswith('"\''), f"Formula injection risk: {cell}"
+
+
+# ---------- NEW: Google auth session validation ----------
+def test_google_session_short_422(anon):
+    r = anon.post(f"{API}/auth/google/session", json={"session_id": "abc"})
+    assert r.status_code == 422
+
+
+def test_google_session_fake_401(anon):
+    # Random 32-char session_id; real Emergent service will reject
+    r = anon.post(f"{API}/auth/google/session", json={"session_id": "deadbeefdeadbeefdeadbeefdeadbeef"})
+    assert r.status_code == 401
+
+
+# ---------- NEW: auth/me via cookie ----------
+def test_auth_me_via_cookie():
+    s = requests.Session()
+    r = s.post(f"{API}/auth/login", json={"email": ADMIN_EMAIL, "password": ADMIN_PASSWORD})
+    assert r.status_code == 200
+    # Cookie should be set
+    assert "session_token" in s.cookies.keys() or any(c.name == "session_token" for c in s.cookies)
+    # Fresh session using only cookie (no Authorization header)
+    r2 = s.get(f"{API}/auth/me")
+    assert r2.status_code == 200
+    assert r2.json()["email"] == ADMIN_EMAIL
+
+
+# ---------- NEW: Settings endpoints ----------
+def test_settings_public_no_auth(anon):
+    r = anon.get(f"{API}/settings/public")
+    assert r.status_code == 200
+    d = r.json()
+    assert "landing" in d and "chatbot" in d
+    # Public chatbot must only expose nome_assistente
+    assert set(d["chatbot"].keys()) == {"nome_assistente"}
+    assert "istruzioni_extra" not in d["chatbot"]
+    assert "saluto" not in d["chatbot"]
+
+
+def test_settings_get_requires_auth(anon):
+    r = anon.get(f"{API}/settings")
+    assert r.status_code in (401, 403)
+
+
+def test_settings_get_authed(auth_sess):
+    r = auth_sess.get(f"{API}/settings")
+    assert r.status_code == 200
+    d = r.json()
+    assert "landing" in d and "chatbot" in d and "soglie" in d
+    assert "saluto" in d["chatbot"]
+
+
+def test_settings_put_and_reflect(auth_sess, anon):
+    # PUT partial update
+    custom_saluto = "Ciao TEST, benvenuto nel nostro servizio di prova."
+    custom_titolo = "90 secondi"
+    r = auth_sess.put(f"{API}/settings", json={
+        "landing": {"titolo_evidenziato": custom_titolo},
+        "chatbot": {"saluto": custom_saluto},
+        "soglie": {"netto_minimo": 750},
+    })
+    assert r.status_code == 200
+    d = r.json()
+    assert d["landing"]["titolo_evidenziato"] == custom_titolo
+    assert d["chatbot"]["saluto"] == custom_saluto
+    assert d["soglie"]["netto_minimo"] == 750
+    # Public reflects landing change
+    pub = anon.get(f"{API}/settings/public").json()
+    assert pub["landing"]["titolo_evidenziato"] == custom_titolo
+    # chat/start returns the new saluto
+    cs = anon.post(f"{API}/chat/start").json()
+    assert cs["message"] == custom_saluto
+    # ---- RESTORE defaults ----
+    default_saluto = (
+        "Ciao, benvenuto in Leadders. Sono il tuo assistente per la cessione del quinto: "
+        "in pochi minuti verifico in modo chiaro e trasparente se puoi accedere alla liquidità, "
+        "senza impegno. Partiamo dall'inizio: **a cosa ti servirebbe la liquidità e quale importo "
+        "avresti indicativamente in mente?**"
+    )
+    r2 = auth_sess.put(f"{API}/settings", json={
+        "landing": {"titolo_evidenziato": "60 secondi"},
+        "chatbot": {"saluto": default_saluto, "nome_assistente": "Assistente Leadders"},
+        "soglie": {"netto_minimo": 800},
+    })
+    assert r2.status_code == 200
+
+
+# ---------- NEW: Users management (admin only) ----------
+TEST_USER_PW_EMAIL = "test_consulente_pw@leadders.test"
+TEST_USER_GO_EMAIL = "test_consulente_go@leadders.test"
+TEST_USER_PASSWORD = "Str0ngPass123!"
+
+
+@pytest.fixture(scope="module", autouse=True)
+def cleanup_test_users(auth_sess):
+    yield
+    for em in (TEST_USER_PW_EMAIL, TEST_USER_GO_EMAIL):
+        try:
+            auth_sess.delete(f"{API}/users/{em}")
+        except Exception:
+            pass
+
+
+def test_users_requires_admin(anon):
+    r = anon.get(f"{API}/users")
+    assert r.status_code in (401, 403)
+
+
+def test_users_list_authed(auth_sess):
+    r = auth_sess.get(f"{API}/users")
+    assert r.status_code == 200
+    assert isinstance(r.json(), list)
+    assert any(u["email"] == ADMIN_EMAIL for u in r.json())
+
+
+def test_create_user_with_password(auth_sess):
+    # Ensure clean state
+    auth_sess.delete(f"{API}/users/{TEST_USER_PW_EMAIL}")
+    r = auth_sess.post(f"{API}/users", json={
+        "email": TEST_USER_PW_EMAIL, "name": "TEST PW", "role": "consulente",
+        "password": TEST_USER_PASSWORD,
+    })
+    assert r.status_code == 200, r.text
+    d = r.json()
+    assert d["email"] == TEST_USER_PW_EMAIL
+    assert d["role"] == "consulente"
+    assert d.get("has_password") is True
+    # Verify list contains it
+    users = auth_sess.get(f"{API}/users").json()
+    assert any(u["email"] == TEST_USER_PW_EMAIL for u in users)
+
+
+def test_create_user_google_only(auth_sess):
+    auth_sess.delete(f"{API}/users/{TEST_USER_GO_EMAIL}")
+    r = auth_sess.post(f"{API}/users", json={
+        "email": TEST_USER_GO_EMAIL, "name": "TEST GO", "role": "consulente",
+    })
+    assert r.status_code == 200, r.text
+    d = r.json()
+    assert d.get("has_password") is False
+    # List reflects google_only=True
+    users = auth_sess.get(f"{API}/users").json()
+    me = next((u for u in users if u["email"] == TEST_USER_GO_EMAIL), None)
+    assert me is not None
+    assert me.get("google_only") is True
+
+
+def test_create_duplicate_user_409(auth_sess):
+    r = auth_sess.post(f"{API}/users", json={
+        "email": TEST_USER_PW_EMAIL, "name": "dup", "role": "consulente",
+        "password": TEST_USER_PASSWORD,
+    })
+    assert r.status_code == 409
+
+
+def test_delete_self_400(auth_sess):
+    r = auth_sess.delete(f"{API}/users/{ADMIN_EMAIL}")
+    assert r.status_code == 400
+
+
+def test_created_user_can_login():
+    r = requests.post(f"{API}/auth/login", json={
+        "email": TEST_USER_PW_EMAIL, "password": TEST_USER_PASSWORD,
+    })
+    assert r.status_code == 200, r.text
+    data = r.json()
+    assert data["user"]["role"] == "consulente"
+
+
+def test_google_only_user_cannot_login_with_password():
+    r = requests.post(f"{API}/auth/login", json={
+        "email": TEST_USER_GO_EMAIL, "password": "anything-nope",
+    })
+    assert r.status_code == 401
+
+
+def test_consulente_rbac():
+    # Login as consulente
+    r = requests.post(f"{API}/auth/login", json={
+        "email": TEST_USER_PW_EMAIL, "password": TEST_USER_PASSWORD,
+    })
+    assert r.status_code == 200
+    token = r.json()["token"]
+    s = requests.Session()
+    s.headers.update({"Authorization": f"Bearer {token}", "Content-Type": "application/json"})
+    # PUT settings → 403
+    assert s.put(f"{API}/settings", json={"landing": {}}).status_code == 403
+    # GET users → 403
+    assert s.get(f"{API}/users").status_code == 403
+    # GET settings → 200
+    assert s.get(f"{API}/settings").status_code == 200
+    # GET leads → 200
+    assert s.get(f"{API}/leads").status_code == 200
+
+
+def test_delete_created_user(auth_sess):
+    r = auth_sess.delete(f"{API}/users/{TEST_USER_PW_EMAIL}")
+    assert r.status_code == 200
+    r2 = auth_sess.delete(f"{API}/users/{TEST_USER_GO_EMAIL}")
+    assert r2.status_code == 200
+    # Verify deletion
+    users = auth_sess.get(f"{API}/users").json()
+    assert not any(u["email"] in (TEST_USER_PW_EMAIL, TEST_USER_GO_EMAIL) for u in users)

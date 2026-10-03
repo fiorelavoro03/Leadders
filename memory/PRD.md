@@ -40,7 +40,17 @@ credito avviene con consenso esplicito, valutazione trasparente e tutela garanti
 - Dashboard CRM: KPI, pipeline kanban 10 stage, elenco lead con ricerca/filtro, drawer dettaglio
   (score, detrazioni, tag automatici, cambio stage con storico, note consulente, elimina).
 
+## Implemented (2026-10-03) — Accesso Google + Sito/Chatbot aggiornabili
+- Login Google (Emergent Auth) come accesso principale: solo email presenti in `users` (allowlist).
+  Email/password resta come alternativa (collassabile). Cookie httpOnly `session_token` + JWT Bearer.
+- Gestione utenti (solo admin): tab "Utenti" → autorizza/revoca consulenti (con o senza password), ruoli admin/consulente.
+- Tab "Impostazioni" nel CRM: testi landing, chatbot (nome, saluto, tono, max frasi, istruzioni extra), soglie scoring.
+  Salvate in `settings` (key=site), applicate subito a landing (`/api/settings/public`) e al prompt dell'agente.
+- Test: iteration_4 (49/49 backend + E2E frontend).
+
 ## Backlog / Prossimi passi (P0/P1/P2)
+- P0: Richiami automatici reali (Twilio SMS / Resend email) 4 mesi prima del rinnovo.
+- P1: Integrazione dati aziendali reali (Cerved / CCIAA) al posto della stima AI.
 - P1: Integrazione GHL (tag, custom fields, workflow WF-01..WF-10) e webhook CCIAA/Cerved.
 - P1: Autenticazione consulente (quando richiesta).
 - P2: Sistema referral, nurturing automatizzato, sub-domande militare (corpo) e CIG date complete.
