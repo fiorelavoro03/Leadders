@@ -72,8 +72,8 @@ export default function ResultScreen({ result, onRestart }) {
                 <p className="text-sm font-semibold text-rose-800">Elementi rilevati dall'algoritmo</p>
               </div>
               <ul className="space-y-1">
-                {result.ko_reasons.map((r, i) => (
-                  <li key={i} className="text-sm text-rose-700 flex gap-2"><span>•</span>{r}</li>
+                {result.ko_reasons.map((r) => (
+                  <li key={r} className="text-sm text-rose-700 flex gap-2"><span>•</span>{r}</li>
                 ))}
               </ul>
             </div>

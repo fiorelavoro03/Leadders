@@ -55,7 +55,7 @@ export default function Chat({ assistantName = "Assistente Leadders" }) {
       try {
         const data = await startChat();
         setSessionId(data.session_id);
-        setMessages([{ role: "assistant", content: data.message }]);
+        setMessages([{ id: crypto.randomUUID(), role: "assistant", content: data.message }]);
         setOptions(data.options || []);
       } catch (e) {
         toast.error("Impossibile avviare l'assistente");
@@ -74,11 +74,11 @@ export default function Chat({ assistantName = "Assistente Leadders" }) {
     if (!text || loading || !sessionId) return;
     setInput("");
     setOptions([]);
-    setMessages((m) => [...m, { role: "user", content: text }]);
+    setMessages((m) => [...m, { id: crypto.randomUUID(), role: "user", content: text }]);
     setLoading(true);
     try {
       const data = await sendChatMessage(sessionId, text);
-      setMessages((m) => [...m, { role: "assistant", content: data.message }]);
+      setMessages((m) => [...m, { id: crypto.randomUUID(), role: "assistant", content: data.message }]);
       setOptions(data.options || []);
       if (data.completed && data.result) {
         setTimeout(() => setResult(data.result), 600);
@@ -113,7 +113,7 @@ export default function Chat({ assistantName = "Assistente Leadders" }) {
         {/* messages */}
         <div ref={scrollRef} className="flex-1 overflow-y-auto p-5 space-y-4 bg-secondary/30">
           <AnimatePresence initial={false}>
-            {messages.map((m, i) => <Bubble key={i} role={m.role}>{m.content}</Bubble>)}
+            {messages.map((m) => <Bubble key={m.id} role={m.role}>{m.content}</Bubble>)}
           </AnimatePresence>
           {loading && (
             <div className="flex justify-start">
@@ -131,7 +131,7 @@ export default function Chat({ assistantName = "Assistente Leadders" }) {
             <motion.div initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }}
               className="flex flex-wrap gap-2 pt-1 pl-11">
               {options.map((o, i) => (
-                <button key={i} data-testid={`chat-option-${i}`} onClick={() => send(o)}
+                <button key={o} data-testid={`chat-option-${i}`} onClick={() => send(o)}
                   className="px-4 py-2 rounded-full text-sm font-medium border-2 border-accent/40 text-accent
                     bg-accent/5 hover:bg-accent hover:text-white hover:border-accent transition-all duration-200">
                   {o}

@@ -10,8 +10,10 @@ load_dotenv("/app/frontend/.env")
 BASE_URL = os.environ["REACT_APP_BACKEND_URL"].rstrip("/")
 API = f"{BASE_URL}/api"
 
-ADMIN_EMAIL = "fiorelavoro03@gmail.com"
-ADMIN_PASSWORD = "jYPa9HkmZupC2P3H"
+from dotenv import load_dotenv
+load_dotenv("/app/backend/.env")
+ADMIN_EMAIL = os.environ["ADMIN_EMAIL"]
+ADMIN_PASSWORD = os.environ["ADMIN_PASSWORD"]
 
 sys.path.insert(0, "/app/backend")
 import scoring  # noqa: E402

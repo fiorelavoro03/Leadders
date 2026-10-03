@@ -98,8 +98,8 @@ export default function LeadDetail({ leadId, onClose, onUpdated, stages }) {
                 <div>
                   <div className="text-xs font-bold uppercase text-slate-400 mb-2">Detrazioni assicurative</div>
                   <div className="space-y-1">
-                    {lead.detrazioni_assicurative.map((d, i) => (
-                      <div key={i} className="flex justify-between text-sm text-slate-300 bg-slate-900 rounded px-3 py-1.5">
+                    {lead.detrazioni_assicurative.map((d) => (
+                      <div key={d.label} className="flex justify-between text-sm text-slate-300 bg-slate-900 rounded px-3 py-1.5">
                         <span>{d.label}</span><span className="font-mono text-rose-400">-{d.pct}%</span>
                       </div>
                     ))}
@@ -112,7 +112,7 @@ export default function LeadDetail({ leadId, onClose, onUpdated, stages }) {
                 <div className="rounded-lg bg-rose-950/40 border border-rose-900 p-4">
                   <div className="text-xs font-bold uppercase text-rose-400 mb-2">Motivi KO</div>
                   <ul className="space-y-1 text-sm text-rose-300">
-                    {lead.ko_reasons.map((r, i) => <li key={i}>• {r}</li>)}
+                    {lead.ko_reasons.map((r) => <li key={r}>• {r}</li>)}
                   </ul>
                 </div>
               )}
@@ -123,7 +123,7 @@ export default function LeadDetail({ leadId, onClose, onUpdated, stages }) {
                   <div className="text-xs font-bold uppercase text-slate-400 mb-2">Finanziamenti in corso & rinnovi</div>
                   <div className="space-y-2">
                     {lead.rinnovi.map((f, i) => (
-                      <div key={i} className="rounded-lg bg-slate-900 border border-white/10 p-3 text-sm">
+                      <div key={`${f.tipo}-${f.inizio || i}-${f.con_chi || ""}`} className="rounded-lg bg-slate-900 border border-white/10 p-3 text-sm">
                         <div className="flex items-center justify-between">
                           <span className="font-semibold text-white">{f.tipo} · {f.con_chi || "n.d."}</span>
                           {f.rinnovabile ? (
@@ -240,8 +240,8 @@ export default function LeadDetail({ leadId, onClose, onUpdated, stages }) {
                   <History className="h-3.5 w-3.5" /> Storico azioni
                 </div>
                 <div className="space-y-1.5">
-                  {lead.history?.map((h, i) => (
-                    <div key={i} className="text-xs text-slate-400 flex gap-2">
+                  {lead.history?.map((h) => (
+                    <div key={`${h.ts}-${h.action}`} className="text-xs text-slate-400 flex gap-2">
                       <span className="font-mono text-slate-600">{new Date(h.ts).toLocaleString("it-IT")}</span>
                       <span>{h.action}</span>
                     </div>

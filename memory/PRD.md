@@ -47,6 +47,9 @@ credito avviene con consenso esplicito, valutazione trasparente e tutela garanti
 - Tab "Impostazioni" nel CRM: testi landing, chatbot (nome, saluto, tono, max frasi, istruzioni extra), soglie scoring.
   Salvate in `settings` (key=site), applicate subito a landing (`/api/settings/public`) e al prompt dell'agente.
 - Test: iteration_4 (49/49 backend + E2E frontend).
+- Code review (2026-10-03): sessione solo in cookie httpOnly (nessun token in localStorage), credenziali test da .env,
+  key React stabili al posto degli indici. Non applicati (volutamente): refactor complessità scoring.py (motore verificato,
+  rischio regressione), "is None" (idiomatico Python, falso positivo), dipendenze hook (import di modulo stabili).
 
 ## Backlog / Prossimi passi (P0/P1/P2)
 - P0: Richiami automatici reali (Twilio SMS / Resend email) 4 mesi prima del rinnovo.

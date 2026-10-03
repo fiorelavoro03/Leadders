@@ -97,8 +97,8 @@ export default function Home() {
             { icon: Lock, t: "Consenso GDPR", d: "Separato e tracciato" },
             { icon: Scale, t: "Conforme OAM", d: "Consulenti regolamentati" },
             { icon: TrendingUp, t: "Scoring trasparente", d: "Ogni decisione spiegabile" },
-          ].map((f, i) => (
-            <div key={i} className="flex items-start gap-3">
+          ].map((f) => (
+            <div key={f.t} className="flex items-start gap-3">
               <f.icon className="h-6 w-6 text-accent shrink-0 mt-0.5" />
               <div>
                 <div className="font-display font-semibold text-primary">{f.t}</div>
@@ -137,7 +137,7 @@ export default function Home() {
               { icon: Building2, t: "Il consulente", d: "Da zona grigia a operatore regolamentato: CRM, scoring, pipeline e follow-up automatici." },
               { icon: Scale, t: "Il sistema Paese", d: "Banche con pratiche conformi, mercato tracciabile, AI usata per proteggere non discriminare." },
             ].map((c, i) => (
-              <motion.div key={i} initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }}
+              <motion.div key={c.t} initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }} transition={{ delay: i * 0.1 }}
                 className="rounded-2xl border border-white/10 bg-white/5 p-7 backdrop-blur">
                 <c.icon className="h-8 w-8 text-accent mb-4" />
