@@ -1,7 +1,10 @@
 import axios from "axios";
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
-export const API = `${BACKEND_URL}/api`;
+// Su dominio personalizzato (es. leadders.it) le API sono servite dalla stessa origine: evita chiamate cross-site
+const sameOrigin = typeof window !== "undefined" && window.location.protocol === "https:"
+  && !window.location.hostname.endsWith("emergentagent.com") && !window.location.hostname.endsWith("emergent.host");
+export const API = `${sameOrigin ? window.location.origin : BACKEND_URL}/api`;
 
 // Sessione in cookie httpOnly (session_token) impostato dal backend: nessun token in localStorage
 const client = axios.create({ baseURL: API, withCredentials: true });

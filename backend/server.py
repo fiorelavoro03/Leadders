@@ -597,10 +597,12 @@ async def export_consents(current=Depends(get_current_user)):
 
 app.include_router(api_router)
 
+_cors = os.environ.get('CORS_ORIGINS', '*')
 app.add_middleware(
     CORSMiddleware,
     allow_credentials=True,
-    allow_origins=os.environ.get('CORS_ORIGINS', '*').split(','),
+    allow_origins=[] if _cors.strip() == '*' else _cors.split(','),
+    allow_origin_regex=r"https://.*" if _cors.strip() == '*' else None,
     allow_methods=["*"],
     allow_headers=["*"],
 )
