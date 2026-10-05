@@ -15,6 +15,7 @@ import LeadDetail from "@/components/LeadDetail";
 import SettingsPanel from "@/components/SettingsPanel";
 import UsersPanel from "@/components/UsersPanel";
 import RemindersPanel from "@/components/RemindersPanel";
+import ChangePasswordDialog from "@/components/ChangePasswordDialog";
 import { LOGO } from "@/lib/brand";
 import { useAuth } from "@/lib/auth";
 
@@ -78,7 +79,8 @@ export default function Dashboard() {
               <span className="text-slate-400 text-sm border-l border-white/20 pl-3">CRM Consulente</span>
             </div>
             <div className="flex items-center gap-2">
-              <span className="hidden sm:inline text-sm text-slate-400 mr-1">{user?.email}</span>
+              <span className="hidden sm:inline text-sm text-slate-400 mr-1">{user?.name || user?.email}</span>
+              <ChangePasswordDialog />
               <Button data-testid="back-home-link" asChild variant="ghost" size="sm" className="gap-2 text-slate-300 hover:text-white">
                 <Link to="/"><ArrowLeft className="h-4 w-4" /> Landing</Link>
               </Button>

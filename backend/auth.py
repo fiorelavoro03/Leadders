@@ -56,7 +56,8 @@ async def seed_admin(db):
         })
         return
     update = {"name": name, "name_key": name_key}
-    if not verify_password(password, existing["password_hash"]):
+    # La password dall'env vale solo alla creazione o finché l'utente non la cambia dal CRM
+    if not existing.get("password_changed_at") and not verify_password(password, existing["password_hash"]):
         update["password_hash"] = hash_password(password)
     await db.users.update_one({"email": email}, {"$set": update})
     # name_key per utenti creati prima del login con nome e cognome

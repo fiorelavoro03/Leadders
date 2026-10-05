@@ -156,6 +156,22 @@ class MfaToken(BaseModel):
     mfa_token: str
 
 
+class ChangePassword(BaseModel):
+    current_password: str
+    new_password: str = Field(..., min_length=8, max_length=128)
+
+
+@api_router.post("/auth/change-password")
+async def change_password(payload: ChangePassword, current=Depends(get_current_user)):
+    user = await db.users.find_one({"email": current["email"]})
+    if not user or not auth.verify_password(payload.current_password, user.get("password_hash") or ""):
+        raise HTTPException(status_code=401, detail="Password attuale non corretta")
+    await db.users.update_one({"email": current["email"]}, {"$set": {
+        "password_hash": auth.hash_password(payload.new_password), "has_password": True,
+        "password_changed_at": now_iso()}})
+    return {"ok": True}
+
+
 class GoogleSession(BaseModel):
     session_id: str = Field(..., min_length=8, max_length=512)
 
@@ -369,13 +385,10 @@ async def login(payload: LoginRequest, request: Request, response: Response):
     identifier = f"{ip}:{ident.lower()}"
     if await auth.check_lockout(db, identifier):
         raise HTTPException(status_code=429, detail="Troppi tentativi falliti. Riprova tra 15 minuti.")
-    user = await db.users.find_one({"$or": [
-        {"email": ident.lower()},
-        {"name_key": re.sub(r"\s+", " ", ident.lower())},
-    ]})
+    user = await db.users.find_one({"name_key": re.sub(r"\s+", " ", ident.lower())})
     if not user or not user.get("password_hash") or not auth.verify_password(payload.password, user["password_hash"]):
         await auth.record_failed(db, identifier)
-        raise HTTPException(status_code=401, detail="Credenziali non corrette")
+        raise HTTPException(status_code=401, detail="Nome e cognome o password non corretti")
     await auth.clear_attempts(db, identifier)
     uid = str(user.get("_id"))
     if user.get("totp_enabled"):

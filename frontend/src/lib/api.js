@@ -14,6 +14,8 @@ export const login = (identifier, password) =>
   client.post("/auth/login", { identifier, password }).then((r) => r.data);
 export const verifyTotp = (mfa_token, code) =>
   client.post("/auth/totp/verify", { mfa_token, code }).then((r) => r.data);
+export const changePassword = (current_password, new_password) =>
+  client.post("/auth/change-password", { current_password, new_password }).then((r) => r.data);
 export const resetUserTotp = (email) => client.post(`/users/${encodeURIComponent(email)}/reset-totp`).then((r) => r.data);
 export const fetchMe = () => client.get("/auth/me").then((r) => r.data);
 export const googleSession = (session_id) =>

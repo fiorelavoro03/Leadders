@@ -40,7 +40,7 @@ function CredentialsStep({ onNext }) {
       <div>
         <Label>Nome e cognome</Label>
         <Input data-testid="login-identifier" required value={identifier} autoComplete="username"
-          onChange={(e) => setIdentifier(e.target.value)} placeholder="Es. Gabriele Fiore"
+          onChange={(e) => setIdentifier(e.target.value)} placeholder="Nome Cognome"
           className="mt-1 bg-slate-950 border-white/10 text-white" />
       </div>
       <div>

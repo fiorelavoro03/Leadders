@@ -15,6 +15,7 @@ from dotenv import load_dotenv
 load_dotenv("/app/backend/.env")
 ADMIN_EMAIL = os.environ["ADMIN_EMAIL"]
 ADMIN_PASSWORD = os.environ["ADMIN_PASSWORD"]
+ADMIN_NAME = os.environ["ADMIN_NAME"]
 WEBHOOK_CRON_SECRET = os.environ["WEBHOOK_CRON_SECRET"]
 
 sys.path.insert(0, "/app/backend")
@@ -30,27 +31,27 @@ def anon():
 
 @pytest.fixture(scope="module")
 def token():
-    data = full_login(requests.Session(), ADMIN_EMAIL, ADMIN_PASSWORD)
+    data = full_login(requests.Session(), ADMIN_NAME, ADMIN_PASSWORD)
     assert "token" in data and len(data["token"]) > 50
     assert data["user"]["email"] == ADMIN_EMAIL
     return data["token"]
 
 
-def _totp_secret_from_db(email):
+def _totp_secret_from_db(name):
     from pymongo import MongoClient
     c = MongoClient(os.environ["MONGO_URL"])
-    u = c[os.environ["DB_NAME"]].users.find_one({"email": email})
+    u = c[os.environ["DB_NAME"]].users.find_one({"name_key": " ".join(name.lower().split())})
     return u.get("totp_secret") if u else None
 
 
-def full_login(sess, identifier, password):
-    """Login a 2 passaggi: credenziali → codice Google Authenticator (TOTP)."""
+def full_login(sess, name, password):
+    """Login a 2 passaggi: nome e cognome + password → codice Google Authenticator (TOTP)."""
     import pyotp
-    r = sess.post(f"{API}/auth/login", json={"identifier": identifier, "password": password})
+    r = sess.post(f"{API}/auth/login", json={"identifier": name, "password": password})
     assert r.status_code == 200, f"Login failed: {r.status_code} {r.text}"
     step = r.json()
     assert "token" not in step, "la sessione non deve aprirsi senza codice 2FA"
-    secret = step.get("secret") if step.get("setup_required") else _totp_secret_from_db(identifier.lower())
+    secret = step.get("secret") if step.get("setup_required") else _totp_secret_from_db(name)
     r2 = sess.post(f"{API}/auth/totp/verify", json={"mfa_token": step["mfa_token"], "code": pyotp.TOTP(secret).now()})
     assert r2.status_code == 200, f"TOTP failed: {r2.status_code} {r2.text}"
     return r2.json()
@@ -72,7 +73,7 @@ def test_root(anon):
 
 # ---------- AUTH ----------
 def test_login_success():
-    d = full_login(requests.Session(), ADMIN_EMAIL, ADMIN_PASSWORD)
+    d = full_login(requests.Session(), ADMIN_NAME, ADMIN_PASSWORD)
     assert "token" in d and isinstance(d["token"], str)
     assert d["user"]["email"] == ADMIN_EMAIL
     assert d["user"]["role"] == "admin"
@@ -87,14 +88,14 @@ def test_login_by_full_name_requires_totp():
 
 
 def test_totp_wrong_code_401():
-    r = requests.post(f"{API}/auth/login", json={"identifier": ADMIN_EMAIL, "password": ADMIN_PASSWORD}).json()
+    r = requests.post(f"{API}/auth/login", json={"identifier": ADMIN_NAME, "password": ADMIN_PASSWORD}).json()
     r2 = requests.post(f"{API}/auth/totp/verify", json={"mfa_token": r["mfa_token"], "code": "000000"})
     assert r2.status_code == 401
 
 
 def test_login_wrong_password():
     # Use throwaway email to avoid locking real admin
-    r = requests.post(f"{API}/auth/login", json={"email": f"nonexistent-{int(time.time())}@test.com", "password": "wrong"})
+    r = requests.post(f"{API}/auth/login", json={"identifier": f"Nessuno {int(time.time())}", "password": "wrong"})
     assert r.status_code == 401
 
 
@@ -145,7 +146,7 @@ def test_brute_force_lockout():
     bogus = f"bruteforce-{int(time.time())}@test.local"
     statuses = []
     for i in range(6):
-        r = requests.post(f"{API}/auth/login", json={"email": bogus, "password": "wrong"})
+        r = requests.post(f"{API}/auth/login", json={"identifier": bogus, "password": "wrong"})
         statuses.append(r.status_code)
     # After 5 failures, 6th should be 429 (lockout)
     assert 429 in statuses, f"Expected 429 after 5 failures, got {statuses}"
@@ -301,7 +302,7 @@ def test_google_session_fake_401(anon):
 # ---------- NEW: auth/me via cookie ----------
 def test_auth_me_via_cookie():
     s = requests.Session()
-    full_login(s, ADMIN_EMAIL, ADMIN_PASSWORD)
+    full_login(s, ADMIN_NAME, ADMIN_PASSWORD)
     # Cookie should be set
     assert "session_token" in s.cookies.keys() or any(c.name == "session_token" for c in s.cookies)
     # Fresh session using only cookie (no Authorization header)
@@ -444,13 +445,31 @@ def test_delete_self_400(auth_sess):
 
 
 def test_created_user_can_login():
-    data = full_login(requests.Session(), TEST_USER_PW_EMAIL, TEST_USER_PASSWORD)
+    data = full_login(requests.Session(), "TEST PW", TEST_USER_PASSWORD)
     assert data["user"]["role"] == "consulente"
+
+
+def test_login_by_email_is_rejected():
+    r = requests.post(f"{API}/auth/login", json={"identifier": ADMIN_EMAIL, "password": ADMIN_PASSWORD})
+    assert r.status_code == 401
+
+
+def test_change_password_roundtrip():
+    s = requests.Session()
+    full_login(s, "TEST PW", TEST_USER_PASSWORD)
+    new_pw = TEST_USER_PASSWORD + "x"
+    assert s.post(f"{API}/auth/change-password", json={"current_password": "wrong-pw-123", "new_password": new_pw}).status_code == 401
+    assert s.post(f"{API}/auth/change-password", json={"current_password": TEST_USER_PASSWORD, "new_password": new_pw}).status_code == 200
+    r = requests.post(f"{API}/auth/login", json={"identifier": "TEST PW", "password": TEST_USER_PASSWORD})
+    assert r.status_code == 401
+    r = requests.post(f"{API}/auth/login", json={"identifier": "test pw", "password": new_pw})
+    assert r.status_code == 200 and r.json().get("mfa_required")
+    assert s.post(f"{API}/auth/change-password", json={"current_password": new_pw, "new_password": TEST_USER_PASSWORD}).status_code == 200
 
 
 def test_google_only_user_cannot_login_with_password():
     r = requests.post(f"{API}/auth/login", json={
-        "email": TEST_USER_GO_EMAIL, "password": "anything-nope",
+        "identifier": "TEST GO", "password": "anything-nope",
     })
     # 429 = rate limit IP condiviso con i test precedenti: comunque l'accesso è negato
     assert r.status_code in (401, 429)
@@ -458,7 +477,7 @@ def test_google_only_user_cannot_login_with_password():
 
 def test_consulente_rbac():
     # Login as consulente
-    token = full_login(requests.Session(), TEST_USER_PW_EMAIL, TEST_USER_PASSWORD)["token"]
+    token = full_login(requests.Session(), "TEST PW", TEST_USER_PASSWORD)["token"]
     s = requests.Session()
     s.headers.update({"Authorization": f"Bearer {token}", "Content-Type": "application/json"})
     # PUT settings → 403
@@ -525,7 +544,7 @@ def test_reminders_send_existing(auth_sess):
 def test_reminders_run_due_consulente_forbidden():
     """Consulente must NOT be able to call run-due (admin only)."""
     # Create a temp consulente
-    admin_token = full_login(requests.Session(), ADMIN_EMAIL, ADMIN_PASSWORD)["token"]
+    admin_token = full_login(requests.Session(), ADMIN_NAME, ADMIN_PASSWORD)["token"]
     adm = requests.Session()
     adm.headers.update({"Authorization": f"Bearer {admin_token}", "Content-Type": "application/json"})
     tmp_email = "test_rbac_rundue@leadders.test"
@@ -534,7 +553,7 @@ def test_reminders_run_due_consulente_forbidden():
     cr = adm.post(f"{API}/users", json={"email": tmp_email, "name": "TEST RBAC", "role": "consulente", "password": tmp_pw})
     assert cr.status_code == 200
     try:
-        tok = full_login(requests.Session(), tmp_email, tmp_pw)["token"]
+        tok = full_login(requests.Session(), "TEST RBAC", tmp_pw)["token"]
         s = requests.Session()
         s.headers.update({"Authorization": f"Bearer {tok}", "Content-Type": "application/json"})
         r = s.post(f"{API}/reminders/run-due")
