@@ -1,0 +1,26 @@
+{
+  "summary": "Testata la nuova feature 'agente esterno azienda' (detect_company + company_data.analyze + scoring._apply_company_analysis + UI LeadDetail). Backend: 99/99 pytest green incluso test_scoring_golden + nuovi test_company_feature.py (3 unit scoring + 2 integration chat con LLM reale). Flusso E2E end-to-end: chat Alitalia → la risposta del bot cita 'amministrazione straordinaria' e chiede 'cassa integrazione / ITA Airways / situazione in azienda' (mai 'KO'/'non fattibile'); chat_sessions.azienda_analysis popolato con nome_rilevato='Alitalia', cassa_integrazione='straordinaria', crisi_aziendale=True, procedure_concorsuali='amministrazione straordinaria', criticita=4 voci. Lead finale: pipeline_stage='Valutazione Manuale', criticita_azienda=['crisi aziendale','cassa integrazione straordinaria','procedura: amministrazione straordinaria','licenziamenti collettivi','azienda cessata'], tag 'flag-azienda-criticita' presente, esito_algoritmo='qualificato' (NON ko). UI: login Gabriele Fiore + TOTP OK, Elenco Lead → riga 'Test Alitalia' aperta, drawer mostra sezione 'Analisi azienda · stima AI', box giallo [data-testid=lead-criticita-azienda] con tutte le criticità, campi Stato=cessata, Cassa integr.=straordinaria, Procedure=amministrazione straordinaria, Rischio=alto (rosso), stage 'Valutazione Manuale' nel titolo. Eliminazione lead via UI confermata (lead cancellato dal DB).",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {"ui_bugs": [], "integration_issues": [], "design_issues": []},
+  "test_report_links": [
+    "/app/backend/tests/test_company_feature.py",
+    "/app/backend/tests/backend_test.py",
+    "/app/backend/tests/test_scoring_golden.py",
+    "/app/test_reports/pytest/pytest_results.xml"
+  ],
+  "action_items": [],
+  "critical_code_review_comments": [
+    "chat_message trigger: la regex di whitelist 'azienda|ente|amministrazione|datore|lavori|società|dove lavori' si attiva correttamente sul prompt 'Come si chiama la tua azienda e quanti dipendenti ha?'; coverage ok per il flusso tipico. Attenzione: se il bot cambia formulazione (es. 'per chi lavori?' senza 'lavori' con la i → 'lavoro') potrebbe mancare match; valutare un trigger più robusto (es. prompt LLM separato o lista estesa) se cambia il COMPANY_PROMPT.",
+    "detect_company usa un secondo chiamata LLM per ogni messaggio utente che segue una domanda azienda; latenza aggiuntiva ~1-2s per turno. Accettabile.",
+    "_apply_company_analysis ignora 'rischio alto' se già presenti altre criticita (OK, evita duplicati), ma 'rischio aziendale alto' isolato (test_scoring_company_only_rischio_alto) viene correttamente aggiunto.",
+    "Golden snapshot (tests/scoring_golden.json) non è stato modificato dalla feature: _apply_company_analysis richiede azienda_analysis esplicito e i FULL_CASES del golden non ne hanno — regressione zero."
+  ],
+  "updated_files": ["/app/backend/tests/test_company_feature.py"],
+  "success_rate": {"backend": "100% (99/99)", "frontend": "100% (login + lead drawer + delete)"},
+  "test_credentials": "Gabriele Fiore / Mantide3 + TOTP (secret in db.users.totp_secret). Email rifiutata, usare nome e cognome.",
+  "seed_data_creation": "Nessun seed persistente. Il lead 'Test Alitalia' creato dal test chat è stato eliminato dalla UI al termine; chat_sessions di test svuotate; db.login_attempts svuotata.",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "Nuovo file di test: /app/backend/tests/test_company_feature.py (3 unit scoring + 2 integration chat con LLM reale, ~45s totali). I test LLM dipendono dalla capacità del modello di riconoscere Alitalia (criticità storicamente ampie) e Ferrero (azienda sana) — se il modello cambia e dovessero flakare, i test sono scritti in modo tollerante (controllano la presenza di 'alitalia'/'ferrero' nel nome_rilevato case-insensitive e almeno un indicatore di criticità per Alitalia). Per il flusso UI: dopo che l'intervista si completa, se 'Test Alitalia' non appare come nome del lead può essere perché l'LLM lo interpreta diversamente — in quel caso cercare per email 'test.alitalia@example.com' o filtrare la lista per 'alitalia'. Admin TOTP non azzerato (preserva la coerenza con iteration_9).",
+  "rca of the issue": "Nessun bug riscontrato: la feature è completa e funzionante end-to-end (backend LLM detection → company data analysis → scoring criticita_azienda → stage Valutazione Manuale → UI box 'Da verificare')."
+}

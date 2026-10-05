@@ -95,6 +95,13 @@ credito avviene con consenso esplicito, valutazione trasparente e tutela garanti
 - Google login → stesso step TOTP (`_mfa_step`). SSRF: `openapi_base_url` solo https su openapi.it (`_safe_base`).
 - Hardening: seed admin fail-closed (no default), segreti mascherati visibili solo all'admin. Test 87/87.
 
+## Implemented (2026-10-05) — Agente esterno verifica azienda in tempo reale
+- In chat, appena il cliente nomina l'azienda: `agent.detect_company` → `company_data.analyze` (InfoCamere o stima AI con
+  cassa_integrazione/crisi/procedure/licenziamenti/criticita/domande_consigliate) → salvato in `chat_sessions.azienda_analysis`
+  e iniettato nel prompt (`company_context`): il bot approfondisce con tatto, mai KO automatico.
+- Scoring `_apply_company_analysis`: `criticita_azienda`, tag flag-azienda-criticita, stage "Valutazione Manuale" se qualificato.
+- LeadDetail: box "Da verificare" + Stato/CIG/Procedure.
+
 ## Backlog / Prossimi passi (P0/P1/P2)
 - P1: Vista "Oggi", attività/follow-up per lead, email al consulente a nuovo lead, drag&drop pipeline, nurturing KO.
 - P1: Inserire credenziali Twilio e token Openapi.it reali (utente) e verificare invii.
