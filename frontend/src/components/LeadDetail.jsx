@@ -10,6 +10,7 @@ import {
 import { getLead, updateStage, updateNote, deleteLead } from "@/lib/api";
 import { toast } from "sonner";
 import LeadActivities from "@/components/LeadActivities";
+import SchedaCliente from "@/components/SchedaCliente";
 
 const fmt = (n) => new Intl.NumberFormat("it-IT", { style: "currency", currency: "EUR", maximumFractionDigits: 0 }).format(n || 0);
 
@@ -63,6 +64,9 @@ export default function LeadDetail({ leadId, onClose, onUpdated, stages }) {
                   <Calendar className="h-4 w-4" /> Anno nascita: {lead.contatto?.anno_nascita || "—"}
                 </div>
               </div>
+
+              {/* Scheda cliente (schema domande filtro) */}
+              <SchedaCliente lead={lead} />
 
               {/* Scores */}
               <div className="grid grid-cols-2 gap-3">

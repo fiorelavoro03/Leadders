@@ -35,6 +35,7 @@ ORDINE OBBLIGATORIO:
 PERCORSO PRIVATO (essenziale):
 - Tempo Indeterminato? (sì/no)
 - Nome azienda e, nella stessa domanda, numero indicativo di dipendenti
+- Mansione svolta (chiedila insieme allo stipendio)
 - Stipendio netto mensile (chiedi anche se Part Time o Full Time nella stessa domanda)
 - Anno di assunzione
 - Finanziamenti in corso? Per OGNI finanziamento chiedi in una sola domanda: tipo (CQS / Delega / PP), inizio (mese/anno), durata in mesi, rata e con chi.
@@ -80,7 +81,7 @@ EXTRACTION_PROMPT = """Sei un parser. Ricevi la trascrizione di un'intervista di
   "eta": numero_anni_o_null,
   "stipendio_netto": numero_euro_netto_mensile_o_null,
   "reddito_nucleo_familiare": numero_o_null,
-  "contratto": {"tempo_indeterminato": true/false/null, "part_time": true/false/null, "data_assunzione": "YYYY-MM o vuoto"},
+  "contratto": {"tempo_indeterminato": true/false/null, "part_time": true/false/null, "data_assunzione": "YYYY-MM o vuoto", "mansione": "", "orario": ""},
   "azienda": {"nome": "", "ragione_sociale": "", "numero_dipendenti": numero_o_null, "concede_delega": true/false/null, "settore_edile": true/false, "area": "nord|centro|sud o vuoto"},
   "tfr": {"in_azienda": true/false/null, "in_fondo": true/false/null, "nome_fondo": "", "prelievo_tfr": true/false/null},
   "pensione": {"importo": numero_o_null, "composizione": "inps|ex-inpdap|altra o vuoto", "anni_mancanti": numero_o_null},
