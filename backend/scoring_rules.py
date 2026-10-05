@@ -57,6 +57,8 @@ HARD_KO_RULES = [
 KO_NETTO = "Netto mensile < 700 € (sotto soglia minima valutabile)"
 KO_TERZA_BATTUTA = "Terza battuta: massimo 2 finanziamenti attivi"
 KO_ASSICURATIVO = "Score assicurativo < 20% (KO assicurativo)"
+ETA_MASSIMA = 75
+KO_ETA = f"Età superiore a {ETA_MASSIMA} anni (limite massimo per la cessione del quinto)"
 
 # ---- Tag ----
 CAT_TAGS = {"militare": "cat-militare", "pubblico": "cat-pubblico", "para-pubblico": "cat-para-pubblico",

@@ -78,7 +78,11 @@ export default function LeadDetail({ leadId, onClose, onUpdated, stages }) {
               </div>
 
               {/* Rata */}
-              <div className="rounded-lg bg-slate-900 border border-white/10 p-4 grid grid-cols-3 gap-2 text-center">
+              <div className="rounded-lg bg-slate-900 border border-white/10 p-4 grid grid-cols-4 gap-2 text-center">
+                <div>
+                  <div className={`font-mono font-bold text-base ${lead.eta > 75 ? "text-rose-400" : "text-white"}`} data-testid="lead-eta">{lead.eta ?? "—"}</div>
+                  <div className="text-[10px] text-slate-500 uppercase">Età</div>
+                </div>
                 <div>
                   <div className="font-mono font-bold text-base text-white">{fmt(lead.rata?.netto_stimato)}</div>
                   <div className="text-[10px] text-slate-500 uppercase">Netto</div>

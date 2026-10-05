@@ -276,6 +276,16 @@ def evaluate_full(s: dict) -> dict:
     """Valutazione completa a partire dai dati strutturati estratti dall'agente AI."""
     data = normalize(s)
     result = evaluate(data)
+    eta = s.get("eta")
+    if isinstance(eta, (int, float)) and eta > R.ETA_MASSIMA:
+        result["ko_reasons"].append(R.KO_ETA)
+        if result["esito_algoritmo"] != "ko":
+            result.update({"esito_algoritmo": "ko", "pipeline_stage": STAGE_KO,
+                           "esito_titolo": R.ESITO_MESSAGES["ko"][0], "esito_messaggio": R.ESITO_MESSAGES["ko"][1]})
+            result["tags"] = [t for t in result["tags"] if t not in ("cqs-qualificato", "flag-ko-assicurativo")] + ["cqs-ko"]
+        result["tags"].append("flag-eta-limite")
+    if eta is not None:
+        result["eta"] = eta
     crif = s.get("crif") or {}
     crif_flags = [k for k in R.CRIF_KEYS if crif.get(k)]
     if crif.get("pignoramenti"):
