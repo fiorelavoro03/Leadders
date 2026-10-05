@@ -34,6 +34,14 @@ export const saveSettings = (payload) => client.put("/settings", payload).then((
 export const testEmail = () => client.post("/settings/test-email").then((r) => r.data);
 export const testSms = () => client.post("/settings/test-sms").then((r) => r.data);
 export const testInfocamere = () => client.post("/settings/test-infocamere").then((r) => r.data);
+export const testWebSearch = () => client.post("/settings/test-web-search").then((r) => r.data);
+
+// Vista Oggi & attività
+export const getToday = () => client.get("/today").then((r) => r.data);
+export const listActivities = (leadId) => client.get(`/leads/${leadId}/activities`).then((r) => r.data);
+export const createActivity = (leadId, payload) => client.post(`/leads/${leadId}/activities`, payload).then((r) => r.data);
+export const updateActivity = (id, payload) => client.patch(`/activities/${id}`, payload).then((r) => r.data);
+export const deleteActivity = (id) => client.delete(`/activities/${id}`).then((r) => r.data);
 
 // Richiami
 export const listReminders = () => client.get("/reminders").then((r) => r.data);

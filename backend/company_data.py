@@ -83,13 +83,20 @@ async def _openapi_lookup(nome, cfg):
 async def analyze(nome, cfg):
     if not nome:
         return None
+    base = None
     try:
-        real = await _openapi_lookup(nome, cfg or {})
-        if real:
-            return real
+        base = await _openapi_lookup(nome, cfg or {})
     except Exception as e:
         logger.warning(f"InfoCamere lookup failed, fallback AI: {e}")
-    return await agent.analyze_company(nome)
+    if not base:
+        base = await agent.analyze_company(nome)
+    if (cfg or {}).get("tavily_api_key"):
+        try:
+            import company_news
+            base = company_news.merge_into(base, await company_news.research(nome, cfg["tavily_api_key"]))
+        except Exception as e:
+            logger.warning(f"web news research failed: {e}")
+    return base
 
 
 async def test_connection(cfg):

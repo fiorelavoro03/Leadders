@@ -9,6 +9,7 @@ import {
 } from "@/components/ui/select";
 import { getLead, updateStage, updateNote, deleteLead } from "@/lib/api";
 import { toast } from "sonner";
+import LeadActivities from "@/components/LeadActivities";
 
 const fmt = (n) => new Intl.NumberFormat("it-IT", { style: "currency", currency: "EUR", maximumFractionDigits: 0 }).format(n || 0);
 
@@ -167,6 +168,14 @@ export default function LeadDetail({ leadId, onClose, onUpdated, stages }) {
                     <span className="text-slate-500">Procedure</span><span>{lead.azienda_analysis.procedure_concorsuali || lead.azienda_analysis.provvedimenti_noti}</span>
                     <span className="text-slate-500">Rischio</span><span className={lead.azienda_analysis.rischio === "alto" ? "text-rose-400 font-semibold" : ""}>{lead.azienda_analysis.rischio}</span>
                   </div>
+                  {lead.azienda_analysis.sintesi_web && <p data-testid="lead-sintesi-web" className="text-xs text-sky-200 mt-2">{lead.azienda_analysis.sintesi_web}</p>}
+                  {lead.azienda_analysis.fonti_web?.length > 0 && (
+                    <ul className="mt-1 space-y-0.5">
+                      {lead.azienda_analysis.fonti_web.map((f) => (
+                        <li key={f.url} className="text-[11px] truncate"><a href={f.url} target="_blank" rel="noreferrer" className="text-sky-400 hover:underline">{f.title}</a> <span className="text-slate-600">{f.published_date?.slice(0, 10)}</span></li>
+                      ))}
+                    </ul>
+                  )}
                   {lead.azienda_analysis.note && <p className="text-xs text-slate-400 mt-2 italic">{lead.azienda_analysis.note}</p>}
                   <p className="text-[10px] text-slate-600 mt-1">{lead.azienda_analysis.fonte}</p>
                 </div>
@@ -234,6 +243,9 @@ export default function LeadDetail({ leadId, onClose, onUpdated, stages }) {
                   Nessun consenso GDPR registrato per questo lead.
                 </div>
               )}
+
+              {/* Attività */}
+              <LeadActivities leadId={leadId} onChanged={onUpdated} />
 
               {/* Note */}
               <div>

@@ -16,6 +16,7 @@ import SettingsPanel from "@/components/SettingsPanel";
 import UsersPanel from "@/components/UsersPanel";
 import RemindersPanel from "@/components/RemindersPanel";
 import ChangePasswordDialog from "@/components/ChangePasswordDialog";
+import TodayPanel from "@/components/TodayPanel";
 import { LOGO } from "@/lib/brand";
 import { useAuth } from "@/lib/auth";
 
@@ -101,8 +102,9 @@ export default function Dashboard() {
             <Kpi testid="kpi-qualified" icon={Clock} label="Qualificati" value={stats?.qualificati ?? "—"} color="#A78BFA" />
           </div>
 
-          <Tabs defaultValue="pipeline">
+          <Tabs defaultValue="today">
             <TabsList className="bg-slate-900 border border-white/10">
+              <TabsTrigger data-testid="tab-today" value="today">Oggi</TabsTrigger>
               <TabsTrigger data-testid="tab-pipeline" value="pipeline">Pipeline</TabsTrigger>
               <TabsTrigger data-testid="tab-leads" value="leads">Elenco Lead</TabsTrigger>
               <TabsTrigger data-testid="tab-consents" value="consents">Consensi GDPR</TabsTrigger>
@@ -111,6 +113,7 @@ export default function Dashboard() {
               {user?.role === "admin" && <TabsTrigger data-testid="tab-users" value="users">Utenti</TabsTrigger>}
             </TabsList>
 
+            <TabsContent value="today" className="mt-6"><TodayPanel onOpenLead={setSelected} /></TabsContent>
             <TabsContent value="reminders" className="mt-6"><RemindersPanel isAdmin={user?.role === "admin"} /></TabsContent>
             <TabsContent value="settings" className="mt-6"><SettingsPanel isAdmin={user?.role === "admin"} /></TabsContent>
             {user?.role === "admin" && <TabsContent value="users" className="mt-6"><UsersPanel /></TabsContent>}

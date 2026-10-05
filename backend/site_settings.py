@@ -42,6 +42,7 @@ DEFAULTS = {
         "sms_consulente": False,
         "notifica_cliente": True,
         "sms_cliente": False,
+        "email_nuovo_lead": True,
         "twilio_sid": "",
         "twilio_token": "",
         "twilio_from": "",
@@ -49,10 +50,11 @@ DEFAULTS = {
     "integrazioni": {
         "openapi_token": "",
         "openapi_base_url": "https://imprese.openapi.it",
+        "tavily_api_key": "",
     },
 }
 
-SECRET_FIELDS = {"notifiche": ("twilio_token", "twilio_sid"), "integrazioni": ("openapi_token",)}
+SECRET_FIELDS = {"notifiche": ("twilio_token", "twilio_sid"), "integrazioni": ("openapi_token", "tavily_api_key")}
 MASK = "••••••••"
 
 

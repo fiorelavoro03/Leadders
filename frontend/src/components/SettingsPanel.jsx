@@ -1,10 +1,10 @@
 import { useState, useEffect } from "react";
-import { Save, Loader2, Globe, Bot, SlidersHorizontal, BellRing, Building2, Mail, MessageSquare, PlugZap } from "lucide-react";
+import { Save, Loader2, Globe, Bot, SlidersHorizontal, BellRing, Building2, Mail, MessageSquare, PlugZap, Newspaper } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Switch } from "@/components/ui/switch";
-import { getSettings, saveSettings, testEmail, testSms, testInfocamere } from "@/lib/api";
+import { getSettings, saveSettings, testEmail, testSms, testInfocamere, testWebSearch } from "@/lib/api";
 import LandingPreview from "@/components/LandingPreview";
 import { toast } from "sonner";
 
@@ -33,6 +33,7 @@ const TWILIO_FIELDS = [
   ["twilio_sid", "Twilio Account SID"], ["twilio_token", "Twilio Auth Token", false, "password"], ["twilio_from", "Numero mittente Twilio (+1... / +39...)"],
 ];
 const NOTIF_SWITCHES = [
+  ["email_nuovo_lead", "Email immediata al consulente per ogni nuovo lead (con trascrizione e allerta azienda)"],
   ["notifica_cliente", "Avvisa anche il cliente via email"],
   ["sms_consulente", "SMS al consulente (richiede Twilio)"],
   ["sms_cliente", "SMS al cliente (richiede Twilio)"],
@@ -172,6 +173,18 @@ export default function SettingsPanel({ isAdmin }) {
           )}>
           {render("integrazioni", [["openapi_token", "Token Openapi.it", false, "password"], ["openapi_base_url", "Endpoint API"]])}
           <p className="text-xs text-slate-500">Fonte attiva: <span className="text-slate-300">{data.integrazioni.openapi_token ? "InfoCamere / Registro Imprese" : "Stima AI indicativa (fallback)"}</span></p>
+          <div className="pt-3 border-t border-white/10 space-y-3">
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <div className="text-sm font-semibold text-white flex items-center gap-2"><Newspaper className="h-4 w-4 text-accent" /> Ricerca web e notizie (Tavily)</div>
+                <p className="text-xs text-slate-400">Notizie reali e recenti su crisi, CIG, licenziamenti: API key gratuita su app.tavily.com (1.000 ricerche/mese).</p>
+              </div>
+              {isAdmin && <TestButton testid="settings-test-web" label="Verifica" icon={PlugZap} busy={testing === "web"}
+                onClick={() => runTest("web", testWebSearch, (r) => `Ricerca web OK (${r.fonti} fonti trovate)`)} />}
+            </div>
+            {render("integrazioni", [["tavily_api_key", "API key Tavily", false, "password"]])}
+            <p className="text-xs text-slate-500">Stato: <span className="text-slate-300">{data.integrazioni.tavily_api_key ? "attiva — le allerte usano notizie di oggi" : "non attiva — solo memoria AI"}</span></p>
+          </div>
         </Section>
       </div>
     </div>

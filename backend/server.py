@@ -24,6 +24,7 @@ import totp
 import re
 from bson import ObjectId
 import reminders
+import activities
 import company_data
 import notifications
 import hmac
@@ -337,6 +338,79 @@ async def settings_test_infocamere(current=Depends(require_admin)):
         raise HTTPException(status_code=502, detail=str(e)[:300])
 
 
+# ---------- Attività & Vista Oggi ----------
+class ActivityIn(BaseModel):
+    tipo: str = Field(..., pattern="^(chiamata|appuntamento|follow-up|email|nota)$")
+    titolo: Optional[str] = Field(None, max_length=120)
+    data: str = Field(..., min_length=10, max_length=40)
+    esito: Optional[str] = Field("", max_length=60)
+    note: Optional[str] = Field("", max_length=2000)
+    done: bool = False
+
+
+class ActivityPatch(BaseModel):
+    done: Optional[bool] = None
+    esito: Optional[str] = Field(None, max_length=60)
+    note: Optional[str] = Field(None, max_length=2000)
+    data: Optional[str] = Field(None, min_length=10, max_length=40)
+
+
+@api_router.get("/today")
+async def today(current=Depends(get_current_user)):
+    return await activities.today_view(db)
+
+
+@api_router.get("/leads/{lead_id}/activities")
+async def list_activities(lead_id: str, current=Depends(get_current_user)):
+    return await db.activities.find({"lead_id": lead_id}, {"_id": 0}).sort("data", -1).to_list(500)
+
+
+@api_router.post("/leads/{lead_id}/activities")
+async def create_activity(lead_id: str, payload: ActivityIn, current=Depends(get_current_user)):
+    lead = await db.leads.find_one({"id": lead_id})
+    if not lead:
+        raise HTTPException(status_code=404, detail="Lead non trovato")
+    doc = activities.build(lead_id, payload, current)
+    await db.activities.insert_one(dict(doc))
+    await db.leads.update_one({"id": lead_id}, {"$push": {"history": {
+        "ts": now_iso(), "action": f"{doc['tipo'].capitalize()}: {doc['titolo']}" + (f" → {doc['esito']}" if doc['esito'] else ""), "by": current["email"]}}})
+    return doc
+
+
+@api_router.patch("/activities/{activity_id}")
+async def update_activity(activity_id: str, payload: ActivityPatch, current=Depends(get_current_user)):
+    update = payload.model_dump(exclude_none=True)
+    if not update:
+        raise HTTPException(status_code=400, detail="Nessuna modifica")
+    if update.get("done") is True:
+        update["done_at"] = now_iso()
+    res = await db.activities.find_one_and_update({"id": activity_id}, {"$set": update}, projection={"_id": 0}, return_document=True)
+    if not res:
+        raise HTTPException(status_code=404, detail="Attività non trovata")
+    return res
+
+
+@api_router.delete("/activities/{activity_id}")
+async def delete_activity(activity_id: str, current=Depends(get_current_user)):
+    res = await db.activities.delete_one({"id": activity_id})
+    if res.deleted_count == 0:
+        raise HTTPException(status_code=404, detail="Attività non trovata")
+    return {"deleted": True}
+
+
+@api_router.post("/settings/test-web-search")
+async def settings_test_web(current=Depends(require_admin)):
+    cfg = (await site_settings.get(db))["integrazioni"]
+    if not cfg.get("tavily_api_key"):
+        raise HTTPException(status_code=400, detail="Inserisci la API key Tavily")
+    try:
+        import company_news
+        res = await company_news.search_news("Stellantis", cfg["tavily_api_key"], max_results=2)
+        return {"ok": True, "fonti": len(res)}
+    except Exception as e:
+        raise HTTPException(status_code=502, detail=f"Ricerca web non riuscita: {str(e)[:200]}")
+
+
 # ---------- Richiami ----------
 def _dash_url(request: Request):
     origin = request.headers.get("origin") or ""
@@ -526,7 +600,41 @@ async def _finalize(session, history, meta=None):
         await reminders.create_for_lead(db, lead)
     except Exception as e:
         logger.error(f"reminder creation failed: {e}")
+    try:
+        await _notify_new_lead(lead)
+    except Exception as e:
+        logger.error(f"new lead email failed: {e}")
     return lead
+
+
+async def _notify_new_lead(lead):
+    cfg = (await site_settings.get(db))["notifiche"]
+    to = cfg.get("email_consulente")
+    if not to or not cfg.get("email_nuovo_lead", True):
+        return
+    c = lead["contatto"]
+    lines = [
+        f"Esito: {lead.get('esito_titolo')} — stage: {lead.get('pipeline_stage')} — score categoria {lead.get('score_categoriale')} / assicurativo {lead.get('score_assicurativo')}%",
+        f"Cliente: {c.get('nome')} — tel. {c.get('telefono') or 'n.d.'} — {c.get('email') or 'n.d.'} — età {lead.get('eta') or 'n.d.'}",
+        f"Categoria: {(lead.get('derived') or {}).get('categoria')} — importo desiderato {lead.get('importo_desiderato') or 'n.d.'} €",
+    ]
+    if lead.get("ko_reasons"):
+        lines.append("Motivi KO: " + "; ".join(lead["ko_reasons"]))
+    if lead.get("criticita_azienda"):
+        lines.append("ALLERTA AZIENDA da verificare: " + "; ".join(lead["criticita_azienda"]))
+    az = lead.get("azienda_analysis") or {}
+    if az.get("sintesi_web"):
+        lines.append("Notizie recenti: " + az["sintesi_web"])
+    if lead.get("rinnovi"):
+        lines.append("Finanziamenti: " + "; ".join(f"{r.get('tipo')} {r.get('con_chi') or ''} rinnovabile da {r.get('data_rinnovabilita') or 'n.d.'}" for r in lead["rinnovi"]))
+    lines.append("— Trascrizione intervista —")
+    for m in lead.get("transcript") or []:
+        who = "Cliente" if m["role"] == "user" else "Assistente"
+        testo = m["content"].replace("**", "")
+        lines.append(f"{who}: {testo}")
+    await notifications.send_email(
+        to=to, subject=f"Nuovo lead {lead.get('esito_algoritmo', '').upper()}: {c.get('nome')} — {lead.get('pipeline_stage')}",
+        html=notifications.email_template(f"Nuovo lead: {c.get('nome')}", lines))
 
 
 @api_router.post("/chat/message")
