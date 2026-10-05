@@ -112,6 +112,11 @@ credito avviene con consenso esplicito, valutazione trasparente e tutela garanti
 - `company_news.py`: Tavily news + Claude → merge in azienda_analysis (criticita, sintesi_web, fonti_web) quando
   integrazioni.tavily_api_key è impostata (Impostazioni → "Ricerca web e notizie"); test endpoint /api/settings/test-web-search.
 
+## Implemented (2026-10-05) — Scheda cliente a schema nel dettaglio lead
+- `SchedaCliente.jsx`: riepilogo domande-filtro per tipologia (Privato / Pensionato / Pubblico) con Sì/No colorati e n.d.,
+  letto da `lead.structured`. Extraction: aggiunti contratto.mansione/orario; prompt chiede la mansione con lo stipendio.
+- Nota produzione: ADMIN_PASSWORD nelle secrets è ancora la vecchia; l'utente può cambiarla dal CRM (tasto Password) o dalle secrets.
+
 ## Backlog / Prossimi passi (P0/P1/P2)
 - Utente: inserire API key Tavily (app.tavily.com, gratuita) per attivare la ricerca web reale.
 - P1: Vista "Oggi", attività/follow-up per lead, email al consulente a nuovo lead, drag&drop pipeline, nurturing KO.
