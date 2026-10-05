@@ -76,6 +76,14 @@ credito avviene con consenso esplicito, valutazione trasparente e tutela garanti
 - Branding condivisione link (2026-10-03): title/meta description/Open Graph/Twitter card con logo Leadders (og-image.jpg 1200x630),
   favicon/apple-touch-icon/manifest, lang=it. Test iteration_6.
 
+## Implemented (2026-10-03, fase 4) — Età precisa, intervista snella, login solo nome
+- Chatbot: dopo l'importo chiede l'ETÀ ESATTA (numero, no fasce); importo a tagli piccoli (5-10…Oltre 50 mila); max 10-12 domande,
+  micro-conferme, domande raggruppate, TFR/nucleo/delega solo se >30k. Età > 75 → KO (`ETA_MASSIMA` in scoring_rules, tag flag-eta-limite), `eta` nel lead e in LeadDetail.
+- Login CRM SOLO nome e cognome (email rifiutata) + password + Authenticator; placeholder neutro.
+  "Cambia password" nel header CRM (POST /api/auth/change-password); il seed non sovrascrive più una password cambiata dall'utente
+  → in produzione l'admin può impostare "Mantide3" da solo senza toccare le secrets.
+- Test: 85/85 pytest + iteration_7.
+
 ## Backlog / Prossimi passi (P0/P1/P2)
 - P1: Vista "Oggi", attività/follow-up per lead, email al consulente a nuovo lead, drag&drop pipeline, nurturing KO.
 - P1: Inserire credenziali Twilio e token Openapi.it reali (utente) e verificare invii.

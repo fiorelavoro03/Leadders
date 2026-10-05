@@ -1,0 +1,15 @@
+{
+  "summary": "Full backend + frontend regression per review request. 85/85 pytest green. Scoring KO età>75 verified (ko, 'Non Fattibile KO', ko_reason 'Età superiore a 75...', tags include flag-eta-limite & cqs-ko, eta=78). eta=52 → qualificato, eta=52 reflected. No eta → key absent. Chat flow verified end-to-end (importo opzioni 5-10/10-15/15-20/20-30/30-50/Oltre 50 mila; età prompt preciso con options=[]; successivo prompt categoria con options). Login UI: placeholder 'Nome Cognome', nessun bottone Google, full login nome+password+TOTP OK, dashboard header shows change-password-button; dialog contains pwd-current/pwd-new/pwd-new2/pwd-submit; wrong current password triggers error indicators ('password attuale', 'non corretta'). LeadDetail shows lead-eta data-testid inside the rata panel (seed leads senza eta mostrano '—', corretto). Backend login rejects admin email identifier (401). TOTP admin reset done; login_attempts svuotata.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {"ui_bugs": [], "integration_issues": [], "design_issues": []},
+  "test_report_links": ["/app/backend/tests/backend_test.py", "/app/backend/tests/test_meta_assets.py", "/app/backend/tests/test_scoring_golden.py", "/app/test_reports/pytest/pytest_results.xml"],
+  "action_items": [],
+  "critical_code_review_comments": [],
+  "updated_files": [],
+  "success_rate": {"backend": "100%", "frontend": "100%"},
+  "test_credentials": "Admin: 'Gabriele Fiore' / Mantide3 + TOTP (secret in db.users.totp_secret)",
+  "seed_data_creation": "none (TEST_ users auto-cleaned by pytest fixture)",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "All review-request items verified. Admin TOTP has been reset (totp_enabled=false, secret unset) and login_attempts cleared so next run can re-provision via setup flow. Chat flow asserts importo cuts 5-10..Oltre 50 mila + età prompt with options=[]. LeadDetail selector for età is data-testid='lead-eta'."
+}
