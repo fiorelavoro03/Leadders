@@ -105,7 +105,15 @@ credito avviene con consenso esplicito, valutazione trasparente e tutela garanti
 - Code review 4 (2026-10-05): `saved` definito in ogni percorso (settings_put), `_apply_company_analysis` scomposta in
   `_company_criticita`; XSS già coperto da DOMPurify (commento esplicito). Hook deps/complessità restanti = falsi positivi o rinviati.
 
+## Implemented (2026-10-05, fase 5) — Vista Oggi, Attività, Email nuovo lead, Ricerca web azienda
+- `activities.py` + endpoint /api/today, /api/leads/{id}/activities, /api/activities/{id}; tab "Oggi" (default) `TodayPanel.jsx`;
+  `LeadActivities.jsx` nel drawer (chiamate/appuntamenti/follow-up con esito, done, in ritardo).
+- Email immediata al consulente a ogni nuovo lead (`_notify_new_lead`, switch notifiche.email_nuovo_lead).
+- `company_news.py`: Tavily news + Claude → merge in azienda_analysis (criticita, sintesi_web, fonti_web) quando
+  integrazioni.tavily_api_key è impostata (Impostazioni → "Ricerca web e notizie"); test endpoint /api/settings/test-web-search.
+
 ## Backlog / Prossimi passi (P0/P1/P2)
+- Utente: inserire API key Tavily (app.tavily.com, gratuita) per attivare la ricerca web reale.
 - P1: Vista "Oggi", attività/follow-up per lead, email al consulente a nuovo lead, drag&drop pipeline, nurturing KO.
 - P1: Inserire credenziali Twilio e token Openapi.it reali (utente) e verificare invii.
 - P1: Integrazione GHL (tag, custom fields, workflow WF-01..WF-10) e webhook CCIAA/Cerved.

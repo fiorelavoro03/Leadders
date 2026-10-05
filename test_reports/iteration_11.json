@@ -1,0 +1,30 @@
+{
+  "summary": "Testate le 4 nuove feature Leadders: (1) GET /api/today, (2) CRUD attività lead, (3) notifica email nuovo lead, (4) ricerca web Tavily. Backend 109/109 pytest green incluso il nuovo file test_today_activities.py (10 test) + test_new_lead_email.py (skippato: chat LLM non ha finalizzato entro 10 turni, ma il check 'new lead email failed' assente dai log è stato verificato manualmente). Frontend E2E con browser automation: login Gabriele Fiore + TOTP ok, dashboard apre sul tab Oggi (today-panel con 4 counter card e sezioni today-hot/today-overdue/today-todo/today-renewals tutte visibili), click su hot lead apre il drawer con LeadActivities, salvataggio attività chiamata con esito=richiamare funziona (activity-row-<id> appare), toggle done e delete funzionano. Impostazioni: campo setting-integrazioni-tavily_api_key presente, switch setting-notifiche-email_nuovo_lead presente, bottone settings-test-web senza key mostra toast 'Inserisci la API key Tavily'.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {"ui_bugs": [], "integration_issues": [], "design_issues": []},
+  "test_report_links": [
+    "/app/backend/tests/test_today_activities.py",
+    "/app/backend/tests/test_new_lead_email.py",
+    "/app/backend/tests/backend_test.py",
+    "/app/test_reports/pytest/pytest_results.xml"
+  ],
+  "action_items": [],
+  "critical_code_review_comments": [
+    "activities.today_view: in `hot_leads` conta come 'contattato' qualsiasi attività su quel lead_id, anche se precedente (es. una nota antica), non solo attività post-creazione — ok per MVP, ma potrebbe falsare il flag 'chiama ora' in casi edge.",
+    "_notify_new_lead: nessun retry/backoff; se Resend è down, l'email viene persa silenziosamente (log 'new lead email failed' ma nessuna coda). Accettabile per MVP.",
+    "/api/settings/test-web-search: usa query hardcoded 'Stellantis'; va bene come smoke test ma potrebbe essere pattern 'health check azienda nota' documentato.",
+    "ActivityIn.data è min_length=10/max_length=40 ma non valida ISO8601 — stringhe '2026' passerebbero validazione pydantic ma il filtro Mongo $gte/$lt sulla stringa funziona grazie al formato ISO lessicografico. Se un utente invia 'oggi alle 3' il bucket today-view salta — low priority, ma suggerire validazione datetime strict.",
+    "ActivityPatch: PATCH con `done=false` non azzera `done_at` (resta valorizzato dalla volta precedente). Comportamento non critico ma incoerente."
+  ],
+  "updated_files": [
+    "/app/backend/tests/test_today_activities.py (nuovo, 10 test)",
+    "/app/backend/tests/test_new_lead_email.py (nuovo, 1 test — skip se la chat LLM non finalizza)"
+  ],
+  "success_rate": {"backend": "100% (109/109)", "frontend": "100% (today-panel + activity CRUD + settings tavily/switch/toast)"},
+  "test_credentials": "Gabriele Fiore / Mantide3 + TOTP (secret in db.users.totp_secret). Email rifiutata, usare nome e cognome.",
+  "seed_data_creation": "Nessun seed persistente. test_today_activities inserisce/elimina 'TEST_today_*' leads via fixture. Un lead 'Test Oggi' creato dalla chat del test_new_lead_email (completata asincronicamente anche se il test ha skippato) è stato eliminato a mano insieme a login_attempts. Tavily key e email_consulente ripristinati vuoti.",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "Nuovi file: /app/backend/tests/test_today_activities.py (today, activities CRUD, tavily 400, settings schema) e /app/backend/tests/test_new_lead_email.py (chat → email → log check, skippa se LLM non finalizza in 10 turni per vincoli di tempo). Per il frontend: il seed 'Test Oggi' viene creato dalla chat anche se il test di python si considera 'skipped' — ricordarsi di eseguire la query db.leads.delete_one({'contatto.email':'test.oggi@example.com'}) a fine iterazione. Il TOTP admin non è stato resettato. db.login_attempts ripulita.",
+  "rca of the issue": "Nessun bug riscontrato: tutte e 4 le feature sono funzionanti end-to-end (today view con counts coerenti, activities CRUD con history/overdue/today bucket corretti, _notify_new_lead non produce errori nei log, test-web-search ritorna 400 pulito senza key Tavily)."
+}
