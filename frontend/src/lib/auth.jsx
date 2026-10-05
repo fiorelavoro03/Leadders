@@ -1,4 +1,4 @@
-import { createContext, useContext, useState, useEffect, useCallback } from "react";
+import { createContext, useContext, useState, useEffect, useCallback, useMemo } from "react";
 import { login as apiLogin, fetchMe, googleSession, logoutApi, verifyTotp } from "@/lib/api";
 
 const AuthContext = createContext(null);
@@ -44,12 +44,19 @@ export function AuthProvider({ children }) {
   }, []);
 
   const signOut = useCallback(async () => {
-    try { await logoutApi(); } catch { /* sessione già scaduta */ }
+    try {
+      await logoutApi();
+    } catch (err) {
+      console.warn("Logout server non riuscito (sessione già scaduta?)", err?.response?.status);
+    }
     setUser(false);
   }, []);
 
+  const value = useMemo(() => ({ user, ready, signIn, confirmTotp, signInGoogle, signOut }),
+    [user, ready, signIn, confirmTotp, signInGoogle, signOut]);
+
   return (
-    <AuthContext.Provider value={{ user, ready, signIn, confirmTotp, signInGoogle, signOut }}>
+    <AuthContext.Provider value={value}>
       {children}
     </AuthContext.Provider>
   );

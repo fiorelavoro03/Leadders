@@ -10,17 +10,18 @@ const CONFIG = {
 };
 
 const fmt = (n) => new Intl.NumberFormat("it-IT", { style: "currency", currency: "EUR", maximumFractionDigits: 0 }).format(n);
+const CARD_MOTION = { initial: { opacity: 0, scale: 0.96 }, animate: { opacity: 1, scale: 1 }, transition: { duration: 0.4, ease: "easeOut" } };
+const ICON_MOTION = { initial: { scale: 0 }, animate: { scale: 1 }, transition: { delay: 0.15, type: "spring" } };
 
 export default function ResultScreen({ result, onRestart }) {
   const cfg = CONFIG[result.esito_algoritmo] || CONFIG.ko;
   const Icon = cfg.icon;
 
   return (
-    <motion.div initial={{ opacity: 0, scale: 0.96 }} animate={{ opacity: 1, scale: 1 }}
-      transition={{ duration: 0.4, ease: "easeOut" }} className="w-full max-w-2xl mx-auto">
+    <motion.div {...CARD_MOTION} className="w-full max-w-2xl mx-auto">
       <div className={`rounded-2xl border border-border bg-card shadow-xl overflow-hidden`} data-testid="simulation-result">
         <div className={`${cfg.bg} p-8 text-center ring-1 ${cfg.ring}`}>
-          <motion.div initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ delay: 0.15, type: "spring" }}
+          <motion.div {...ICON_MOTION}
             className="inline-flex items-center justify-center h-20 w-20 rounded-full bg-white shadow-md mb-4">
             <Icon className="h-10 w-10" style={{ color: cfg.color }} strokeWidth={2} />
           </motion.div>

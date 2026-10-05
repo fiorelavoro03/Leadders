@@ -15,6 +15,8 @@ const formatErr = (detail) => {
   return String(detail);
 };
 
+const CARD_MOTION = { initial: { opacity: 0, y: 16 }, animate: { opacity: 1, y: 0 }, transition: { duration: 0.4 } };
+
 const Label = ({ children }) => <label className="text-xs font-bold uppercase tracking-wider text-slate-400">{children}</label>;
 
 function CredentialsStep({ onNext }) {
@@ -132,7 +134,7 @@ export default function Login() {
 
   return (
     <div className="min-h-screen bg-slate-950 flex items-center justify-center p-4 grain">
-      <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4 }}
+      <motion.div {...CARD_MOTION}
         className="w-full max-w-md">
         <div className="flex justify-center mb-8">
           <img src={LOGO} alt="Leadders" className="h-10 w-auto brightness-0 invert" />

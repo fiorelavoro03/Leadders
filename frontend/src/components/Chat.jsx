@@ -21,10 +21,12 @@ const formatMd = (t) =>
     { ALLOWED_TAGS: ["strong"], ALLOWED_ATTR: [] }
   );
 
+const BUBBLE_MOTION = { initial: { opacity: 0, y: 8 }, animate: { opacity: 1, y: 0 }, transition: { duration: 0.25 } };
+
 const Bubble = ({ role, children }) => {
   const isUser = role === "user";
   return (
-    <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.25 }}
+    <motion.div {...BUBBLE_MOTION}
       className={`flex ${isUser ? "justify-end" : "justify-start"}`}>
       {!isUser && <div className="mr-2 mt-0.5"><Avatar /></div>}
       <div data-testid={`chat-bubble-${role}`}
