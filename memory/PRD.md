@@ -102,6 +102,9 @@ credito avviene con consenso esplicito, valutazione trasparente e tutela garanti
 - Scoring `_apply_company_analysis`: `criticita_azienda`, tag flag-azienda-criticita, stage "Valutazione Manuale" se qualificato.
 - LeadDetail: box "Da verificare" + Stato/CIG/Procedure.
 
+- Code review 4 (2026-10-05): `saved` definito in ogni percorso (settings_put), `_apply_company_analysis` scomposta in
+  `_company_criticita`; XSS già coperto da DOMPurify (commento esplicito). Hook deps/complessità restanti = falsi positivi o rinviati.
+
 ## Backlog / Prossimi passi (P0/P1/P2)
 - P1: Vista "Oggi", attività/follow-up per lead, email al consulente a nuovo lead, drag&drop pipeline, nurturing KO.
 - P1: Inserire credenziali Twilio e token Openapi.it reali (utente) e verificare invii.

@@ -294,9 +294,9 @@ async def settings_get(current=Depends(get_current_user)):
 async def settings_put(payload: SettingsUpdate, current=Depends(require_admin)):
     try:
         saved = await site_settings.save(db, payload.model_dump(exclude_none=True), current["email"])
+        return site_settings.mask(saved)
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e))
-    return site_settings.mask(saved)
 
 
 @api_router.post("/settings/test-email")

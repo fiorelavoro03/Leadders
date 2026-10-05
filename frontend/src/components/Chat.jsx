@@ -34,7 +34,7 @@ const Bubble = ({ role, children }) => {
           ${isUser
             ? "bg-accent text-white rounded-br-md"
             : "bg-card border border-border text-primary rounded-bl-md shadow-sm"}`}
-        dangerouslySetInnerHTML={{ __html: formatMd(children) }} />
+        dangerouslySetInnerHTML={{ __html: formatMd(children) }} /> {/* formatMd = DOMPurify.sanitize(markdown) */}
     </motion.div>
   );
 };

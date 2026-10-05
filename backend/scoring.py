@@ -272,32 +272,42 @@ def normalize(s: dict) -> dict:
     }
 
 
-def _apply_company_analysis(result, a):
-    """Criticità aziendali (CIG, crisi, procedure): mai KO automatico, ma valutazione manuale e flag per il consulente."""
-    if not a:
-        return
+_NEUTRAL = ("", "nessuna nota", "non determinabile", "n.d.")
+
+
+def _company_criticita(a):
+    """Elenco testuale delle criticità aziendali rilevate dall'analisi esterna."""
     crit = []
     if a.get("crisi_aziendale"):
         crit.append("crisi aziendale")
     cig = (a.get("cassa_integrazione") or "").lower()
-    if cig and cig not in ("nessuna nota", "non determinabile"):
+    if cig not in _NEUTRAL:
         crit.append(f"cassa integrazione {cig}")
     proc = (a.get("procedure_concorsuali") or "").lower()
-    if proc and proc not in ("nessuna nota", "non determinabile"):
+    if proc not in _NEUTRAL:
         crit.append(f"procedura: {proc}")
     if a.get("licenziamenti_collettivi"):
         crit.append("licenziamenti collettivi")
     stato = (a.get("stato_attivita") or "").lower()
-    if stato and stato not in ("attiva", "non determinabile", "n.d."):
+    if stato not in _NEUTRAL + ("attiva",):
         crit.append(f"azienda {stato}")
-    if (a.get("rischio") or "").lower() == "alto" and not crit:
+    if not crit and (a.get("rischio") or "").lower() == "alto":
         crit.append("rischio aziendale alto")
+    return crit
+
+
+def _apply_company_analysis(result, a):
+    """Criticità aziendali (CIG, crisi, procedure): mai KO automatico, ma valutazione manuale e flag per il consulente."""
+    if not a:
+        return
+    crit = _company_criticita(a)
     result["criticita_azienda"] = crit
-    if crit:
-        result["tags"].append("flag-azienda-criticita")
-        if result["esito_algoritmo"] == "qualificato":
-            result["pipeline_stage"] = STAGE_MANUALE
-            result["score_categoriale_azione"] = "Verifica azienda (CIG/crisi) prima del contatto"
+    if not crit:
+        return
+    result["tags"].append("flag-azienda-criticita")
+    if result["esito_algoritmo"] == "qualificato":
+        result["pipeline_stage"] = STAGE_MANUALE
+        result["score_categoriale_azione"] = "Verifica azienda (CIG/crisi) prima del contatto"
 
 
 def evaluate_full(s: dict) -> dict:
