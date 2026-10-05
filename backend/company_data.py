@@ -1,11 +1,22 @@
 """Dati aziendali: fonte pluggable (InfoCamere via Openapi.it) con fallback stima AI."""
 import logging
 import httpx
+from urllib.parse import urlparse
 
 import agent
 
 logger = logging.getLogger(__name__)
 OPENAPI_DEFAULT_BASE = "https://imprese.openapi.it"
+ALLOWED_HOST_SUFFIXES = ("openapi.it", "openapi.com", "altravia.com")
+
+
+def _safe_base(cfg):
+    base = (cfg.get("openapi_base_url") or OPENAPI_DEFAULT_BASE).strip().rstrip("/")
+    p = urlparse(base)
+    host = (p.hostname or "").lower()
+    if p.scheme != "https" or not any(host == s or host.endswith("." + s) for s in ALLOWED_HOST_SUFFIXES):
+        raise ValueError("Endpoint InfoCamere non consentito: usa un indirizzo https di openapi.it")
+    return base
 
 
 def _fmt_eur(v):
@@ -52,7 +63,7 @@ async def _openapi_lookup(nome, cfg):
     token = cfg.get("openapi_token")
     if not token:
         return None
-    base = (cfg.get("openapi_base_url") or OPENAPI_DEFAULT_BASE).rstrip("/")
+    base = _safe_base(cfg)
     headers = {"Authorization": f"Bearer {token}"}
     async with httpx.AsyncClient(timeout=20, headers=headers) as client:
         r = await client.get(f"{base}/advance", params={"denominazione": nome})
@@ -82,7 +93,7 @@ async def analyze(nome, cfg):
 
 
 async def test_connection(cfg):
-    base = (cfg.get("openapi_base_url") or OPENAPI_DEFAULT_BASE).rstrip("/")
+    base = _safe_base(cfg)
     async with httpx.AsyncClient(timeout=15, headers={"Authorization": f"Bearer {cfg.get('openapi_token', '')}"}) as client:
         r = await client.get(f"{base}/advance", params={"denominazione": "altravia", "dry_run": 1})
     return {"ok": r.status_code == 200, "status": r.status_code, "detail": r.text[:200]}

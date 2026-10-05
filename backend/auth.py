@@ -43,9 +43,10 @@ async def ensure_indexes(db):
 
 
 async def seed_admin(db):
-    email = os.environ.get("ADMIN_EMAIL", "admin@leadders.it").lower()
-    password = os.environ.get("ADMIN_PASSWORD", "changeme123")
-    name = os.environ.get("ADMIN_NAME", "Consulente Admin").strip()
+    # Fail-closed: nessuna credenziale di default
+    email = os.environ["ADMIN_EMAIL"].lower()
+    password = os.environ["ADMIN_PASSWORD"]
+    name = os.environ["ADMIN_NAME"].strip()
     name_key = " ".join(name.lower().split())
     existing = await db.users.find_one({"email": email})
     if existing is None:

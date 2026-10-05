@@ -6,6 +6,18 @@ import time
 import pytest
 import requests
 
+_orig_session = requests.Session
+
+
+class _BrowserLikeSession(_orig_session):
+    """Come il frontend: header anti-CSRF su ogni richiesta con cookie."""
+    def __init__(self):
+        super().__init__()
+        self.headers["X-Requested-With"] = "XMLHttpRequest"
+
+
+requests.Session = _BrowserLikeSession
+
 from dotenv import load_dotenv
 load_dotenv("/app/frontend/.env")
 BASE_URL = os.environ["REACT_APP_BACKEND_URL"].rstrip("/")
@@ -688,3 +700,22 @@ def test_settings_test_infocamere_missing_token(auth_sess):
     auth_sess.put(f"{API}/settings", json={"integrazioni": {"openapi_token": ""}})
     r = auth_sess.post(f"{API}/settings/test-infocamere")
     assert r.status_code == 400
+
+
+# ---------- Security audit: CSRF / CORS ----------
+def test_csrf_cookie_mutation_without_header_is_blocked():
+    s = _orig_session()  # nessun header X-Requested-With, come un sito terzo
+    s.headers["X-Requested-With"] = "XMLHttpRequest"
+    full_login(s, ADMIN_NAME, ADMIN_PASSWORD)
+    del s.headers["X-Requested-With"]
+    r = s.post(f"{API}/auth/change-password", json={"current_password": "x" * 8, "new_password": "y" * 8})
+    assert r.status_code == 403
+    s.headers["X-Requested-With"] = "XMLHttpRequest"
+    r = s.post(f"{API}/auth/change-password", json={"current_password": "x" * 8, "new_password": "y" * 8})
+    assert r.status_code == 401  # passa il guard, fallisce solo la password attuale
+
+
+def test_cors_does_not_reflect_foreign_origin():
+    r = requests.get(f"{API}/settings/public", headers={"Origin": "https://evil.example"})
+    assert r.status_code == 200
+    assert r.headers.get("Access-Control-Allow-Origin") != "https://evil.example"

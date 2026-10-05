@@ -84,6 +84,10 @@ credito avviene con consenso esplicito, valutazione trasparente e tutela garanti
   → in produzione l'admin può impostare "Mantide3" da solo senza toccare le secrets.
 - Test: 85/85 pytest + iteration_7.
 
+- Code review 3 (2026-10-03): auth context memoizzato, catch logout con log, props motion estratte in costanti
+  (Login/Chat/ResultScreen). Non applicati: `is None/False` (idiomatico), dipendenze hook su import stabili, console.warn
+  in craco.config.js (build tooling), refactor complessità (motore verificato). iteration_8.
+
 ## Backlog / Prossimi passi (P0/P1/P2)
 - P1: Vista "Oggi", attività/follow-up per lead, email al consulente a nuovo lead, drag&drop pipeline, nurturing KO.
 - P1: Inserire credenziali Twilio e token Openapi.it reali (utente) e verificare invii.

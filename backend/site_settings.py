@@ -105,6 +105,10 @@ async def get(db):
 async def save(db, payload, updated_by):
     current = await get(db)
     payload = _unmask(payload, current)
+    base = ((payload.get("integrazioni") or {}).get("openapi_base_url") or "").strip()
+    if base:
+        import company_data
+        company_data._safe_base({"openapi_base_url": base})
     new = merge({s: {**current[s], **(payload.get(s) or {})} for s in DEFAULTS})
     from datetime import datetime, timezone
     await db.settings.update_one(

@@ -7,7 +7,7 @@ const sameOrigin = typeof window !== "undefined" && window.location.protocol ===
 export const API = `${sameOrigin ? window.location.origin : BACKEND_URL}/api`;
 
 // Sessione in cookie httpOnly (session_token) impostato dal backend: nessun token in localStorage
-const client = axios.create({ baseURL: API, withCredentials: true });
+const client = axios.create({ baseURL: API, withCredentials: true, headers: { "X-Requested-With": "XMLHttpRequest" } });
 
 // Auth
 export const login = (identifier, password) =>

@@ -1,6 +1,7 @@
 from fastapi import FastAPI, APIRouter, HTTPException, Request, Response, Depends
+from fastapi.responses import JSONResponse
 from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
-from dotenv import load_dotenv
+from dotenv import load_dotenv, dotenv_values
 from starlette.middleware.cors import CORSMiddleware
 from motor.motor_asyncio import AsyncIOMotorClient
 import os
@@ -192,24 +193,34 @@ class SettingsUpdate(BaseModel):
 
 
 def _set_session_cookie(response: Response, token: str):
-    response.set_cookie("session_token", token, httponly=True, secure=True, samesite="none",
+    response.set_cookie("session_token", token, httponly=True, secure=True, samesite="lax",
                         path="/", max_age=auth.ACCESS_TTL_HOURS * 3600)
+
+
+async def _mfa_step(user):
+    """Secondo fattore obbligatorio per ogni accesso (password o Google)."""
+    uid = str(user.get("_id"))
+    if user.get("totp_enabled"):
+        return {"mfa_required": True, "mfa_token": totp.create_mfa_token(uid, "verify"), "user": {"name": user.get("name")}}
+    secret = user.get("totp_pending_secret") or totp.new_secret()
+    await db.users.update_one({"_id": user["_id"]}, {"$set": {"totp_pending_secret": secret}})
+    uri, qr = totp.provisioning(secret, user.get("name") or user["email"])
+    return {"setup_required": True, "mfa_token": totp.create_mfa_token(uid, "setup"),
+            "otpauth_uri": uri, "qr": qr, "secret": secret, "user": {"name": user.get("name")}}
 
 
 # ---------- Auth ----------
 @api_router.post("/auth/google/session")
-async def google_session(payload: GoogleSession, request: Request, response: Response):
+async def google_session(payload: GoogleSession, request: Request):
     rate_limit(request, "google_session", limit=10, window=60)
     data = await google_auth.fetch_session_data(payload.session_id)
     user = await google_auth.resolve_user(db, data)
-    token = auth.create_access_token(str(user.get("_id")), user["email"])
-    _set_session_cookie(response, token)
-    return {"token": token, "user": public_user(user)}
+    return await _mfa_step(user)
 
 
 @api_router.post("/auth/logout")
 async def logout(response: Response):
-    response.delete_cookie("session_token", path="/", samesite="none", secure=True)
+    response.delete_cookie("session_token", path="/", samesite="lax", secure=True)
     return {"ok": True}
 
 
@@ -271,12 +282,21 @@ async def settings_public():
 
 @api_router.get("/settings")
 async def settings_get(current=Depends(get_current_user)):
-    return site_settings.mask(await site_settings.get(db))
+    data = site_settings.mask(await site_settings.get(db))
+    if current.get("role") != "admin":
+        for section, keys in site_settings.SECRET_FIELDS.items():
+            for k in keys:
+                data[section][k] = ""
+    return data
 
 
 @api_router.put("/settings")
 async def settings_put(payload: SettingsUpdate, current=Depends(require_admin)):
-    return site_settings.mask(await site_settings.save(db, payload.model_dump(exclude_none=True), current["email"]))
+    try:
+        saved = await site_settings.save(db, payload.model_dump(exclude_none=True), current["email"])
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+    return site_settings.mask(saved)
 
 
 @api_router.post("/settings/test-email")
@@ -390,15 +410,7 @@ async def login(payload: LoginRequest, request: Request, response: Response):
         await auth.record_failed(db, identifier)
         raise HTTPException(status_code=401, detail="Nome e cognome o password non corretti")
     await auth.clear_attempts(db, identifier)
-    uid = str(user.get("_id"))
-    if user.get("totp_enabled"):
-        return {"mfa_required": True, "mfa_token": totp.create_mfa_token(uid, "verify"), "user": {"name": user.get("name")}}
-    # Primo accesso: configurazione obbligatoria di Google Authenticator
-    secret = user.get("totp_pending_secret") or totp.new_secret()
-    await db.users.update_one({"_id": user["_id"]}, {"$set": {"totp_pending_secret": secret}})
-    uri, qr = totp.provisioning(secret, user.get("name") or user["email"])
-    return {"setup_required": True, "mfa_token": totp.create_mfa_token(uid, "setup"),
-            "otpauth_uri": uri, "qr": qr, "secret": secret, "user": {"name": user.get("name")}}
+    return await _mfa_step(user)
 
 
 @api_router.post("/auth/totp/verify")
@@ -672,12 +684,28 @@ async def export_consents(current=Depends(get_current_user)):
 
 app.include_router(api_router)
 
-_cors = os.environ.get('CORS_ORIGINS', '*')
+_cors_env = (dotenv_values(ROOT_DIR / '.env').get('CORS_ORIGINS') or os.environ.get('CORS_ORIGINS', '')).strip()
+ALLOWED_ORIGINS = [o.strip().rstrip('/') for o in _cors_env.split(',') if o.strip() and o.strip() != '*']
+# Fallback sicuro: solo il dominio del prodotto (mai riflettere origini arbitrarie con credenziali)
+ALLOWED_ORIGIN_REGEX = None if ALLOWED_ORIGINS else r"^https://(www\.)?leadders\.it$"
+
+
+@app.middleware("http")
+async def csrf_guard(request: Request, call_next):
+    """Anti-CSRF: le mutazioni autenticate via cookie richiedono l'header custom X-Requested-With.
+    Un sito terzo non può aggiungerlo senza preflight CORS, che l'allowlist rifiuta. (L'Origin è riscritto dall'ingress, quindi non è affidabile.)"""
+    if request.method in ("POST", "PUT", "PATCH", "DELETE") and request.cookies.get("session_token") \
+            and not request.headers.get("authorization") \
+            and request.headers.get("x-requested-with", "").lower() != "xmlhttprequest":
+        return JSONResponse(status_code=403, content={"detail": "Richiesta non consentita (CSRF)"})
+    return await call_next(request)
+
+
 app.add_middleware(
     CORSMiddleware,
     allow_credentials=True,
-    allow_origins=[] if _cors.strip() == '*' else _cors.split(','),
-    allow_origin_regex=r"https://.*" if _cors.strip() == '*' else None,
+    allow_origins=ALLOWED_ORIGINS,
+    allow_origin_regex=ALLOWED_ORIGIN_REGEX,
     allow_methods=["*"],
     allow_headers=["*"],
 )

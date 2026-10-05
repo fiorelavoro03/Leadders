@@ -1,0 +1,15 @@
+{
+  "summary": "Regression after frontend refactor (useMemo AuthContext value, logout catch log, framer-motion constants). Backend pytest backend_test.py 70/70 green. Frontend: homepage carica, hero '60 secondi' visibile; chat-bubble-assistant appare, markdown bold renderizzato come <strong> (DOMPurify ok), zero <script> nelle bolle, nessun errore console. Invio messaggio 'liquidità 20000' via chat-input + chat-send-button → bolla user + nuova bolla assistant con prossimo prompt ('quanti anni hai compiuti?'). Login card animata su /login (data-testid login-identifier, login-password, login-submit; step 2: login-totp-code, login-totp-submit). Full login Gabriele Fiore + Mantide3 + TOTP (pyotp sul secret di db.users.totp_secret) → /dashboard. logout-button → /login senza errori. Accesso anonimo a /dashboard → redirect /login. Due 401 in console su /api/auth/me sono il normale probe di AuthProvider.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {"ui_bugs": [], "integration_issues": [], "design_issues": []},
+  "test_report_links": ["/app/backend/tests/backend_test.py", "/app/test_reports/pytest/pytest_results.xml"],
+  "action_items": [],
+  "critical_code_review_comments": [],
+  "updated_files": [],
+  "success_rate": {"backend": "100%", "frontend": "100%"},
+  "test_credentials": "Gabriele Fiore / Mantide3 + TOTP (secret in db.users.totp_secret)",
+  "seed_data_creation": "none",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "Admin TOTP azzerato (totp_enabled=false, secret unset) e db.login_attempts svuotata al termine della sessione. Nota: send button chat ha data-testid='chat-send-button' (non chat-send). Il primo prompt chat è freeform (options=[]), le opzioni (chat-option-*) compaiono dal secondo prompt (età) in poi."
+}
