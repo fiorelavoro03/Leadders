@@ -152,13 +152,20 @@ export default function LeadDetail({ leadId, onClose, onUpdated, stages }) {
               {/* Analisi azienda */}
               {lead.azienda_analysis && (
                 <div className="rounded-lg bg-slate-900 border border-white/10 p-4">
-                  <div className="text-xs font-bold uppercase text-slate-400 mb-2">Analisi azienda (stima AI)</div>
+                  <div className="text-xs font-bold uppercase text-slate-400 mb-2">Analisi azienda · {lead.azienda_analysis.fonte?.includes("InfoCamere") ? "Registro Imprese" : "stima AI"}</div>
+                  {(lead.criticita_azienda?.length > 0) && (
+                    <div data-testid="lead-criticita-azienda" className="mb-3 rounded-md border border-amber-400/40 bg-amber-400/10 px-3 py-2 text-xs text-amber-200">
+                      <span className="font-bold uppercase">Da verificare:</span> {lead.criticita_azienda.join(" · ")}
+                    </div>
+                  )}
                   <div className="grid grid-cols-2 gap-y-1 text-sm text-slate-300">
+                    <span className="text-slate-500">Stato</span><span>{lead.azienda_analysis.stato_attivita || "n.d."}</span>
                     <span className="text-slate-500">Fatturato</span><span>{lead.azienda_analysis.fatturato_stimato}</span>
                     <span className="text-slate-500">Dipendenti</span><span>{lead.azienda_analysis.dipendenti_stimati}</span>
                     <span className="text-slate-500">Bilancio</span><span>{lead.azienda_analysis.giudizio_bilancio}</span>
-                    <span className="text-slate-500">Provvedimenti</span><span>{lead.azienda_analysis.provvedimenti_noti}</span>
-                    <span className="text-slate-500">Rischio</span><span>{lead.azienda_analysis.rischio}</span>
+                    <span className="text-slate-500">Cassa integr.</span><span>{lead.azienda_analysis.cassa_integrazione || "n.d."}</span>
+                    <span className="text-slate-500">Procedure</span><span>{lead.azienda_analysis.procedure_concorsuali || lead.azienda_analysis.provvedimenti_noti}</span>
+                    <span className="text-slate-500">Rischio</span><span className={lead.azienda_analysis.rischio === "alto" ? "text-rose-400 font-semibold" : ""}>{lead.azienda_analysis.rischio}</span>
                   </div>
                   {lead.azienda_analysis.note && <p className="text-xs text-slate-400 mt-2 italic">{lead.azienda_analysis.note}</p>}
                   <p className="text-[10px] text-slate-600 mt-1">{lead.azienda_analysis.fonte}</p>

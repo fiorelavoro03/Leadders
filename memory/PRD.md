@@ -88,6 +88,13 @@ credito avviene con consenso esplicito, valutazione trasparente e tutela garanti
   (Login/Chat/ResultScreen). Non applicati: `is None/False` (idiomatico), dipendenze hook su import stabili, console.warn
   in craco.config.js (build tooling), refactor complessità (motore verificato). iteration_8.
 
+## Security audit 2 (2026-10-05) — remediation
+- CORS: allowlist esplicita `CORS_ORIGINS` (letta da .env con dotenv_values perché l'env di processo ha "*"), fallback regex solo leadders.it.
+- CSRF: cookie SameSite=lax + middleware `csrf_guard`: mutazioni via cookie richiedono `X-Requested-With: XMLHttpRequest`
+  (axios lo invia sempre). NB: l'ingress riscrive l'header Origin → non usare Origin per i controlli.
+- Google login → stesso step TOTP (`_mfa_step`). SSRF: `openapi_base_url` solo https su openapi.it (`_safe_base`).
+- Hardening: seed admin fail-closed (no default), segreti mascherati visibili solo all'admin. Test 87/87.
+
 ## Backlog / Prossimi passi (P0/P1/P2)
 - P1: Vista "Oggi", attività/follow-up per lead, email al consulente a nuovo lead, drag&drop pipeline, nurturing KO.
 - P1: Inserire credenziali Twilio e token Openapi.it reali (utente) e verificare invii.

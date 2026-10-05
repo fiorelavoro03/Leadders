@@ -272,6 +272,34 @@ def normalize(s: dict) -> dict:
     }
 
 
+def _apply_company_analysis(result, a):
+    """Criticità aziendali (CIG, crisi, procedure): mai KO automatico, ma valutazione manuale e flag per il consulente."""
+    if not a:
+        return
+    crit = []
+    if a.get("crisi_aziendale"):
+        crit.append("crisi aziendale")
+    cig = (a.get("cassa_integrazione") or "").lower()
+    if cig and cig not in ("nessuna nota", "non determinabile"):
+        crit.append(f"cassa integrazione {cig}")
+    proc = (a.get("procedure_concorsuali") or "").lower()
+    if proc and proc not in ("nessuna nota", "non determinabile"):
+        crit.append(f"procedura: {proc}")
+    if a.get("licenziamenti_collettivi"):
+        crit.append("licenziamenti collettivi")
+    stato = (a.get("stato_attivita") or "").lower()
+    if stato and stato not in ("attiva", "non determinabile", "n.d."):
+        crit.append(f"azienda {stato}")
+    if (a.get("rischio") or "").lower() == "alto" and not crit:
+        crit.append("rischio aziendale alto")
+    result["criticita_azienda"] = crit
+    if crit:
+        result["tags"].append("flag-azienda-criticita")
+        if result["esito_algoritmo"] == "qualificato":
+            result["pipeline_stage"] = STAGE_MANUALE
+            result["score_categoriale_azione"] = "Verifica azienda (CIG/crisi) prima del contatto"
+
+
 def evaluate_full(s: dict) -> dict:
     """Valutazione completa a partire dai dati strutturati estratti dall'agente AI."""
     data = normalize(s)
@@ -286,6 +314,7 @@ def evaluate_full(s: dict) -> dict:
         result["tags"].append("flag-eta-limite")
     if eta is not None:
         result["eta"] = eta
+    _apply_company_analysis(result, s.get("azienda_analysis"))
     crif = s.get("crif") or {}
     crif_flags = [k for k in R.CRIF_KEYS if crif.get(k)]
     if crif.get("pignoramenti"):

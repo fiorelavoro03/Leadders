@@ -719,3 +719,85 @@ def test_cors_does_not_reflect_foreign_origin():
     r = requests.get(f"{API}/settings/public", headers={"Origin": "https://evil.example"})
     assert r.status_code == 200
     assert r.headers.get("Access-Control-Allow-Origin") != "https://evil.example"
+
+
+
+# ---------- SEC audit extra: openapi_base_url validation ----------
+def test_settings_openapi_base_url_rejects_non_https(auth_sess):
+    r = auth_sess.put(f"{API}/settings", json={"integrazioni": {"openapi_base_url": "http://169.254.169.254"}})
+    assert r.status_code == 400
+
+
+def test_settings_openapi_base_url_rejects_foreign_host(auth_sess):
+    r = auth_sess.put(f"{API}/settings", json={"integrazioni": {"openapi_base_url": "https://evil.example"}})
+    assert r.status_code == 400
+
+
+def test_settings_openapi_base_url_accepts_openapi_it(auth_sess):
+    r = auth_sess.put(f"{API}/settings", json={"integrazioni": {"openapi_base_url": "https://imprese.openapi.it"}})
+    assert r.status_code == 200
+    assert r.json()["integrazioni"]["openapi_base_url"] == "https://imprese.openapi.it"
+
+
+# ---------- SEC audit extra: consulente non vede neppure la maschera dei segreti ----------
+def test_consulente_settings_secrets_are_empty(auth_sess):
+    # admin imposta un token fittizio
+    try:
+        put = auth_sess.put(f"{API}/settings", json={"notifiche": {"twilio_token": "ABCDEFGH1234"}})
+        assert put.status_code == 200
+        # admin vede mascherato
+        admin_view = auth_sess.get(f"{API}/settings").json()
+        assert admin_view["notifiche"]["twilio_token"].startswith("•")
+        assert admin_view["notifiche"]["twilio_token"].endswith("1234")
+
+        # consulente vede ''
+        cons_email = f"TEST_sec_{secrets.token_hex(3)}@example.com"
+        cons_pw = TEST_USER_PASSWORD
+        auth_sess.post(f"{API}/users", json={"email": cons_email, "name": "TEST SECCONS", "role": "consulente", "password": cons_pw})
+        try:
+            tok = full_login(requests.Session(), "TEST SECCONS", cons_pw)["token"]
+            cs = requests.Session(); cs.headers.update({"Authorization": f"Bearer {tok}"})
+            cons_view = cs.get(f"{API}/settings").json()
+            assert cons_view["notifiche"]["twilio_token"] == ""
+            assert cons_view["integrazioni"]["openapi_token"] == ""
+        finally:
+            auth_sess.delete(f"{API}/users/{cons_email}")
+    finally:
+        auth_sess.put(f"{API}/settings", json={"notifiche": {"twilio_token": ""}})
+
+
+# ---------- SEC audit extra: Google OAuth con session_id fasullo ----------
+def test_google_session_fake_session_id_401():
+    r = requests.post(f"{API}/auth/google/session", json={"session_id": "fake-" + secrets.token_hex(8)})
+    assert r.status_code == 401
+
+
+# ---------- SEC audit extra: Set-Cookie SameSite=lax e HttpOnly dopo TOTP ----------
+# NOTA: l'ingress Kubernetes riscrive SameSite=lax -> SameSite=None; Partitioned sulla rotta
+# pubblica (preview emergent). Testiamo il backend direttamente su localhost:8001 per verificare
+# il comportamento applicativo (il valore in uscita dall'ingress non è controllato dal backend).
+def test_totp_verify_sets_lax_httponly_cookie():
+    import pyotp
+    s = requests.Session()
+    s.headers["X-Requested-With"] = "XMLHttpRequest"
+    r = s.post("http://localhost:8001/api/auth/login", json={"identifier": ADMIN_NAME, "password": ADMIN_PASSWORD})
+    assert r.status_code == 200
+    step = r.json()
+    secret = _totp_secret_from_db(ADMIN_NAME)
+    r2 = s.post("http://localhost:8001/api/auth/totp/verify",
+                json={"mfa_token": step["mfa_token"], "code": pyotp.TOTP(secret).now()})
+    assert r2.status_code == 200
+    set_cookie = r2.headers.get("set-cookie", "")
+    assert "session_token=" in set_cookie
+    assert "HttpOnly" in set_cookie
+    assert "SameSite=lax" in set_cookie.replace("Lax", "lax")
+    assert "Secure" in set_cookie
+
+
+# ---------- SEC audit extra: Bearer bypassa CSRF guard ----------
+def test_csrf_guard_not_applied_with_bearer(auth_sess):
+    # auth_sess usa Bearer e NON ha cookie -> deve passare il guard anche senza X-Requested-With
+    s = _orig_session()
+    s.headers["Authorization"] = auth_sess.headers["Authorization"]  # Bearer only
+    r = s.post(f"{API}/auth/change-password", json={"current_password": "x" * 8, "new_password": "y" * 8})
+    assert r.status_code == 401  # non 403, il guard non si applica

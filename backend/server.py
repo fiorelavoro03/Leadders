@@ -466,16 +466,17 @@ async def chat_start(request: Request):
 async def _finalize(session, history, meta=None):
     meta = meta or {}
     structured = await agent.extract_data(history)
-    result = scoring.evaluate_full(structured)
-
     az_nome = (structured.get("azienda") or {}).get("nome") or \
         (structured.get("azienda") or {}).get("ragione_sociale")
-    azienda_analysis = None
-    if structured.get("categoria", "").lower() in ("privato", "pubblico", "ministeriale", "militare", "para-pubblico") and az_nome:
+    azienda_analysis = session.get("azienda_analysis")
+    if not azienda_analysis and structured.get("categoria", "").lower() in ("privato", "pubblico", "ministeriale", "militare", "para-pubblico") and az_nome:
         try:
             azienda_analysis = await company_data.analyze(az_nome, (await site_settings.get(db))["integrazioni"])
         except Exception as e:
             logger.error(f"company analysis failed: {e}")
+    if azienda_analysis:
+        structured["azienda_analysis"] = azienda_analysis
+    result = scoring.evaluate_full(structured)
 
     ana = structured.get("anagrafica") or {}
     contatto = {
@@ -540,7 +541,25 @@ async def chat_message(payload: ChatMessage, request: Request):
     history = session.get("history", [])
     history.append({"role": "user", "content": payload.text})
 
-    reply = await agent.next_message(history[:-1], payload.text, (await site_settings.get(db))["chatbot"])
+    cfg = dict((await site_settings.get(db))["chatbot"])
+    azienda_analysis = session.get("azienda_analysis")
+    # Agente esterno: appena il cliente nomina l'azienda, verifica crisi/CIG/procedure prima di proseguire
+    if not azienda_analysis and len(history) >= 2:
+        last_assistant = history[-2].get("content", "")
+        if re.search(r"azienda|ente|amministrazione|datore|lavori|società|dove lavori", last_assistant, re.I):
+            try:
+                nome = await agent.detect_company(last_assistant, payload.text)
+                if nome:
+                    azienda_analysis = await company_data.analyze(nome, (await site_settings.get(db))["integrazioni"])
+                    if azienda_analysis:
+                        azienda_analysis["nome_rilevato"] = nome
+                        await db.chat_sessions.update_one({"id": payload.session_id}, {"$set": {"azienda_analysis": azienda_analysis}})
+            except Exception as e:
+                logger.error(f"live company analysis failed: {e}")
+    if azienda_analysis:
+        cfg["azienda_analysis"] = azienda_analysis
+
+    reply = await agent.next_message(history[:-1], payload.text, cfg)
 
     completed = "[FINE_INTERVISTA]" in reply
     reply_clean = reply.replace("[FINE_INTERVISTA]", "").strip()

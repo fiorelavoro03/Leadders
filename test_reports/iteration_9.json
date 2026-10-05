@@ -1,0 +1,27 @@
+{
+  "summary": "Security audit remediation (SEC-001..004 + hardening) verificata end-to-end. Backend: 79/79 pytest green (72 preesistenti + 7 nuovi SEC audit). Frontend E2E: full login Gabriele Fiore + Mantide3 + TOTP (pyotp su db.users.totp_secret) → /dashboard; mutazioni autenticate (PUT /api/settings 200, PATCH /leads/{id}/note 200, POST /auth/change-password con password errata → 401 non 403); logout OK. Nessun errore 403 in console: il guard CSRF non rompe il CRM (axios invia sempre X-Requested-With: XMLHttpRequest). Confermato set-cookie backend (via localhost:8001): session_token=...; HttpOnly; Max-Age=43200; Path=/; SameSite=lax; Secure. Nota: l'ingress riscrive il cookie in SameSite=None; Partitioned sul dominio pubblico (comportamento di infrastruttura, non del codice).",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "ChangePasswordDialog & altri DialogContent shadcn", "issues": ["Warning React: 'Missing Description or aria-describedby for DialogContent'. Impatto solo accessibilità, non security."]}
+    ]
+  },
+  "test_report_links": ["/app/backend/tests/backend_test.py", "/app/test_reports/pytest/pytest_results.xml"],
+  "action_items": [
+    "(Opzionale) Aggiungere DialogDescription o aria-describedby ai DialogContent per silenziare i warning shadcn-ui."
+  ],
+  "critical_code_review_comments": [
+    "company_data.ALLOWED_HOST_SUFFIXES include 'openapi.com' e 'altravia.com' oltre a 'openapi.it'; la review request parla di 'solo host openapi.it'. Se è intenzionale (altravia.com è il CDN partner di openapi.it) va bene, altrimenti restringere.",
+    "csrf_guard confronta request.cookies.get('session_token') con una stringa truthy ma non valida la firma: corretto per il guard CSRF (il JWT viene comunque validato da get_current_user), nessuna issue.",
+    "Set-Cookie SameSite=lax corretto a livello applicativo, ma l'ingress Emergent riscrive a SameSite=None;Partitioned per abilitare preview cross-site; verificato via localhost:8001."
+  ],
+  "updated_files": ["/app/backend/tests/backend_test.py"],
+  "success_rate": {"backend": "100% (79/79)", "frontend": "100% (5/5 flussi)"},
+  "test_credentials": "Gabriele Fiore / Mantide3 + TOTP (secret in db.users.totp_secret). Nome e cognome come identifier, email rifiutata.",
+  "seed_data_creation": "Nessun seed persistente. L'unico utente consulente temporaneo (TEST SECCONS) viene creato e cancellato nel test_consulente_settings_secrets_are_empty.",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "Aggiunti 7 test SEC in backend_test.py: test_settings_openapi_base_url_* (3), test_consulente_settings_secrets_are_empty, test_google_session_fake_session_id_401, test_totp_verify_sets_lax_httponly_cookie (contro localhost:8001 perché l'ingress riscrive il cookie), test_csrf_guard_not_applied_with_bearer. Admin TOTP azzerato, db.login_attempts svuotata, settings ripristinate (twilio_token='', openapi_base_url='https://imprese.openapi.it'). Nota rate-limit: TOTP ha limite 15/5min in-memory; se i test TOTP fanno 429, bisogna 'sudo supervisorctl restart backend' per svuotare _rate_buckets prima di rilanciare pytest."
+}

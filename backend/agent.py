@@ -92,9 +92,11 @@ EXTRACTION_PROMPT = """Sei un parser. Ricevi la trascrizione di un'intervista di
 }
 Note: per il pensionato usa pensione.importo anche come stipendio_netto. Se il cliente ha indicato una fascia (es. "700-1.000", "15-20 mila") usa il valore centrale della fascia (stipendio 850, importo 17500); "Oltre 2.000" → 2200, "Oltre 50 mila" → 60000, "Meno di 700" → 600. "eta" deve essere il numero esatto dichiarato dal cliente (null se non detto). tipo_cat invalidità: lieve <45%, media 46-66%, grave >67%, invalidita-civile-pensione se è una pensione di invalidità civile. consenso_gdpr = true SOLO se il cliente ha esplicitamente acconsentito al trattamento dei dati. Deduci "area" dalla provincia/città se possibile. Restituisci SOLO il JSON."""
 
-COMPANY_PROMPT = """Sei un analista di rischio aziendale. Ricevi il nome di un'azienda italiana. Sulla base delle tue conoscenze fornisci una STIMA INDICATIVA (non ufficiale) in SOLO JSON valido:
-{"fatturato_stimato": "testo es. '5-10 mln €' o 'non determinabile'", "dipendenti_stimati": "testo o 'n.d.'", "giudizio_bilancio": "sano|incerto|in perdita|non determinabile", "provvedimenti_noti": "testo breve o 'nessuno noto'", "rischio": "basso|medio|alto|non determinabile", "note": "1 frase di sintesi"}
-Se non riconosci l'azienda, indica 'non determinabile'. Restituisci SOLO il JSON."""
+COMPANY_PROMPT = """Sei un analista di rischio aziendale specializzato in cessione del quinto. Ricevi il nome di un'azienda/ente italiano. Sulla base delle tue conoscenze (notizie, bilanci, cronaca economica, sindacati) fornisci una STIMA INDICATIVA (non ufficiale) in SOLO JSON valido:
+{"ragione_sociale": "nome normalizzato", "stato_attivita": "attiva|cessata|in liquidazione|non determinabile", "fatturato_stimato": "testo es. '5-10 mln €' o 'non determinabile'", "dipendenti_stimati": "testo o 'n.d.'", "giudizio_bilancio": "sano|incerto|in perdita|non determinabile", "cassa_integrazione": "nessuna nota|ordinaria|straordinaria|in deroga|non determinabile", "crisi_aziendale": true/false, "procedure_concorsuali": "nessuna nota|concordato|fallimento/liquidazione giudiziale|amministrazione straordinaria|non determinabile", "licenziamenti_collettivi": true/false, "settore_edile": true/false, "pubblica_amministrazione": true/false, "provvedimenti_noti": "testo breve o 'nessuno noto'", "rischio": "basso|medio|alto|non determinabile", "criticita": ["elenco breve delle criticità rilevate, vuoto se nessuna"], "domande_consigliate": ["1-2 domande brevi da porre al cliente per verificare la fattibilità, vuoto se nessuna"], "note": "1 frase di sintesi"}
+Se non riconosci l'azienda, indica 'non determinabile' e criticita vuote. Non inventare fatti specifici: segnala solo ciò che è plausibile e noto. Restituisci SOLO il JSON."""
+
+COMPANY_DETECT_PROMPT = """Ricevi l'ultima domanda dell'assistente e la risposta del cliente in un'intervista per cessione del quinto. Se la risposta contiene il NOME di un'azienda, ente, amministrazione o datore di lavoro, restituisci SOLO il nome (es. "Poste Italiane", "Comune di Milano", "Rossi Srl"). Altrimenti restituisci SOLO la parola NULL."""
 
 
 def _clean_json(text):
@@ -121,7 +123,37 @@ def build_system_prompt(cfg=None):
         prompt += f"\n- Lunghezza massima di ogni messaggio: {int(cfg['max_frasi'])} frasi."
     if (cfg.get("istruzioni_extra") or "").strip():
         prompt += f"\n\nISTRUZIONI AGGIUNTIVE DEL CONSULENTE (hanno priorità, ma non violare mai le REGOLE):\n{cfg['istruzioni_extra'].strip()}"
+    if cfg.get("azienda_analysis"):
+        prompt += "\n\n" + company_context(cfg["azienda_analysis"])
     return prompt
+
+
+def company_context(a):
+    crit = a.get("criticita") or []
+    lines = [
+        f"DATI AZIENDA DA FONTE ESTERNA ({a.get('fonte', 'stima')}): {a.get('ragione_sociale') or ''} — stato: {a.get('stato_attivita', 'n.d.')}, "
+        f"dipendenti: {a.get('dipendenti_stimati', 'n.d.')}, bilancio: {a.get('giudizio_bilancio', 'n.d.')}, "
+        f"cassa integrazione: {a.get('cassa_integrazione', 'n.d.')}, crisi: {a.get('crisi_aziendale')}, "
+        f"procedure: {a.get('procedure_concorsuali', 'n.d.')}, rischio: {a.get('rischio', 'n.d.')}.",
+    ]
+    if crit:
+        lines.append("CRITICITÀ RILEVATE: " + "; ".join(crit) + ".")
+        lines.append("COME COMPORTARTI: non scartare il cliente e non parlare di KO. Con tatto, nella prossima domanda utile, verifica la situazione "
+                     "(es. se risulta cassa integrazione chiedi se è attualmente in CIG, da quando e se ordinaria o straordinaria; se risulta crisi/procedura chiedi "
+                     "se l'azienda è operativa e se lo stipendio è regolare). Approfondisci quanto serve a valutare la fattibilità, poi prosegui.")
+        if a.get("domande_consigliate"):
+            lines.append("Domande consigliate: " + " | ".join(a["domande_consigliate"]))
+    else:
+        lines.append("Nessuna criticità nota: prosegui normalmente senza menzionare questa analisi.")
+    return "\n".join(lines)
+
+
+async def detect_company(last_assistant, user_text):
+    if len((user_text or "").strip()) < 2:
+        return None
+    chat = LlmChat(api_key=KEY, session_id=str(uuid.uuid4()), system_message=COMPANY_DETECT_PROMPT).with_model(PROVIDER, MODEL)
+    resp = str(await chat.send_message(UserMessage(text=f"Assistente: {last_assistant}\nCliente: {user_text}"))).strip().strip('"')
+    return None if (not resp or resp.upper().startswith("NULL") or len(resp) > 80) else resp
 
 
 async def next_message(history, user_text, cfg=None):
