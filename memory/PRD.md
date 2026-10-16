@@ -139,6 +139,12 @@ credito avviene con consenso esplicito, valutazione trasparente e tutela garanti
   invio automatico a fine intervista se attivo; ResultScreen mostra nome consulente/tempi e bottone wa.me verso il telefono consulente.
 - Test: iteration_14 (17/17 nuovi, 80/80 + 7/7 regressione). Fix post-test: client_ip usava l'ultimo hop (= load balancer).
 
+## Security audit 4 (2026-10-16, post anti-abuso)
+- CONDITIONAL PASS. SEC-002 (lockout account) chiuso. SEC-001 restante giudicato MEDIO per spoof XFF: falso positivo verificato
+  (indice dalla fine della catena; test curl con XFF falsi → stessa chiave IP). Hardening applicati: `CF-Connecting-IP` preferito
+  in `client_ip`, cron `/api/cron/reminders` fail-closed se `WEBHOOK_CRON_SECRET` manca. Resta aperto (accettato): nessun CAPTCHA;
+  il tetto globale giornaliero limita comunque la spesa massima.
+
 ## Backlog / Prossimi passi (P0/P1/P2)
 - Utente: inserire API key Tavily (app.tavily.com, gratuita) per attivare la ricerca web reale.
 - P1: Vista "Oggi", attività/follow-up per lead, email al consulente a nuovo lead, drag&drop pipeline, nurturing KO.

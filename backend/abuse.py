@@ -10,6 +10,9 @@ _last_msg: dict = {}
 
 
 def client_ip(request: Request) -> str:
+    cf = request.headers.get("cf-connecting-ip", "").strip()
+    if cf:
+        return cf  # impostato da Cloudflare, non sovrascrivibile dal client
     xff = [p.strip() for p in request.headers.get("x-forwarded-for", "").split(",") if p.strip()]
     if xff:
         # gli ultimi N hop sono i nostri proxy fidati: il client reale è quello subito prima

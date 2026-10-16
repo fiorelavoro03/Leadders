@@ -459,7 +459,8 @@ async def cron_reminders(request: Request):
     # Cron endpoints must ack 2xx immediately; enqueue/background the actual work.
     header = request.headers.get("authorization", "")
     token = header[7:] if header.startswith("Bearer ") else ""
-    if not hmac.compare_digest(token, os.environ.get("WEBHOOK_CRON_SECRET", "")):
+    secret = os.environ.get("WEBHOOK_CRON_SECRET", "")
+    if not secret or not hmac.compare_digest(token, secret):
         raise HTTPException(status_code=401, detail="Non autorizzato")
     run_id = request.headers.get("x-webhook-id") or str(uuid.uuid4())
     if await db.cron_runs.find_one({"run_id": run_id}):
