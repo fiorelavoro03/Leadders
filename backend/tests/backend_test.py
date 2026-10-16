@@ -371,9 +371,9 @@ def test_settings_put_and_reflect(auth_sess, anon):
     # ---- RESTORE defaults ----
     default_saluto = (
         "Ciao, benvenuto in Leadders. Sono il tuo assistente per la cessione del quinto: "
-        "in pochi minuti verifico in modo chiaro e trasparente se puoi accedere alla liquidità, "
-        "senza impegno. Partiamo dall'inizio: **a cosa ti servirebbe la liquidità e quale importo "
-        "avresti indicativamente in mente?**"
+        "in 2 minuti verifico se puoi accedere alla liquidità, senza impegno. "
+        "Partiamo: **a cosa ti servirebbe la liquidità?**\n"
+        "[OPZIONI] Liquidità extra | Estinguere debiti | Casa / ristrutturazione | Spesa urgente | Altro"
     )
     r2 = auth_sess.put(f"{API}/settings", json={
         "landing": {"titolo_evidenziato": "60 secondi"},

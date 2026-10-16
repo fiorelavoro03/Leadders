@@ -134,6 +134,7 @@ export default function Dashboard() {
                           className="w-full text-left p-3 rounded-lg bg-slate-800/60 hover:bg-slate-800 border border-white/5 transition-colors">
                           <div className="flex items-center justify-between gap-2">
                             <span className="font-medium text-sm text-white truncate">{l.contatto?.nome || "Senza nome"}</span>
+                            {l.source === "acchiappo" && <span className="text-[10px] font-bold uppercase px-1.5 py-0.5 rounded bg-orange-500/20 text-orange-300 shrink-0" data-testid={`pipeline-source-${l.id}`}>Acchiappo</span>}
                             <span className="font-mono text-xs text-accent font-bold shrink-0">{l.score_categoriale}/10</span>
                           </div>
                           <div className="text-xs text-slate-400 mt-1 truncate">{l.score_categoriale_label}</div>

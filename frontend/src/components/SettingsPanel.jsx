@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { Save, Loader2, Globe, Bot, SlidersHorizontal, BellRing, Building2, Mail, MessageSquare, PlugZap, Newspaper } from "lucide-react";
+import { Save, Loader2, Globe, Bot, SlidersHorizontal, BellRing, Building2, Mail, MessageSquare, PlugZap, Newspaper, Megaphone } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -15,6 +15,14 @@ const LANDING_FIELDS = [
   ["chat_titolo", "Titolo sezione chat"], ["chat_sottotitolo", "Sottotitolo sezione chat", true],
   ["visione_titolo", "Titolo sezione visione", true], ["footer_testo", "Testo footer", true],
   ["contatto_email", "Email di contatto"], ["contatto_telefono", "Telefono di contatto"],
+];
+const ACCHIAPPO_FIELDS = [
+  ["nome_brand", "Nome del brand (sito acchiappo)"], ["badge", "Badge sopra il titolo"],
+  ["titolo", "Titolo"], ["titolo_evidenziato", "Titolo (parte evidenziata)"], ["sottotitolo", "Sottotitolo", true],
+  ["cta", "Testo bottone"], ["cta_nota", "Nota accanto al bottone"],
+  ["punti", "Punti di forza (separati da |)", true],
+  ["chat_titolo", "Titolo sezione chat"], ["chat_sottotitolo", "Sottotitolo sezione chat", true],
+  ["footer_testo", "Testo footer", true], ["contatto_telefono", "Telefono mostrato in alto"],
 ];
 const CHATBOT_FIELDS = [
   ["nome_assistente", "Nome dell'assistente"], ["saluto", "Messaggio di benvenuto", true],
@@ -131,6 +139,10 @@ export default function SettingsPanel({ isAdmin }) {
       <div className="grid xl:grid-cols-2 gap-6">
         <div className="space-y-6">
           <Section icon={Globe} title="Sito pubblico" desc="Testi della landing page">{render("landing", LANDING_FIELDS)}</Section>
+          <Section icon={Megaphone} title="Sito acchiappo (/prestito)" desc="Pagina di acquisizione clienti con brand separato: i lead arrivano in questo CRM con origine 'acchiappo'">
+            <a href="/prestito" target="_blank" rel="noreferrer" className="text-xs text-accent underline" data-testid="acchiappo-open-link">Apri /prestito in una nuova scheda</a>
+            {render("acchiappo", ACCHIAPPO_FIELDS)}
+          </Section>
           <Section icon={Bot} title="Chatbot" desc="Nome, saluto, tono e istruzioni aggiuntive dell'assistente AI">{render("chatbot", CHATBOT_FIELDS)}</Section>
         </div>
         <div className="space-y-6 xl:sticky xl:top-24 self-start">

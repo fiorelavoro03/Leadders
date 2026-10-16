@@ -108,7 +108,15 @@ def parse_options(text):
             options = [o.strip() for o in payload.split("|") if o.strip()][:6]
         else:
             kept.append(ln)
-    return "\n".join(kept).strip(), options
+    text = "\n".join(kept).strip()
+    if not options and text.rstrip().endswith("?") and re.search(r"\b(hai|sei|è|ha|risulti|percepisci|lavori con|ti risulta)\b", text.split("\n")[-1], re.I) \
+            and not re.search(r"quant|quale|che |dove|come|anno|nome|telefono|email|età|mail", text.split("\n")[-1], re.I):
+        options = ["Sì", "No", "Non so"]
+    return text, options
+
+
+class ChatStart(BaseModel):
+    source: str = Field("leadders", max_length=40, pattern=r"^[a-z0-9_-]+$")
 
 
 # ---------- GDPR ----------
@@ -525,16 +533,21 @@ async def root():
 
 # ---------- Chat agente AI ----------
 @api_router.post("/chat/start")
-async def chat_start(request: Request):
+async def chat_start(request: Request, payload: Optional[ChatStart] = None):
     rate_limit(request, "chat_start", limit=10, window=60)
     session_id = str(uuid.uuid4())
-    greeting = (await site_settings.get(db))["chatbot"]["saluto"]
+    source = (payload.source if payload else "leadders")
+    settings = await site_settings.get(db)
+    saluto = settings["chatbot"]["saluto"]
+    if source == "acchiappo":
+        saluto = saluto.replace("Leadders", settings["acchiappo"]["nome_brand"])
+    greeting, options = parse_options(saluto)
     history = [{"role": "assistant", "content": greeting}]
     await db.chat_sessions.insert_one({
-        "id": session_id, "history": history, "completed": False,
+        "id": session_id, "history": history, "completed": False, "source": source,
         "lead_id": None, "created_at": now_iso(),
     })
-    return {"session_id": session_id, "message": greeting, "completed": False, "options": []}
+    return {"session_id": session_id, "message": greeting, "completed": False, "options": options}
 
 
 async def _finalize(session, history, meta=None):
@@ -585,7 +598,7 @@ async def _finalize(session, history, meta=None):
     lead = {
         "id": lead_id,
         "created_at": now_iso(), "updated_at": now_iso(),
-        "source": "ai-agent",
+        "source": session.get("source") or "leadders",
         "contatto": contatto,
         "structured": structured,
         "azienda_analysis": azienda_analysis,
@@ -650,6 +663,10 @@ async def chat_message(payload: ChatMessage, request: Request):
     history.append({"role": "user", "content": payload.text})
 
     cfg = dict((await site_settings.get(db))["chatbot"])
+    if session.get("source") == "acchiappo":
+        brand = (await site_settings.get(db))["acchiappo"]["nome_brand"]
+        cfg["nome_assistente"] = f"Assistente {brand}"
+        cfg["istruzioni_extra"] = (cfg.get("istruzioni_extra") or "") + f"\nIl servizio si chiama \"{brand}\": non nominare mai \"Leadders\"."
     azienda_analysis = session.get("azienda_analysis")
     # Agente esterno: appena il cliente nomina l'azienda, verifica crisi/CIG/procedure prima di proseguire
     if not azienda_analysis and len(history) >= 2:

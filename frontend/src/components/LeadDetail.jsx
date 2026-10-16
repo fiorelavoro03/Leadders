@@ -43,7 +43,9 @@ export default function LeadDetail({ leadId, onClose, onUpdated, stages }) {
           <div>
             <div className="sticky top-0 bg-slate-950 border-b border-white/10 px-6 py-4 flex items-center justify-between z-10">
               <div>
-                <h3 className="font-display font-bold text-lg text-white">{lead.contatto?.nome || "Senza nome"}</h3>
+                <h3 className="font-display font-bold text-lg text-white">{lead.contatto?.nome || "Senza nome"}
+                  {lead.source === "acchiappo" && <span className="ml-2 align-middle text-[10px] font-bold uppercase px-1.5 py-0.5 rounded bg-orange-500/20 text-orange-300" data-testid="lead-source-badge">Sito acchiappo</span>}
+                </h3>
                 <p className="text-xs text-slate-400">{lead.pipeline_stage}</p>
               </div>
               <Button data-testid="detail-close-button" variant="ghost" size="icon" onClick={onClose} className="text-slate-400">

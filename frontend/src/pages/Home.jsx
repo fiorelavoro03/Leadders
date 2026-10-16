@@ -162,7 +162,7 @@ export default function Home() {
               </div>
             )}
           </div>
-          <p className="text-sm text-slate-400 text-center sm:text-right max-w-xl">{L.footer_testo}</p>
+          <p className="text-sm text-slate-400 text-center sm:text-right max-w-xl">{L.footer_testo} <Link to="/cookie-policy" className="underline" data-testid="footer-cookie-link">Cookie Policy</Link></p>
         </div>
       </footer>
     </div>

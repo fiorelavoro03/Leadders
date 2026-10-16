@@ -7,6 +7,9 @@ import AuthCallback from "@/components/AuthCallback";
 import Home from "@/pages/Home";
 import Dashboard from "@/pages/Dashboard";
 import Login from "@/pages/Login";
+import Acchiappo from "@/pages/Acchiappo";
+import CookiePolicy from "@/pages/CookiePolicy";
+import CookieBanner from "@/components/CookieBanner";
 
 function AppRouter() {
   const location = useLocation();
@@ -14,6 +17,8 @@ function AppRouter() {
   return (
     <Routes>
       <Route path="/" element={<Home />} />
+      <Route path="/prestito" element={<Acchiappo />} />
+      <Route path="/cookie-policy" element={<CookiePolicy />} />
       <Route path="/login" element={<Login />} />
       <Route path="/dashboard" element={<ProtectedRoute><Dashboard /></ProtectedRoute>} />
     </Routes>
@@ -26,6 +31,7 @@ function App() {
       <BrowserRouter>
         <AuthProvider>
           <AppRouter />
+          <CookieBanner />
         </AuthProvider>
       </BrowserRouter>
       <Toaster richColors position="top-center" />

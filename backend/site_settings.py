@@ -23,9 +23,9 @@ DEFAULTS = {
     "chatbot": {
         "nome_assistente": "Assistente Leadders",
         "saluto": "Ciao, benvenuto in Leadders. Sono il tuo assistente per la cessione del quinto: "
-                  "in pochi minuti verifico in modo chiaro e trasparente se puoi accedere alla liquidità, "
-                  "senza impegno. Partiamo dall'inizio: **a cosa ti servirebbe la liquidità e quale importo "
-                  "avresti indicativamente in mente?**",
+                  "in 2 minuti verifico se puoi accedere alla liquidità, senza impegno. "
+                  "Partiamo: **a cosa ti servirebbe la liquidità?**\n"
+                  "[OPZIONI] Liquidità extra | Estinguere debiti | Casa / ristrutturazione | Spesa urgente | Altro",
         "istruzioni_extra": "",
         "tono": "professionale, empatico e rassicurante",
         "max_frasi": 4,
@@ -46,6 +46,22 @@ DEFAULTS = {
         "twilio_sid": "",
         "twilio_token": "",
         "twilio_from": "",
+    },
+    "acchiappo": {
+        "nome_brand": "QuintoSubito",
+        "badge": "Verifica gratuita in 2 minuti",
+        "titolo": "Fino a 75.000 € con la cessione del quinto.",
+        "titolo_evidenziato": "Scopri subito se puoi averli.",
+        "sottotitolo": "Dipendente, pensionato o statale? Rispondi a poche domande e ricevi subito una risposta chiara, "
+                       "senza impegno e senza moduli infiniti.",
+        "cta": "Verifica ora, è gratis",
+        "cta_nota": "Nessun impegno · Risposta immediata · Dati protetti",
+        "punti": "Anche con altri finanziamenti in corso|Anche con segnalazioni CRIF|Rata trattenuta in busta paga o pensione|Consulente dedicato ti richiama",
+        "chat_titolo": "Rispondi e scopri la tua fattibilità",
+        "chat_sottotitolo": "Bastano pochi tocchi: scegli le risposte rapide, pensiamo noi al resto.",
+        "footer_testo": "Servizio di raccolta richieste per conto di intermediari autorizzati e iscritti OAM. Non costituisce "
+                        "erogazione diretta di credito. Dati trattati ai sensi del GDPR UE 2016/679.",
+        "contatto_telefono": "",
     },
     "integrazioni": {
         "openapi_token": "",
@@ -123,4 +139,4 @@ async def save(db, payload, updated_by):
 
 def public_view(settings):
     cb = settings["chatbot"]
-    return {"landing": settings["landing"], "chatbot": {"nome_assistente": cb["nome_assistente"]}}
+    return {"landing": settings["landing"], "acchiappo": settings["acchiappo"], "chatbot": {"nome_assistente": cb["nome_assistente"]}}

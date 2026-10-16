@@ -50,7 +50,7 @@ export const sendReminderNow = (id) => client.post(`/reminders/${id}/send`).then
 export const runDueReminders = () => client.post("/reminders/run-due").then((r) => r.data);
 
 // Chat agente AI (pubblico)
-export const startChat = () => client.post("/chat/start").then((r) => r.data);
+export const startChat = (source = "leadders") => client.post("/chat/start", { source }).then((r) => r.data);
 export const sendChatMessage = (session_id, text) =>
   client.post("/chat/message", { session_id, text }).then((r) => r.data);
 

@@ -39,7 +39,7 @@ const Bubble = ({ role, children }) => {
   );
 };
 
-export default function Chat({ assistantName = "Assistente Leadders" }) {
+export default function Chat({ assistantName = "Assistente Leadders", source = "leadders", accent = "accent" }) {
   const [messages, setMessages] = useState([]);
   const [sessionId, setSessionId] = useState(null);
   const [options, setOptions] = useState([]);
@@ -48,6 +48,8 @@ export default function Chat({ assistantName = "Assistente Leadders" }) {
   const [result, setResult] = useState(null);
   const scrollRef = useRef(null);
   const startedRef = useRef(false);
+  const answers = messages.filter((m) => m.role === "user").length;
+  const progress = Math.min(95, Math.round((answers / 11) * 100));
 
   useEffect(() => {
     if (startedRef.current) return;
@@ -55,7 +57,7 @@ export default function Chat({ assistantName = "Assistente Leadders" }) {
     (async () => {
       setLoading(true);
       try {
-        const data = await startChat();
+        const data = await startChat(source);
         setSessionId(data.session_id);
         setMessages([{ id: crypto.randomUUID(), role: "assistant", content: data.message }]);
         setOptions(data.options || []);
@@ -65,7 +67,7 @@ export default function Chat({ assistantName = "Assistente Leadders" }) {
         setLoading(false);
       }
     })();
-  }, []);
+  }, [source]);
 
   useEffect(() => {
     scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight, behavior: "smooth" });
@@ -111,6 +113,15 @@ export default function Chat({ assistantName = "Assistente Leadders" }) {
           </div>
           <ShieldCheck className="h-5 w-5 text-muted-foreground" />
         </div>
+        {/* progress */}
+        <div className="px-5 py-2 bg-card border-b border-border flex items-center gap-3" data-testid="chat-progress">
+          <div className="flex-1 h-1.5 rounded-full bg-secondary overflow-hidden">
+            <div className="h-full bg-accent transition-all duration-500" style={{ width: `${progress}%` }} />
+          </div>
+          <span className="text-[11px] font-medium text-muted-foreground whitespace-nowrap">
+            {answers === 0 ? "Pochi tocchi, 2 minuti" : `${progress}% completato`}
+          </span>
+        </div>
 
         {/* messages */}
         <div ref={scrollRef} className="flex-1 overflow-y-auto p-5 space-y-4 bg-secondary/30">
@@ -148,7 +159,7 @@ export default function Chat({ assistantName = "Assistente Leadders" }) {
           <div className="flex items-center gap-2">
             <Input data-testid="chat-input" value={input} onChange={(e) => setInput(e.target.value)}
               onKeyDown={(e) => e.key === "Enter" && send()}
-              placeholder="Scrivi la tua risposta..." disabled={loading || !sessionId}
+              placeholder={options.length ? "Oppure scrivi qui..." : "Scrivi la tua risposta..."} disabled={loading || !sessionId}
               className="flex-1" />
             <Button data-testid="chat-send-button" onClick={() => send()} disabled={loading || !input.trim()}
               size="icon" className="bg-accent hover:bg-accent/90 text-white shrink-0">
