@@ -1,0 +1,43 @@
+{
+  "summary": "Tested cookie banner + /cookie-policy, interactive chatbot (quick replies, progress), acchiappo site /prestito (QuintoSubito), CRM settings section 'Sito acchiappo', and one full /prestito interview showing source=acchiappo badges in the CRM. Found and FIXED a critical bug: SettingsUpdate Pydantic model had no 'acchiappo' field, so PUT /api/settings silently dropped acchiappo changes (CRM save looked successful but nothing was persisted). After the fix: new tests 7/7, regression backend_test.py + test_scoring_golden.py 80/80, all frontend flows pass.",
+  "backend_issues": {
+    "critical": [
+      {"endpoint": "PUT /api/settings", "issue": "FIXED by testing agent: SettingsUpdate lacked 'acchiappo: Optional[Dict]' so acchiappo settings were silently ignored (200 response, no persistence). Added field in server.py.", "priority": "CRITICAL"}
+    ],
+    "minor": [
+      {"endpoint": "POST /api/chat/message (scoring/_finalize)", "issue": "When the client picks 'Richiamatemi' (callback fallback) early, the interview finalizes with age/netto missing, yet the lead is esito 'qualificato', score 10/10, stage 'Da Contattare Alto', with Netto 0 € / Rata max 0 €. Missing core data should give 'valutazione manuale'/incomplete, not qualificato."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "SettingsPanel live preview (Anteprima live della landing)", "issue": "Greeting preview shows the raw line '[OPZIONI] Liquidità extra | Estinguere debiti | ...' instead of parsing it into chips or hiding it", "selector": "Anteprima live chat bubble", "priority": "MEDIUM"},
+      {"component": "CookieBanner", "issue": "When reopened (cookie-reopen-button / open-cookie-settings), the Statistici/Marketing switches start from false instead of loading the saved consent (e.g. after 'Accetta tutti' they show as off)", "selector": "[data-testid=cookie-switch-statistici], [data-testid=cookie-switch-marketing]", "priority": "LOW"}
+    ],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "/prestito", "issues": ["The chat widget (avatar, chips, progress bar, send button) and cookie banner buttons use Leadders blue, while the QuintoSubito brand is orange, so the look is inconsistent", "The cookie-policy link from /prestito opens a Leadders-branded page (logo + 'gestiti da Leadders'), which reveals the main brand on the separate acchiappo site"]},
+      {"screen": "Cookie banner", "issues": ["The disabled 'Necessari' switch is nearly invisible on the dark background"]}
+    ]
+  },
+  "test_report_links": ["/app/backend/tests/test_acchiappo_chat.py", "/app/backend/tests/manual_acchiappo_full_flow.py", "/app/test_reports/pytest/pytest_results_iter13.xml"],
+  "action_items": [
+    "Review the fix in server.py SettingsUpdate (acchiappo field added); also add any future settings section to SettingsUpdate",
+    "Settings live preview: run the greeting through the same [OPZIONI] parsing and show chips",
+    "CookieBanner: initialise the analytics/marketing state from getCookieConsent() when reopened",
+    "Scoring: do not mark a lead 'qualificato' / Da Contattare Alto when eta/netto are missing (callback fallback path)",
+    "Optional: give the /prestito chat an orange theme and a neutral or QuintoSubito cookie policy"
+  ],
+  "critical_code_review_comments": [
+    "server.py SettingsUpdate must cover every DEFAULTS section; pydantic silently drops unknown keys, consider model_config extra='forbid' so the client gets an error",
+    "parse_options Sì/No fallback relies on Italian keyword regexes; fragile but acceptable",
+    "chat_start brand replacement is a plain str.replace of 'Leadders' in the greeting; it works because the default greeting contains 'Leadders', but a custom greeting without that word would not get the brand"
+  ],
+  "updated_files": ["/app/backend/server.py", "/app/backend/tests/test_acchiappo_chat.py", "/app/backend/tests/manual_acchiappo_full_flow.py"],
+  "success_rate": {"backend": "100% after fix (87/87)", "frontend": "95%"},
+  "test_credentials": "Gabriele Fiore / Mantide3 + TOTP secret from db.users.totp_secret (see test_credentials.md)",
+  "seed_data_creation": "One acchiappo lead created by a full interview, then deleted. Settings acchiappo.nome_brand restored to 'QuintoSubito'.",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "test_acchiappo_chat.py covers chat/start source, settings/public acchiappo, PUT round-trip (restores the brand), and one chat message. manual_acchiappo_full_flow.py runs a full /prestito interview (LLM cost; its scripted answers are crude, the bot fell back to 'Richiamatemi'). chat/start rate limit is 10/min: wait 60s between suites.",
+  "rca of the issue": "PUT /api/settings with {acchiappo:{...}} returned 200 but nothing persisted. SettingsUpdate(BaseModel) only declared landing/chatbot/soglie/notifiche/integrazioni, so model_dump dropped 'acchiappo' and site_settings.save merged an empty payload. Fix: add 'acchiappo: Optional[Dict[str, Any]] = None'. Verified via API round-trip and CRM UI save (UITestBrand reached /api/settings/public, then restored)."
+}

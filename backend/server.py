@@ -199,6 +199,7 @@ class SettingsUpdate(BaseModel):
     soglie: Optional[Dict[str, Any]] = None
     notifiche: Optional[Dict[str, Any]] = None
     integrazioni: Optional[Dict[str, Any]] = None
+    acchiappo: Optional[Dict[str, Any]] = None
 
 
 def _set_session_cookie(response: Response, token: str):

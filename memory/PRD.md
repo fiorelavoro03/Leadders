@@ -117,6 +117,18 @@ credito avviene con consenso esplicito, valutazione trasparente e tutela garanti
   letto da `lead.structured`. Extraction: aggiunti contratto.mansione/orario; prompt chiede la mansione con lo stipendio.
 - Nota produzione: ADMIN_PASSWORD nelle secrets è ancora la vecchia; l'utente può cambiarla dal CRM (tasto Password) o dalle secrets.
 
+## Security audit 3 (2026-10-16)
+- CONDITIONAL PASS: nessun critico/alto. Aperti: SEC-001 MEDIO chat pubblica senza bot-challenge/cap (costo LLM, lead finti);
+  SEC-002 BASSO X-Forwarded-For spoofabile per rate limit/lockout (lockout non per account). Hardening: password admin seed, quota SMS.
+
+## Implemented (2026-10-16) — Cookie, chatbot interattivo, sito acchiappo
+- `CookieBanner.jsx` (Accetta/Rifiuta/Personalizza, localStorage `leadders_cookie_consent`, evento `open-cookie-settings`) + pagina `/cookie-policy`.
+- Chat: saluto con [OPZIONI] (motivo liquidità), barra progresso, prompt con opzioni obbligatorie su ogni domanda chiusa
+  (categoria, fasce, dipendenti, anno assunzione, invalidità, CRIF…), fallback Sì/No lato server; età resta numero libero.
+- Sito acchiappo `/prestito` (`Acchiappo.jsx`, brand provvisorio "QuintoSubito", stile arancio/stone) configurabile da Impostazioni
+  → "Sito acchiappo"; `chat/start {source}` → lead `source="acchiappo"` con badge in pipeline e dettaglio; brand sostituito nel saluto/prompt.
+- Test: iteration_13 (7/7 nuovi + 80/80 regressione). Fix testing agent: campo `acchiappo` in `SettingsUpdate`.
+
 ## Backlog / Prossimi passi (P0/P1/P2)
 - Utente: inserire API key Tavily (app.tavily.com, gratuita) per attivare la ricerca web reale.
 - P1: Vista "Oggi", attività/follow-up per lead, email al consulente a nuovo lead, drag&drop pipeline, nurturing KO.
