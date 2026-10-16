@@ -1,10 +1,10 @@
 import { useState, useEffect } from "react";
-import { Save, Loader2, Globe, Bot, SlidersHorizontal, BellRing, Building2, Mail, MessageSquare, PlugZap, Newspaper, Megaphone } from "lucide-react";
+import { Save, Loader2, Globe, Bot, SlidersHorizontal, BellRing, Building2, Mail, MessageSquare, PlugZap, Newspaper, Megaphone, MessageCircle, ShieldAlert } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Switch } from "@/components/ui/switch";
-import { getSettings, saveSettings, testEmail, testSms, testInfocamere, testWebSearch } from "@/lib/api";
+import { getSettings, saveSettings, testEmail, testSms, testInfocamere, testWebSearch, testWhatsapp, getChatUsage } from "@/lib/api";
 import LandingPreview from "@/components/LandingPreview";
 import { toast } from "sonner";
 
@@ -23,6 +23,17 @@ const ACCHIAPPO_FIELDS = [
   ["punti", "Punti di forza (separati da |)", true],
   ["chat_titolo", "Titolo sezione chat"], ["chat_sottotitolo", "Sottotitolo sezione chat", true],
   ["footer_testo", "Testo footer", true], ["contatto_telefono", "Telefono mostrato in alto"],
+  ["dominio", "Dominio dedicato (es. quintosubito.it) — quando lo colleghi, la home di quel dominio mostra questo sito"],
+];
+const LIMITI_FIELDS = [
+  ["max_sessioni_ip_giorno", "Max verifiche per IP al giorno", false, "number"],
+  ["max_sessioni_giorno", "Max verifiche totali al giorno", false, "number"],
+  ["max_messaggi_sessione", "Max messaggi per intervista", false, "number"],
+  ["max_messaggi_giorno", "Max messaggi totali al giorno", false, "number"],
+];
+const WHATSAPP_FIELDS = [
+  ["nome_consulente", "Nome del consulente che richiama"], ["fascia_richiamo", "Quando richiami (es. entro 24 ore lavorative)"],
+  ["twilio_whatsapp_from", "Numero WhatsApp Twilio mittente (+39...)"],
 ];
 const CHATBOT_FIELDS = [
   ["nome_assistente", "Nome dell'assistente"], ["saluto", "Messaggio di benvenuto", true],
@@ -89,8 +100,9 @@ export default function SettingsPanel({ isAdmin }) {
   const [data, setData] = useState(null);
   const [saving, setSaving] = useState(false);
   const [testing, setTesting] = useState(null);
+  const [usage, setUsage] = useState(null);
 
-  useEffect(() => { getSettings().then(setData).catch(() => toast.error("Impossibile caricare le impostazioni")); }, []);
+  useEffect(() => { getSettings().then(setData).catch(() => toast.error("Impossibile caricare le impostazioni")); getChatUsage().then(setUsage).catch(() => {}); }, []);
 
   const onChange = (section, k, v) => setData((d) => ({ ...d, [section]: { ...d[section], [k]: v } }));
 
@@ -176,6 +188,32 @@ export default function SettingsPanel({ isAdmin }) {
             <p className="text-xs text-slate-400 mb-3">Credenziali Twilio (console.twilio.com). Il token resta mascherato dopo il salvataggio.</p>
             <div className="grid sm:grid-cols-3 gap-4">{render("notifiche", TWILIO_FIELDS)}</div>
           </div>
+          <div className="pt-3 border-t border-white/10 space-y-3">
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <div className="text-sm font-semibold text-white flex items-center gap-2"><MessageCircle className="h-4 w-4 text-emerald-400" /> WhatsApp al cliente a fine intervista</div>
+                <p className="text-xs text-slate-400">Messaggio automatico con nome del consulente e tempi di richiamo (Twilio WhatsApp). Il bottone "Scrivici su WhatsApp" nella schermata esito usa il telefono consulente.</p>
+              </div>
+              {isAdmin && <TestButton testid="settings-test-whatsapp" label="Invia test" icon={MessageCircle} busy={testing === "wa"}
+                onClick={() => runTest("wa", testWhatsapp, () => "WhatsApp di prova inviato al consulente")} />}
+            </div>
+            <label className="flex items-center justify-between gap-3 text-sm text-slate-200">
+              <span>Invia WhatsApp automatico al cliente (richiede Twilio WhatsApp)</span>
+              <Switch data-testid="setting-notifiche-whatsapp_cliente" checked={!!data.notifiche.whatsapp_cliente} onCheckedChange={(v) => onChange("notifiche", "whatsapp_cliente", v)} />
+            </label>
+            <div className="grid sm:grid-cols-3 gap-4">{render("notifiche", WHATSAPP_FIELDS)}</div>
+          </div>
+        </Section>
+
+        <Section icon={ShieldAlert} title="Protezione anti-abuso chat" desc="Tetti giornalieri per evitare costi AI e lead finti. Oltre il tetto la chat risponde 'riprova più tardi'">
+          {usage && (
+            <div className="grid grid-cols-3 gap-3 text-center" data-testid="chat-usage">
+              {[["Verifiche oggi", usage.sessioni], ["Messaggi oggi", usage.messaggi], ["IP attivi", usage.ip_attivi]].map(([l, v]) => (
+                <div key={l} className="rounded-lg bg-slate-800/60 p-3"><div className="font-mono text-2xl font-bold text-white">{v}</div><div className="text-xs text-slate-400">{l}</div></div>
+              ))}
+            </div>
+          )}
+          <div className="grid sm:grid-cols-2 gap-4">{render("limiti", LIMITI_FIELDS)}</div>
         </Section>
 
         <Section icon={Building2} title="Dati aziendali reali (InfoCamere)" desc="Registro Imprese via Openapi.it. Senza token viene usata la stima AI come fallback"

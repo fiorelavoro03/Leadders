@@ -5,6 +5,7 @@ import { AuthProvider } from "@/lib/auth";
 import ProtectedRoute from "@/components/ProtectedRoute";
 import AuthCallback from "@/components/AuthCallback";
 import Home from "@/pages/Home";
+import RootPage from "@/pages/RootPage";
 import Dashboard from "@/pages/Dashboard";
 import Login from "@/pages/Login";
 import Acchiappo from "@/pages/Acchiappo";
@@ -16,7 +17,8 @@ function AppRouter() {
   if (location.hash?.includes("session_id=")) return <AuthCallback />;
   return (
     <Routes>
-      <Route path="/" element={<Home />} />
+      <Route path="/" element={<RootPage />} />
+      <Route path="/leadders" element={<Home />} />
       <Route path="/prestito" element={<Acchiappo />} />
       <Route path="/cookie-policy" element={<CookiePolicy />} />
       <Route path="/login" element={<Login />} />

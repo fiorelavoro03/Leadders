@@ -158,3 +158,31 @@ async def send_sms(cfg, to, body):
             msg = resp.text
         raise ValueError(f"Twilio: {msg}")
     return resp.json().get("sid")
+
+
+
+async def send_whatsapp(cfg, to, body):
+    sid, token, sender = cfg.get("twilio_sid"), cfg.get("twilio_token"), cfg.get("twilio_whatsapp_from")
+    if not (sid and token and sender):
+        raise ValueError("WhatsApp non configurato: inserisci SID, Auth Token e numero WhatsApp Twilio in Impostazioni")
+    phone = normalize_phone(to)
+    if not phone:
+        raise ValueError("Numero di telefono non valido")
+    sender = sender if sender.startswith("whatsapp:") else f"whatsapp:{sender}"
+    async with httpx.AsyncClient(timeout=30, auth=(sid, token)) as client:
+        resp = await client.post(f"{TWILIO_BASE_URL}/Accounts/{sid}/Messages.json",
+                                 data={"To": f"whatsapp:{phone}", "From": sender, "Body": body[:1500]})
+    if resp.status_code >= 400:
+        try:
+            msg = resp.json().get("message", resp.text)
+        except Exception:
+            msg = resp.text
+        raise ValueError(f"Twilio WhatsApp: {msg}")
+    return resp.json().get("sid")
+
+
+def whatsapp_client_text(nome_cliente, brand, nome_consulente, fascia, esito_titolo):
+    chi = f"{nome_consulente}, consulente {brand}" if nome_consulente else f"un consulente {brand}"
+    return (f"Ciao {nome_cliente or ''}! Grazie per aver completato la verifica con {brand}. "
+            f"Esito: {esito_titolo}. Ti richiamerà {chi} {fascia or 'a breve'}. "
+            f"Se preferisci un orario, rispondi pure a questo messaggio.")

@@ -1,7 +1,7 @@
 import { useState, useEffect, useCallback } from "react";
 import { Link } from "react-router-dom";
 import {
-  Users, Target, Wallet, Clock, Search, Filter, ArrowLeft, Inbox, ShieldCheck, Download, LogOut,
+  Users, Target, Wallet, Clock, Search, Filter, ArrowLeft, Inbox, ShieldCheck, Download, LogOut, GripVertical,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -10,7 +10,8 @@ import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import {
   Select, SelectTrigger, SelectValue, SelectContent, SelectItem,
 } from "@/components/ui/select";
-import { getStats, listLeads, getPipeline, listConsents, exportConsents } from "@/lib/api";
+import { getStats, listLeads, getPipeline, listConsents, exportConsents, updateStage } from "@/lib/api";
+import { toast } from "sonner";
 import LeadDetail from "@/components/LeadDetail";
 import SettingsPanel from "@/components/SettingsPanel";
 import UsersPanel from "@/components/UsersPanel";
@@ -40,6 +41,27 @@ export default function Dashboard() {
   const [esitoFilter, setEsitoFilter] = useState("all");
   const [search, setSearch] = useState("");
   const [consents, setConsents] = useState([]);
+  const [dragOver, setDragOver] = useState(null);
+
+  const onDrop = async (e, stage) => {
+    e.preventDefault();
+    setDragOver(null);
+    const id = e.dataTransfer.getData("text/lead-id");
+    const from = e.dataTransfer.getData("text/lead-stage");
+    if (!id || from === stage) return;
+    setBoard((b) => {
+      const card = (b?.[from] || []).find((l) => l.id === id);
+      if (!card) return b;
+      return { ...b, [from]: b[from].filter((l) => l.id !== id), [stage]: [{ ...card, pipeline_stage: stage }, ...(b[stage] || [])] };
+    });
+    try {
+      await updateStage(id, stage);
+      toast.success(`Spostato in "${stage}"`);
+    } catch {
+      toast.error("Spostamento non riuscito");
+    }
+    refresh();
+  };
 
   const refresh = useCallback(async () => {
     const [s, l, p, c] = await Promise.all([
@@ -123,17 +145,22 @@ export default function Dashboard() {
               <div className="flex gap-4 overflow-x-auto pb-4">
                 {stages.map((stage, i) => (
                   <div key={stage} data-testid={`pipeline-stage-${i + 1}`}
-                    className="shrink-0 w-72 bg-slate-900 rounded-xl border border-white/10">
+                    onDragOver={(e) => { e.preventDefault(); if (dragOver !== stage) setDragOver(stage); }}
+                    onDragLeave={() => setDragOver(null)}
+                    onDrop={(e) => onDrop(e, stage)}
+                    className={`shrink-0 w-72 bg-slate-900 rounded-xl border transition-colors ${dragOver === stage ? "border-accent ring-2 ring-accent/40" : "border-white/10"}`}>
                     <div className="px-4 py-3 border-b border-white/10 flex items-center justify-between">
                       <span className="font-display font-semibold text-sm text-white">{stage}</span>
                       <Badge variant="secondary" className="bg-slate-800 text-slate-300">{board?.[stage]?.length || 0}</Badge>
                     </div>
-                    <div className="p-2 space-y-2 max-h-[60vh] overflow-y-auto">
+                    <div className="p-2 space-y-2 max-h-[60vh] overflow-y-auto min-h-[80px]">
                       {(board?.[stage] || []).map((l) => (
                         <button key={l.id} data-testid={`pipeline-card-${l.id}`} onClick={() => setSelected(l.id)}
-                          className="w-full text-left p-3 rounded-lg bg-slate-800/60 hover:bg-slate-800 border border-white/5 transition-colors">
+                          draggable
+                          onDragStart={(e) => { e.dataTransfer.setData("text/lead-id", l.id); e.dataTransfer.setData("text/lead-stage", stage); e.dataTransfer.effectAllowed = "move"; }}
+                          className="w-full text-left p-3 rounded-lg bg-slate-800/60 hover:bg-slate-800 border border-white/5 transition-colors cursor-grab active:cursor-grabbing">
                           <div className="flex items-center justify-between gap-2">
-                            <span className="font-medium text-sm text-white truncate">{l.contatto?.nome || "Senza nome"}</span>
+                            <span className="flex items-center gap-1.5 min-w-0"><GripVertical className="h-3.5 w-3.5 text-slate-600 shrink-0" /><span className="font-medium text-sm text-white truncate">{l.contatto?.nome || "Senza nome"}</span></span>
                             {l.source === "acchiappo" && <span className="text-[10px] font-bold uppercase px-1.5 py-0.5 rounded bg-orange-500/20 text-orange-300 shrink-0" data-testid={`pipeline-source-${l.id}`}>Acchiappo</span>}
                             <span className="font-mono text-xs text-accent font-bold shrink-0">{l.score_categoriale}/10</span>
                           </div>

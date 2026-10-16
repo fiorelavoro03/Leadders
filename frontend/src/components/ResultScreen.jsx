@@ -1,6 +1,8 @@
+import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
-import { CheckCircle2, AlertTriangle, XCircle, Clock, TrendingUp, RotateCcw, ShieldCheck } from "lucide-react";
+import { CheckCircle2, AlertTriangle, XCircle, Clock, TrendingUp, RotateCcw, ShieldCheck, MessageCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { getPublicSettings } from "@/lib/api";
 
 const CONFIG = {
   qualificato: { icon: CheckCircle2, color: "#059669", bg: "bg-emerald-50", ring: "ring-emerald-200", badge: "QUALIFICATO", badgeClass: "bg-emerald-100 text-emerald-800 border-emerald-300" },
@@ -16,6 +18,11 @@ const ICON_MOTION = { initial: { scale: 0 }, animate: { scale: 1 }, transition: 
 export default function ResultScreen({ result, onRestart }) {
   const cfg = CONFIG[result.esito_algoritmo] || CONFIG.ko;
   const Icon = cfg.icon;
+  const [wa, setWa] = useState(null);
+  useEffect(() => { getPublicSettings().then((s) => setWa(s.whatsapp)).catch(() => {}); }, []);
+  const waNumber = (wa?.telefono || "").replace(/\D/g, "");
+  const waHref = waNumber && `https://wa.me/${waNumber.startsWith("39") || waNumber.length > 10 ? waNumber : "39" + waNumber}?text=${encodeURIComponent(
+    `Ciao${wa?.nome_consulente ? " " + wa.nome_consulente : ""}, ho appena completato la verifica (${result.esito_titolo}). Sono ${result.contatto?.nome || ""}, quando possiamo sentirci?`)}`;
 
   return (
     <motion.div {...CARD_MOTION} className="w-full max-w-2xl mx-auto">
@@ -84,6 +91,18 @@ export default function ResultScreen({ result, onRestart }) {
             <ShieldCheck className="h-4 w-4 text-emerald-600" />
             Dati trattati con consenso esplicito • Trasmissione a consulente iscritto OAM
           </div>
+
+          {result.esito_algoritmo !== "ko" && (
+            <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-900" data-testid="result-callback-info">
+              <strong>{wa?.nome_consulente ? `${wa.nome_consulente}, il tuo consulente,` : "Un consulente dedicato"}</strong> ti richiamerà {wa?.fascia_richiamo || "a breve"}.
+              {waHref && (
+                <a href={waHref} target="_blank" rel="noreferrer" data-testid="result-whatsapp-button"
+                  className="mt-3 flex items-center justify-center gap-2 rounded-full bg-[#25D366] hover:bg-[#1ebe5d] text-white font-semibold py-3 transition-colors">
+                  <MessageCircle className="h-5 w-5" /> Scrivici su WhatsApp
+                </a>
+              )}
+            </div>
+          )}
 
           <Button data-testid="result-restart-button" variant="outline" onClick={onRestart} className="w-full gap-2">
             <RotateCcw className="h-4 w-4" /> Nuova simulazione

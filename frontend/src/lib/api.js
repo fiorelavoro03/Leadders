@@ -35,6 +35,8 @@ export const testEmail = () => client.post("/settings/test-email").then((r) => r
 export const testSms = () => client.post("/settings/test-sms").then((r) => r.data);
 export const testInfocamere = () => client.post("/settings/test-infocamere").then((r) => r.data);
 export const testWebSearch = () => client.post("/settings/test-web-search").then((r) => r.data);
+export const testWhatsapp = () => client.post("/settings/test-whatsapp").then((r) => r.data);
+export const getChatUsage = () => client.get("/settings/usage").then((r) => r.data);
 
 // Vista Oggi & attività
 export const getToday = () => client.get("/today").then((r) => r.data);
@@ -50,7 +52,7 @@ export const sendReminderNow = (id) => client.post(`/reminders/${id}/send`).then
 export const runDueReminders = () => client.post("/reminders/run-due").then((r) => r.data);
 
 // Chat agente AI (pubblico)
-export const startChat = (source = "leadders") => client.post("/chat/start", { source }).then((r) => r.data);
+export const startChat = (source = "leadders") => client.post("/chat/start", { source, website: "" }).then((r) => r.data);
 export const sendChatMessage = (session_id, text) =>
   client.post("/chat/message", { session_id, text }).then((r) => r.data);
 

@@ -24,6 +24,7 @@ import totp
 import re
 from bson import ObjectId
 import reminders
+import abuse
 import activities
 import company_data
 import notifications
@@ -77,8 +78,7 @@ _rate_buckets: Dict[str, list] = {}
 
 
 def rate_limit(request: Request, key: str, limit: int, window: int):
-    xff = request.headers.get("x-forwarded-for", "")
-    ip = xff.split(",")[0].strip() if xff else (request.client.host if request.client else "anon")
+    ip = abuse.client_ip(request)
     now = time.time()
     bucket_key = f"{key}:{ip}"
     hits = [t for t in _rate_buckets.get(bucket_key, []) if now - t < window]
@@ -117,6 +117,7 @@ def parse_options(text):
 
 class ChatStart(BaseModel):
     source: str = Field("leadders", max_length=40, pattern=r"^[a-z0-9_-]+$")
+    website: str = Field("", max_length=200)  # honeypot: i browser lo lasciano vuoto
 
 
 # ---------- GDPR ----------
@@ -132,9 +133,7 @@ INFORMATIVA_GDPR = (
 
 
 def client_meta(request: Request):
-    xff = request.headers.get("x-forwarded-for", "")
-    ip = xff.split(",")[0].strip() if xff else (request.client.host if request.client else "")
-    return {"ip": ip, "user_agent": request.headers.get("user-agent", "")}
+    return {"ip": abuse.client_ip(request), "user_agent": request.headers.get("user-agent", "")}
 
 
 # ---------- Models ----------
@@ -200,6 +199,7 @@ class SettingsUpdate(BaseModel):
     notifiche: Optional[Dict[str, Any]] = None
     integrazioni: Optional[Dict[str, Any]] = None
     acchiappo: Optional[Dict[str, Any]] = None
+    limiti: Optional[Dict[str, Any]] = None
 
 
 def _set_session_cookie(response: Response, token: str):
@@ -483,16 +483,17 @@ async def login(payload: LoginRequest, request: Request, response: Response):
     ident = (payload.identifier or payload.email or "").strip()
     if not ident:
         raise HTTPException(status_code=422, detail="Inserisci nome e cognome o email")
-    xff = request.headers.get("x-forwarded-for", "")
-    ip = xff.split(",")[0].strip() if xff else (request.client.host if request.client else "anon")
-    identifier = f"{ip}:{ident.lower()}"
-    if await auth.check_lockout(db, identifier):
+    identifier = f"{abuse.client_ip(request)}:{ident.lower()}"
+    account_key = f"acct:{ident.lower()}"
+    if await auth.check_lockout(db, identifier) or await auth.check_lockout(db, account_key):
         raise HTTPException(status_code=429, detail="Troppi tentativi falliti. Riprova tra 15 minuti.")
     user = await db.users.find_one({"name_key": re.sub(r"\s+", " ", ident.lower())})
     if not user or not user.get("password_hash") or not auth.verify_password(payload.password, user["password_hash"]):
         await auth.record_failed(db, identifier)
+        await auth.record_failed(db, account_key)
         raise HTTPException(status_code=401, detail="Nome e cognome o password non corretti")
     await auth.clear_attempts(db, identifier)
+    await auth.clear_attempts(db, account_key)
     return await _mfa_step(user)
 
 
@@ -532,13 +533,32 @@ async def root():
     return {"message": "Leadders API attiva"}
 
 
+@api_router.get("/settings/usage")
+async def chat_usage(current=Depends(get_current_user)):
+    return await abuse.stats(db)
+
+
+@api_router.post("/settings/test-whatsapp")
+async def test_whatsapp(current=Depends(require_admin)):
+    cfg = (await site_settings.get(db))["notifiche"]
+    if not cfg.get("telefono_consulente"):
+        raise HTTPException(status_code=400, detail="Inserisci il telefono del consulente")
+    try:
+        sid = await notifications.send_whatsapp(cfg, cfg["telefono_consulente"],
+                                                notifications.whatsapp_client_text("Test", "Leadders", cfg.get("nome_consulente"), cfg.get("fascia_richiamo"), "messaggio di prova"))
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+    return {"ok": True, "sid": sid}
+
+
 # ---------- Chat agente AI ----------
 @api_router.post("/chat/start")
 async def chat_start(request: Request, payload: Optional[ChatStart] = None):
     rate_limit(request, "chat_start", limit=10, window=60)
+    settings = await site_settings.get(db)
+    await abuse.check_start(db, request, payload.website if payload else "", settings["limiti"])
     session_id = str(uuid.uuid4())
     source = (payload.source if payload else "leadders")
-    settings = await site_settings.get(db)
     saluto = settings["chatbot"]["saluto"]
     if source == "acchiappo":
         saluto = saluto.replace("Leadders", settings["acchiappo"]["nome_brand"])
@@ -618,7 +638,24 @@ async def _finalize(session, history, meta=None):
         await _notify_new_lead(lead)
     except Exception as e:
         logger.error(f"new lead email failed: {e}")
+    try:
+        await _whatsapp_client(lead, session.get("source"))
+    except Exception as e:
+        logger.error(f"whatsapp client failed: {e}")
     return lead
+
+
+async def _whatsapp_client(lead, source):
+    s = await site_settings.get(db)
+    cfg = s["notifiche"]
+    tel = lead["contatto"].get("telefono")
+    if not (cfg.get("whatsapp_cliente") and tel and lead.get("gdpr_consent")):
+        return
+    brand = s["acchiappo"]["nome_brand"] if source == "acchiappo" else "Leadders"
+    body = notifications.whatsapp_client_text(lead["contatto"].get("nome"), brand, cfg.get("nome_consulente"),
+                                              cfg.get("fascia_richiamo"), lead.get("esito_titolo"))
+    sid = await notifications.send_whatsapp(cfg, tel, body)
+    await db.leads.update_one({"id": lead["id"]}, {"$push": {"history": {"ts": now_iso(), "action": f"WhatsApp inviato al cliente ({sid})"}}})
 
 
 async def _notify_new_lead(lead):
@@ -659,6 +696,7 @@ async def chat_message(payload: ChatMessage, request: Request):
         raise HTTPException(status_code=404, detail="Sessione non trovata")
     if session.get("completed"):
         return {"message": "L'intervista è già stata completata.", "completed": True}
+    await abuse.check_message(db, request, session, (await site_settings.get(db))["limiti"])
 
     history = session.get("history", [])
     history.append({"role": "user", "content": payload.text})

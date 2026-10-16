@@ -8,6 +8,8 @@ from backend_test import full_login, ADMIN_NAME, ADMIN_PASSWORD  # noqa
 
 BASE_URL = os.environ.get("REACT_APP_BACKEND_URL").rstrip("/")
 API = f"{BASE_URL}/api"
+HDR = {"X-Requested-With": "XMLHttpRequest", "User-Agent": "pytest-browser-like/1.0"}
+
 
 
 @pytest.fixture(scope="module")
@@ -20,7 +22,7 @@ def admin():
 
 # chat/start acchiappo brand + options
 def test_chat_start_acchiappo():
-    r = requests.post(f"{API}/chat/start", json={"source": "acchiappo"})
+    r = requests.post(f"{API}/chat/start", headers=HDR, json={"source": "acchiappo"})
     assert r.status_code == 200, r.text
     d = r.json()
     assert "Leadders" not in d["message"]
@@ -31,7 +33,7 @@ def test_chat_start_acchiappo():
 
 # chat/start default (no body)
 def test_chat_start_default():
-    r = requests.post(f"{API}/chat/start")
+    r = requests.post(f"{API}/chat/start", headers=HDR)
     assert r.status_code == 200, r.text
     d = r.json()
     assert "Leadders" in d["message"]
@@ -39,7 +41,7 @@ def test_chat_start_default():
 
 
 def test_chat_start_invalid_source():
-    r = requests.post(f"{API}/chat/start", json={"source": "BAD SOURCE!"})
+    r = requests.post(f"{API}/chat/start", headers=HDR, json={"source": "BAD SOURCE!"})
     assert r.status_code == 422
 
 
@@ -61,7 +63,7 @@ def test_settings_brand_roundtrip(admin):
         assert pub["acchiappo"]["nome_brand"] == "TestBrand"
         # other acchiappo fields preserved
         assert pub["acchiappo"].get("cta")
-        st = requests.post(f"{API}/chat/start", json={"source": "acchiappo"}).json()
+        st = requests.post(f"{API}/chat/start", headers=HDR, json={"source": "acchiappo"}).json()
         assert "TestBrand" in st["message"]
         assert "Leadders" not in st["message"]
     finally:
@@ -77,8 +79,8 @@ def test_settings_put_unauth():
 
 # one chat message on acchiappo session: no Leadders mention
 def test_chat_message_acchiappo_no_leadders():
-    st = requests.post(f"{API}/chat/start", json={"source": "acchiappo"}).json()
-    r = requests.post(f"{API}/chat/message", json={"session_id": st["session_id"], "text": st["options"][0]}, timeout=90)
+    st = requests.post(f"{API}/chat/start", headers=HDR, json={"source": "acchiappo"}).json()
+    r = requests.post(f"{API}/chat/message", headers=HDR, json={"session_id": st["session_id"], "text": st["options"][0]}, timeout=90)
     assert r.status_code == 200, r.text
     d = r.json()
     assert "Leadders" not in d["message"]

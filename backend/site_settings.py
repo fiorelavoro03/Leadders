@@ -43,6 +43,10 @@ DEFAULTS = {
         "notifica_cliente": True,
         "sms_cliente": False,
         "email_nuovo_lead": True,
+        "whatsapp_cliente": False,
+        "twilio_whatsapp_from": "",
+        "nome_consulente": "",
+        "fascia_richiamo": "entro 24 ore lavorative",
         "twilio_sid": "",
         "twilio_token": "",
         "twilio_from": "",
@@ -62,6 +66,13 @@ DEFAULTS = {
         "footer_testo": "Servizio di raccolta richieste per conto di intermediari autorizzati e iscritti OAM. Non costituisce "
                         "erogazione diretta di credito. Dati trattati ai sensi del GDPR UE 2016/679.",
         "contatto_telefono": "",
+        "dominio": "",
+    },
+    "limiti": {
+        "max_sessioni_ip_giorno": 8,
+        "max_sessioni_giorno": 500,
+        "max_messaggi_sessione": 30,
+        "max_messaggi_giorno": 3000,
     },
     "integrazioni": {
         "openapi_token": "",
@@ -139,4 +150,8 @@ async def save(db, payload, updated_by):
 
 def public_view(settings):
     cb = settings["chatbot"]
-    return {"landing": settings["landing"], "acchiappo": settings["acchiappo"], "chatbot": {"nome_assistente": cb["nome_assistente"]}}
+    n = settings["notifiche"]
+    return {"landing": settings["landing"], "acchiappo": settings["acchiappo"],
+            "chatbot": {"nome_assistente": cb["nome_assistente"]},
+            "whatsapp": {"telefono": n.get("telefono_consulente", ""), "nome_consulente": n.get("nome_consulente", ""),
+                         "fascia_richiamo": n.get("fascia_richiamo", "")}}
