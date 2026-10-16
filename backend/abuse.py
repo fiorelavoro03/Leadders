@@ -1,16 +1,19 @@
 """Protezione anti-abuso della chat pubblica: honeypot, tetti per IP/sessione e tetto globale giornaliero."""
+import os
 import time
 from datetime import datetime, timezone
 from fastapi import HTTPException, Request
 
 MIN_INTERVAL_SEC = 1.5
+TRUSTED_PROXY_HOPS = int(os.environ.get("TRUSTED_PROXY_HOPS", "2"))  # es. Cloudflare + load balancer
 _last_msg: dict = {}
 
 
 def client_ip(request: Request) -> str:
-    xff = request.headers.get("x-forwarded-for", "")
+    xff = [p.strip() for p in request.headers.get("x-forwarded-for", "").split(",") if p.strip()]
     if xff:
-        return xff.split(",")[-1].strip()  # ultimo hop: aggiunto dal proxy, non falsificabile dal client
+        # gli ultimi N hop sono i nostri proxy fidati: il client reale è quello subito prima
+        return xff[max(0, len(xff) - 1 - TRUSTED_PROXY_HOPS)]
     return request.client.host if request.client else "anon"
 
 

@@ -129,6 +129,16 @@ credito avviene con consenso esplicito, valutazione trasparente e tutela garanti
   → "Sito acchiappo"; `chat/start {source}` → lead `source="acchiappo"` con badge in pipeline e dettaglio; brand sostituito nel saluto/prompt.
 - Test: iteration_13 (7/7 nuovi + 80/80 regressione). Fix testing agent: campo `acchiappo` in `SettingsUpdate`.
 
+## Implemented (2026-10-16, fase 2) — Anti-abuso, dominio acchiappo, drag&drop, WhatsApp
+- `abuse.py`: header browser obbligatori su chat, honeypot `website`, tetti giornalieri (settings `limiti`) per IP/globale/sessione,
+  intervallo min 1.5s, IP reale = hop prima dei `TRUSTED_PROXY_HOPS` (env, default 2: Cloudflare+LB). Login: lockout anche per account.
+  CRM → Impostazioni → "Protezione anti-abuso chat" con contatori (`/settings/usage`).
+- `acchiappo.dominio`: `RootPage` mostra il sito acchiappo su "/" quando l'hostname coincide; `/leadders` = Home sempre.
+- Pipeline: drag & drop HTML5 delle card tra stage (PATCH stage + toast).
+- WhatsApp: `send_whatsapp` Twilio (settings `whatsapp_cliente`, `twilio_whatsapp_from`, `nome_consulente`, `fascia_richiamo`),
+  invio automatico a fine intervista se attivo; ResultScreen mostra nome consulente/tempi e bottone wa.me verso il telefono consulente.
+- Test: iteration_14 (17/17 nuovi, 80/80 + 7/7 regressione). Fix post-test: client_ip usava l'ultimo hop (= load balancer).
+
 ## Backlog / Prossimi passi (P0/P1/P2)
 - Utente: inserire API key Tavily (app.tavily.com, gratuita) per attivare la ricerca web reale.
 - P1: Vista "Oggi", attività/follow-up per lead, email al consulente a nuovo lead, drag&drop pipeline, nurturing KO.

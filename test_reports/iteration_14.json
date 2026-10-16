@@ -1,0 +1,44 @@
+{
+  "summary": "Iteration 14: tested chat anti-abuse protections (XRW/UA checks, honeypot, per-IP/global/per-session daily caps, 1.5s minimum interval), /settings/usage, WhatsApp settings plus test-whatsapp, public whatsapp block, acchiappo.dominio, per-account login lockout, RootPage routing, CRM pipeline drag & drop, the new Settings sections, and ResultScreen WhatsApp CTA (chat API mocked via Playwright route, so no LLM calls). The features work functionally: new suite 17/17, regression backend_test+golden 80/80, acchiappo_chat 7/7, frontend flows 100%. There is one CRITICAL production bug: abuse.client_ip takes the LAST hop of X-Forwarded-For. Here that hop is the GCP load balancer (34.102.193.45), not the client. Real header seen: 'client, cloudflare_ip, 34.102.193.45'. So every visitor shares one IP key.",
+  "backend_issues": {
+    "critical": [
+      {"endpoint": "abuse.client_ip (used by /api/chat/start, /api/chat/message, rate_limit(), /api/auth/login, /api/auth/totp/verify, consent_log ip)", "issue": "The last XFF hop is the ingress/LB IP 34.102.193.45 (verified with a temporary debug log, now removed: XFF='1.2.3.4,136.108.30.124,104.22.56.53,34.102.193.45'). Consequences: (a) max_sessioni_ip_giorno=8 is shared by ALL visitors, so after 8 landing page views per day the chat is blocked for everyone with 'Impossibile avviare l'assistente'. This was seen live on '/' during testing; the counter reached 41 today. (b) The in-memory chat_start limit of 10/min and totp_verify limit of 15/5min are global, so one user or bot locks everyone out of chat and CRM login (this happened during testing). (c) The ip:ident lockout is effectively global per account. (d) GDPR consent_log stores the LB IP, not the user's IP.", "priority": "CRITICAL"}
+    ],
+    "minor": [
+      {"endpoint": "/api/chat/start + Chat.jsx", "issue": "Chat starts automatically on page mount, so every page view, reload or crawler visit uses up a 'verifica' against the per-IP and global daily caps (500/day). Consider starting the session on the first user interaction, or counting only sessions with at least 1 user message."},
+      {"endpoint": "/api/auth/login account lockout", "issue": "Works as designed (6th attempt → 429 even with rotating XFF). But anyone who knows the admin's full name can lock the admin out for 15 min, again and again (DoS). Consider a per-account CAPTCHA or progressive delay instead of a hard lock, or an admin unlock path."},
+      {"endpoint": "abuse.check_message", "issue": "_last_msg is set before the max_messaggi_sessione/global checks and is in-memory only (resets on restart, not shared across workers). Acceptable with a single worker."},
+      {"endpoint": "abuse._bump", "issue": "The per-IP counter keeps incrementing on rejected (429) requests. Harmless, but it inflates 'IP attivi' and the counts."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [
+      {"flow": "Landing chat when the daily cap is hit", "issue": "Chat.jsx start catch shows the generic 'Impossibile avviare l'assistente' instead of the backend 429 detail ('Hai raggiunto il numero massimo di verifiche per oggi...').", "affected_selectors": ["chat start toast"]}
+    ],
+    "design_issues": [
+      {"screen": "Dashboard pipeline", "issues": ["onDragLeave fires when hovering child cards, so the column highlight flickers during a drag (cosmetic)"]}
+    ]
+  },
+  "test_report_links": ["/app/backend/tests/test_abuse_whatsapp.py", "/app/backend/tests/backend_test.py", "/app/backend/tests/test_acchiappo_chat.py", "/app/backend/tests/test_scoring_golden.py", "/app/test_reports/pytest/pytest_results_iter14.xml"],
+  "action_items": [
+    "CRITICAL: fix abuse.client_ip. Prefer the CF-Connecting-IP header (Cloudflare is in the chain) if present; otherwise take XFF[-N], where N comes from a TRUSTED_PROXY_HOPS env var (currently 3 in this env: client, cloudflare, GCP LB). Do not use XFF[0] (it can be spoofed) and do not use XFF[-1] (that is the LB).",
+    "After the fix, reset db.usage_daily 'start:*' keys and check that consent_log records the real client IP.",
+    "Show the backend 429 detail in Chat.jsx when start fails.",
+    "Consider starting the chat session on first interaction instead of on mount, so page views do not burn daily caps.",
+    "Consider mitigating the account-lockout DoS on the admin account."
+  ],
+  "critical_code_review_comments": [
+    "abuse.client_ip: the 'last hop is not spoofable' assumption is wrong behind Cloudflare + GCP LB; it breaks every per-IP control.",
+    "server.py is 909 lines (>700): consider splitting the chat/settings/auth routers.",
+    "Settings PUT accepts any value for limiti (e.g. negative numbers or strings would crash int()); add Pydantic validation (ints >= 0)."
+  ],
+  "updated_files": ["/app/backend/tests/test_abuse_whatsapp.py"],
+  "success_rate": {"backend": "100% of feature tests pass (104/104 including regression); 1 critical design/infra bug (client IP)", "frontend": "100%"},
+  "seed_data_creation": "None. Lead 70d432e8 was dragged to 'Da Contattare Std' and back to 'Da Contattare Alto' (verified in DB). Settings restored: limiti defaults (max_sessioni_ip_giorno=8), telefono/nome_consulente empty, whatsapp_cliente false, acchiappo.dominio empty. login_attempts for gabriele fiore cleared. usage_daily start:* reset (the shared IP counter had reached 41, which blocked the preview chat).",
+  "test_credentials": "Gabriele Fiore / Mantide3 + TOTP (secret in db.users.totp_secret), per /app/memory/test_credentials.md",
+  "retest_needed": true,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "All test traffic exits through the same backend-visible IP (34.102.193.45). Before running suites, raise limiti.max_sessioni_ip_giorno (see admin fixture in test_abuse_whatsapp.py) and do NOT run the files in parallel (xdist is enabled in pytest.ini): use '-n 0' and wait 60s between suites because of chat_start 10/min and totp_verify 15/5min in-memory limits. To test the min-interval without LLM cost, set max_messaggi_sessione=0 (the interval check runs before the session cap). ResultScreen was tested by mocking /api/chat/start and /api/chat/message with page.route.",
+  "rca of the issue": "Repro: curl the API with or without X-Forwarded-For, then inspect db.usage_daily or db.login_attempts. The key is always 'start:34.102.193.45'. Header chain observed at the backend: '<spoofed?>,<client 136.108.30.124>,<cloudflare 104.22.x/172.71.x>,<GCP LB 34.102.193.45>'. abuse.client_ip returns split(',')[-1] = LB IP. Mitigation: use CF-Connecting-IP, or XFF[-TRUSTED_PROXY_HOPS]."
+}
