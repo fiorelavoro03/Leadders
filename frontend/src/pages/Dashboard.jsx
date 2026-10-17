@@ -321,6 +321,7 @@ export default function Dashboard() {
         {outcome && (
           <OutcomeDialog stage={outcome.stage} leadName={outcome.name} onCancel={() => setOutcome(null)}
             onConfirm={async (ef) => { await moveLead(outcome.id, outcome.from, outcome.stage, ef); setOutcome(null); }} />
+        )}
       </div>
     </div>
   );

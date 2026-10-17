@@ -780,9 +780,13 @@ async def update_stage(lead_id: str, payload: StageUpdate, current=Depends(get_c
     if payload.pipeline_stage in scoring_rules.STAGE_FINALI:
         ef = payload.esito_finale or {}
         importo = ef.get("importo")
+        try:
+            importo = float(str(importo).replace(".", "").replace(",", ".")) if str(importo or "").strip() else None
+        except ValueError:
+            importo = None
         update["esito_finale"] = {
             "stato": payload.pipeline_stage, "ts": now_iso(), "operatore": current.get("name"),
-            "importo": float(importo) if isinstance(importo, (int, float, str)) and str(importo).strip() else None,
+            "importo": importo,
             "banca": str(ef.get("banca") or "")[:120], "motivo": str(ef.get("motivo") or "")[:120],
             "note": str(ef.get("note") or "")[:1000],
         }

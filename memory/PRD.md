@@ -155,6 +155,14 @@ credito avviene con consenso esplicito, valutazione trasparente e tutela garanti
   (pitch, ecosistema): brand B2C separato (fatto: /prestito), lead Gold/Silver/Bronze, pipeline Nuovo→Contattato→In delibera→Erogato,
   notifiche SMS/WhatsApp consulente, routing regionale, pixel Meta/Google, dashboard banche → backlog.
 
+## Implemented (2026-10-17) — Pipeline pitch, tier Gold/Silver/Bronze, simulatore rata
+- Stage: Nuovo → Contattato → In delibera → Erogato / Perso (+ Valutazione Manuale, Non Fattibile KO); migrazione automatica allo
+  startup (`STAGE_MIGRATION`). Esito finale (`OutcomeDialog`): importo+banca per Erogato, motivo per Perso → `lead.esito_finale`.
+- `tier` in `evaluate_full` (gold pubblico/militare/pensionato; silver privato ≥50 dip o spa; bronze altri; None se KO); badge
+  `TierBadge` in pipeline/elenco/dettaglio; pipeline ordinata per tier. Limite sessioni/IP alzato a 40 (CGNAT).
+- `simulazione` (TAN 6.5%, 60/84/96/120 mesi, piano consigliato ≤ rata max, importo max 120 mesi) in ResultScreen con disclaimer.
+- Golden snapshot rigenerato (solo nomi stage). Test iteration_16: 87/87 regressione + suite nuova; fix importo non numerico.
+
 ## Backlog / Prossimi passi (P0/P1/P2)
 - Utente: inserire API key Tavily (app.tavily.com, gratuita) per attivare la ricerca web reale.
 - P1: Vista "Oggi", attività/follow-up per lead, email al consulente a nuovo lead, drag&drop pipeline, nurturing KO.

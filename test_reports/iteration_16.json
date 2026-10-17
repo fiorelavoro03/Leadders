@@ -1,0 +1,43 @@
+{
+  "summary": "Iteration 16: tested the renamed pipeline stages and migration, the final outcome on Erogato/Perso (API, drag&drop and the detail select), the Gold/Silver/Bronze tier (unit checks, badges in pipeline/list/detail, tier sort) and the rata simulator (unit checks and ResultScreen with a mocked chat/message). Regression run: 87/87 passed (backend_test, scoring_golden, acchiappo_chat). New suite test_pipeline_tier_sim.py: 10/11 passed. The only failure is a 500 when importo is not numeric. CRITICAL, FIXED: Dashboard.jsx had a JSX syntax error (missing ')}' after the OutcomeDialog block), so the frontend did not compile and the whole app was down. After the fix every requested UI flow passed.",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "PATCH /api/leads/{id}/stage", "issue": "esito_finale.importo that is not numeric (e.g. 'abc') returns 500 (ValueError: could not convert string to float). Should return 422/400 or save null. An Italian-format string like '25.000' is silently saved as 25.0 (float('25.000')). The UI uses type=number, which mitigates this."},
+      {"endpoint": "startup migration / tier", "issue": "There is no tier backfill for existing leads. All 4 leads in the DB have tier=None, so pipeline/list show no badge and the tier sort does nothing on real data. 2 leads are derived.categoria 'pensionato' and should be gold. Suggestion: at startup compute _tier from derived.categoria + structured.azienda for leads missing 'tier'."},
+      {"endpoint": "scoring.normalize/_derive_contratto", "issue": "Crashes with AttributeError if structured.contratto is a string instead of a dict. This only matters if the LLM produces an unexpected shape."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "Dashboard.jsx", "issue": "FIXED: JSX syntax error, missing ')}' closing the {outcome && (...)} block. Compile error took down the whole frontend.", "selector": "n/a", "priority": "CRITICAL"},
+      {"component": "LeadDetail header", "issue": "After moving a lead back from Perso/Erogato to a non-final stage, the header still shows the old outcome ('Nuovo · Non interessato'). Show esito_finale only when pipeline_stage is Erogato/Perso, or label it as 'previous outcome'.", "selector": "[data-testid=lead-detail-drawer] header p", "priority": "LOW"}
+    ],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "ResultScreen", "issues": ["The rata 297.5 is shown as '298 €/mese' (fmt with maximumFractionDigits 0). Acceptable, but consider 2 decimals for the rata."]},
+      {"screen": "Landing /leadders chat", "issues": ["At 1920x1080 the fixed cookie banner covers the chat input and send button until the user dismisses it."]}
+    ]
+  },
+  "test_report_links": ["/app/backend/tests/test_pipeline_tier_sim.py", "/app/backend/tests/backend_test.py", "/app/backend/tests/test_scoring_golden.py", "/app/backend/tests/test_acchiappo_chat.py", "/app/test_reports/pytest/pytest_iter16.xml", "/app/test_reports/pytest/pytest_iter16_new.xml"],
+  "action_items": [
+    "Validate esito_finale.importo in update_stage: catch ValueError and return 422 or null; optionally parse the Italian format '25.000,50'",
+    "Add a startup backfill of 'tier' for existing leads that lack it (derived.categoria + structured.azienda.numero_dipendenti/forma; null if esito_algoritmo == 'ko')",
+    "LeadDetail: show esito_finale in the header only when the stage is final",
+    "Optional: wrap LeadDetail.changeStage in try/catch with toast.error (it currently has no error handling)",
+    "Optional: make _derive_contratto robust when contratto is not a dict"
+  ],
+  "critical_code_review_comments": [
+    "Dashboard.jsx was committed with a syntax error: always check that the frontend compiles (tail frontend.out.log) after editing",
+    "update_stage: float(importo) without try/except leads to a 500",
+    "Tier is only computed for new leads (evaluate_full in chat/message); legacy data gets no tier",
+    "LeadDetail.changeStage: no error handling (if the API fails the user gets no feedback)"
+  ],
+  "updated_files": ["/app/frontend/src/pages/Dashboard.jsx (added the missing ')}')", "/app/backend/tests/test_pipeline_tier_sim.py (new)"],
+  "success_rate": {"backend": "97/98 (99%) - only the invalid-importo 500 fails", "frontend": "100% of requested flows after the syntax fix"},
+  "seed_data_creation": "No leads were created. To check the badges in the UI, tiers were set on 3 leads via Mongo (gold/silver/bronze) and then removed with $unset. The esito_finale written by the tests was removed, all leads are back in 'Nuovo', and settings were not changed.",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Login: Gabriele Fiore/Mantide3 + TOTP (secret in db.users.totp_secret). Native Playwright drag_and_drop works on the kanban. Mock /api/chat/message with page.route to test ResultScreen. Dismiss the cookie banner ('Rifiuta') before using the chat. pytest.ini uses xdist: run single files with -n 0. Contratto in scoring input is a dict {tempo_indeterminato: bool}.",
+  "rca of the issue": "Frontend down: in Dashboard.jsx the {outcome && (<OutcomeDialog .../>)} block was missing the closing ')}', which gave the Babel error 'Adjacent JSX elements must be wrapped'. Fixed by adding ')}'. Backend 500: update_stage calls float(importo) for any non-empty str, so a non-numeric string raises ValueError."
+}
