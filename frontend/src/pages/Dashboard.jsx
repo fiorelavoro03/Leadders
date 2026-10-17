@@ -108,28 +108,28 @@ export default function Dashboard() {
       <div className="bg-slate-950 min-h-screen text-slate-100">
         {/* Header */}
         <header className="sticky top-0 z-40 backdrop-blur-md bg-slate-950/80 border-b border-white/10">
-          <div className="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
-            <div className="flex items-center gap-3">
-              <img src={LOGO} alt="Leadders" className="h-8 w-auto brightness-0 invert" />
-              <span className="text-slate-400 text-sm border-l border-white/20 pl-3">CRM Consulente</span>
+          <div className="max-w-[1600px] mx-auto px-3 sm:px-6 lg:px-8 h-14 sm:h-16 flex items-center justify-between gap-2">
+            <div className="flex items-center gap-3 min-w-0">
+              <img src={LOGO} alt="Leadders" className="h-7 sm:h-8 w-auto brightness-0 invert" />
+              <span className="hidden md:inline text-slate-400 text-sm border-l border-white/20 pl-3 whitespace-nowrap">CRM Consulente</span>
             </div>
-            <div className="flex items-center gap-2">
-              <span className="hidden sm:inline text-sm text-slate-400 mr-1">{user?.name || user?.email}</span>
+            <div className="flex items-center gap-0.5 sm:gap-2 shrink-0">
+              <span className="hidden lg:inline text-sm text-slate-400 mr-1">{user?.name || user?.email}</span>
               <ChangePasswordDialog />
-              <Button data-testid="back-home-link" asChild variant="ghost" size="sm" className="gap-2 text-slate-300 hover:text-white">
-                <Link to="/"><ArrowLeft className="h-4 w-4" /> Landing</Link>
+              <Button data-testid="back-home-link" asChild variant="ghost" size="sm" className="gap-2 text-slate-300 hover:text-white px-2 sm:px-3">
+                <Link to="/"><ArrowLeft className="h-4 w-4" /><span className="hidden sm:inline">Landing</span></Link>
               </Button>
               <Button data-testid="logout-button" onClick={signOut} variant="ghost" size="sm"
-                className="gap-2 text-slate-300 hover:text-white">
-                <LogOut className="h-4 w-4" /> Esci
+                className="gap-2 text-slate-300 hover:text-white px-2 sm:px-3">
+                <LogOut className="h-4 w-4" /><span className="hidden sm:inline">Esci</span>
               </Button>
             </div>
           </div>
         </header>
 
-        <main className="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <main className="max-w-[1600px] mx-auto px-3 sm:px-6 lg:px-8 py-5 sm:py-8">
           {/* KPI */}
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mb-6 sm:mb-8">
             <Kpi testid="kpi-total" icon={Users} label="Lead totali" value={stats?.total ?? "—"} color="#60A5FA" />
             <Kpi testid="kpi-rate" icon={Target} label="Tasso qualifica" value={stats ? `${stats.tasso_qualifica}%` : "—"} color="#34D399" />
             <Kpi testid="kpi-value" icon={Wallet} label="Valore potenziale" value={stats ? fmt(stats.valore_potenziale) : "—"} color="#FBBF24" />
@@ -137,15 +137,17 @@ export default function Dashboard() {
           </div>
 
           <Tabs defaultValue="today">
-            <TabsList className="bg-slate-900 border border-white/10">
-              <TabsTrigger data-testid="tab-today" value="today">Oggi</TabsTrigger>
-              <TabsTrigger data-testid="tab-pipeline" value="pipeline">Pipeline</TabsTrigger>
-              <TabsTrigger data-testid="tab-leads" value="leads">Elenco Lead</TabsTrigger>
-              <TabsTrigger data-testid="tab-consents" value="consents">Consensi GDPR</TabsTrigger>
-              <TabsTrigger data-testid="tab-reminders" value="reminders">Richiami</TabsTrigger>
-              <TabsTrigger data-testid="tab-settings" value="settings">Impostazioni</TabsTrigger>
-              {user?.role === "admin" && <TabsTrigger data-testid="tab-users" value="users">Utenti</TabsTrigger>}
-            </TabsList>
+            <div className="-mx-3 px-3 sm:mx-0 sm:px-0 overflow-x-auto no-scrollbar">
+              <TabsList data-testid="dashboard-tabs" className="bg-slate-900 border border-white/10 w-max min-w-full sm:min-w-0 sm:w-auto justify-start h-10">
+                <TabsTrigger data-testid="tab-today" value="today">Oggi</TabsTrigger>
+                <TabsTrigger data-testid="tab-pipeline" value="pipeline">Pipeline</TabsTrigger>
+                <TabsTrigger data-testid="tab-leads" value="leads">Lead</TabsTrigger>
+                <TabsTrigger data-testid="tab-consents" value="consents">GDPR</TabsTrigger>
+                <TabsTrigger data-testid="tab-reminders" value="reminders">Richiami</TabsTrigger>
+                <TabsTrigger data-testid="tab-settings" value="settings">Impostazioni</TabsTrigger>
+                {user?.role === "admin" && <TabsTrigger data-testid="tab-users" value="users">Utenti</TabsTrigger>}
+              </TabsList>
+            </div>
 
             <TabsContent value="today" className="mt-6"><TodayPanel onOpenLead={setSelected} /></TabsContent>
             <TabsContent value="reminders" className="mt-6"><RemindersPanel isAdmin={user?.role === "admin"} /></TabsContent>
@@ -154,13 +156,13 @@ export default function Dashboard() {
 
             {/* Pipeline Kanban */}
             <TabsContent value="pipeline" className="mt-6">
-              <div className="flex gap-4 overflow-x-auto pb-4">
+              <div className="flex gap-3 sm:gap-4 overflow-x-auto pb-4 -mx-3 px-3 sm:mx-0 sm:px-0 snap-x snap-mandatory sm:snap-none">
                 {stages.map((stage, i) => (
                   <div key={stage} data-testid={`pipeline-stage-${i + 1}`}
                     onDragOver={(e) => { e.preventDefault(); if (dragOver !== stage) setDragOver(stage); }}
                     onDragLeave={() => setDragOver(null)}
                     onDrop={(e) => onDrop(e, stage)}
-                    className={`shrink-0 w-72 bg-slate-900 rounded-xl border transition-colors ${dragOver === stage ? "border-accent ring-2 ring-accent/40" : "border-white/10"}`}>
+                    className={`shrink-0 w-[85vw] max-w-[320px] sm:w-72 snap-center bg-slate-900 rounded-xl border transition-colors ${dragOver === stage ? "border-accent ring-2 ring-accent/40" : "border-white/10"}`}>
                     <div className="px-4 py-3 border-b border-white/10 flex items-center justify-between">
                       <span className="font-display font-semibold text-sm text-white">{stage}</span>
                       <Badge variant="secondary" className="bg-slate-800 text-slate-300">{board?.[stage]?.length || 0}</Badge>
@@ -218,7 +220,7 @@ export default function Dashboard() {
                 </Select>
               </div>
 
-              <div className="rounded-xl border border-white/10 overflow-hidden">
+              <div className="rounded-xl border border-white/10 overflow-x-auto">
                 <table className="w-full text-sm">
                   <thead className="bg-slate-900 text-slate-400">
                     <tr>
@@ -272,7 +274,7 @@ export default function Dashboard() {
                   <Download className="h-4 w-4" /> Esporta CSV
                 </Button>
               </div>
-              <div className="rounded-xl border border-white/10 overflow-hidden">
+              <div className="rounded-xl border border-white/10 overflow-x-auto">
                 <table className="w-full text-sm">
                   <thead className="bg-slate-900 text-slate-400">
                     <tr>
@@ -328,11 +330,11 @@ export default function Dashboard() {
 }
 
 const Kpi = ({ icon: Icon, label, value, color, testid }) => (
-  <div data-testid={testid} className="rounded-xl bg-slate-900 border border-white/10 p-5">
-    <div className="flex items-center justify-between">
-      <span className="text-xs font-bold uppercase tracking-wider text-slate-400">{label}</span>
-      <Icon className="h-5 w-5" style={{ color }} />
+  <div data-testid={testid} className="rounded-xl bg-slate-900 border border-white/10 p-3.5 sm:p-5">
+    <div className="flex items-center justify-between gap-2">
+      <span className="text-[10px] sm:text-xs font-bold uppercase tracking-wider text-slate-400 leading-tight">{label}</span>
+      <Icon className="h-4 w-4 sm:h-5 sm:w-5 shrink-0" style={{ color }} />
     </div>
-    <div className="font-mono font-bold text-2xl sm:text-3xl text-white mt-2">{value}</div>
+    <div className="font-mono font-bold text-xl sm:text-3xl text-white mt-1.5 sm:mt-2 truncate">{value}</div>
   </div>
 );

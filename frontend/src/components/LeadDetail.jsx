@@ -40,7 +40,7 @@ export default function LeadDetail({ leadId, onClose, onUpdated, stages }) {
 
   return (
     <Sheet open onOpenChange={(o) => !o && onClose()}>
-      <SheetContent data-testid="lead-detail-drawer" className="w-full sm:max-w-lg overflow-y-auto bg-slate-950 border-white/10 text-slate-100 p-0">
+      <SheetContent data-testid="lead-detail-drawer" className="w-full sm:max-w-lg overflow-y-auto overflow-x-hidden bg-slate-950 border-white/10 text-slate-100 p-0">
         <SheetTitle className="sr-only">Dettaglio lead</SheetTitle>
         {!lead ? (
           <div className="p-6 text-slate-400">Caricamento...</div>

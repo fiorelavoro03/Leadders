@@ -74,7 +74,7 @@ const Field = ({ section, k, label, multi, type, value, onChange }) => (
 );
 
 const Section = ({ icon: Icon, title, desc, children, action }) => (
-  <div className="rounded-xl bg-slate-900 border border-white/10 p-6 space-y-4">
+  <div className="rounded-xl bg-slate-900 border border-white/10 p-4 sm:p-6 space-y-4 min-w-0 overflow-hidden break-words">
     <div className="flex items-start justify-between gap-3">
       <div className="flex items-center gap-2">
         <Icon className="h-5 w-5 text-accent" />

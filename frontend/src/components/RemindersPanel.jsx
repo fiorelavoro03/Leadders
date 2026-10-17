@@ -55,7 +55,7 @@ export default function RemindersPanel({ isAdmin }) {
         </div>
       </div>
 
-      <div className="rounded-xl border border-white/10 overflow-hidden">
+      <div className="rounded-xl border border-white/10 overflow-x-auto">
         <table className="w-full text-sm">
           <thead className="bg-slate-900 text-slate-400">
             <tr>

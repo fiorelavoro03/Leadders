@@ -100,8 +100,7 @@ export default function Chat({ assistantName = "Assistente Leadders", source = "
 
   return (
     <div className="w-full max-w-2xl mx-auto">
-      <div className="bg-background rounded-2xl border border-border shadow-xl shadow-slate-200/40 overflow-hidden flex flex-col"
-        style={{ height: "640px" }}>
+      <div className="bg-background sm:rounded-2xl rounded-xl border border-border shadow-xl shadow-slate-200/40 overflow-hidden flex flex-col h-[min(540px,calc(100dvh-6rem))] sm:h-[640px]">
         {/* header */}
         <div className="flex items-center gap-3 px-5 py-4 border-b border-border bg-card">
           <Avatar />
@@ -124,7 +123,7 @@ export default function Chat({ assistantName = "Assistente Leadders", source = "
         </div>
 
         {/* messages */}
-        <div ref={scrollRef} className="flex-1 overflow-y-auto p-5 space-y-4 bg-secondary/30">
+        <div ref={scrollRef} className="flex-1 overflow-y-auto p-3 sm:p-5 space-y-4 bg-secondary/30">
           <AnimatePresence initial={false}>
             {messages.map((m) => <Bubble key={m.id} role={m.role}>{m.content}</Bubble>)}
           </AnimatePresence>
@@ -142,11 +141,11 @@ export default function Chat({ assistantName = "Assistente Leadders", source = "
           {/* quick-reply chips */}
           {!loading && options.length > 0 && (
             <motion.div initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }}
-              className="flex flex-wrap gap-2 pt-1 pl-11">
+              className="flex flex-wrap gap-2 pt-1 pl-0 sm:pl-11">
               {options.map((o, i) => (
                 <button key={o} data-testid={`chat-option-${i}`} onClick={() => send(o)}
-                  className="px-4 py-2 rounded-full text-sm font-medium border-2 border-accent/40 text-accent
-                    bg-accent/5 hover:bg-accent hover:text-white hover:border-accent transition-all duration-200">
+                  className="px-4 py-2.5 min-h-[44px] rounded-full text-sm font-medium border-2 border-accent/40 text-accent
+                    bg-accent/5 hover:bg-accent hover:text-white hover:border-accent active:scale-95 transition-all duration-200">
                   {o}
                 </button>
               ))}
@@ -155,12 +154,12 @@ export default function Chat({ assistantName = "Assistente Leadders", source = "
         </div>
 
         {/* input */}
-        <div className="p-4 border-t border-border bg-card">
+        <div className="p-3 sm:p-4 border-t border-border bg-card" style={{ paddingBottom: "max(0.75rem, env(safe-area-inset-bottom))" }}>
           <div className="flex items-center gap-2">
             <Input data-testid="chat-input" value={input} onChange={(e) => setInput(e.target.value)}
               onKeyDown={(e) => e.key === "Enter" && send()}
               placeholder={options.length ? "Oppure scrivi qui..." : "Scrivi la tua risposta..."} disabled={loading || !sessionId}
-              className="flex-1" />
+              className="flex-1 h-11 text-base" />
             <Button data-testid="chat-send-button" onClick={() => send()} disabled={loading || !input.trim()}
               size="icon" className="bg-accent hover:bg-accent/90 text-white shrink-0">
               {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
