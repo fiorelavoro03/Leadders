@@ -1,0 +1,36 @@
+{
+  "summary": "Tested new SYSTEM_PROMPT (CQS/delega only). LLM sessions: 1 full DIPENDENTE PRIVATO (resumed on the same session after a test-induced 429), 1 full PENSIONATO, 1 short off-topic. PRIVATO: one question per message (0 messages with more than one '?'), closed questions always had options, age question had options=[], order exactly A1-A4 > P1-P13 > contacts > GDPR, completed=true + result. Lead structured: contratto.mansione='Impiegato', tfr.in_azienda=true, finanziamenti[0]={CQS,2021-03,120 months,rata 300,Finanziaria,rinnovabile false}, reddito_nucleo_familiare=2500, consenso_gdpr true, esito qualificato. 'Prestito personale' never offered (it only appears as an option for the type of an existing loan). OFF-TOPIC: refused in one line ('Mi occupo solo di cessione del quinto e delega di pagamento...') and repeated the current question with its options. PENSIONATO: name > birth date/province > pension brackets > INPS|Ex-INPDAP|Altra cassa > loans > household > disability > CRIF > phone+email only > consent > completed; lead categoria=pensionato, pensione.composizione=inps, importo 1250. Regression: 87/87 pytest passed. The first run had 2 failures caused by the daily per-IP session cap (8), which my own sessions used up; these passed once the cap was raised. Frontend smoke: 5 chips in the greeting, 'Liquidità extra' returns the 6 amount brackets as chips, progress bar goes from 0% to 9%. Test leads deleted (DELETE 200, then GET 404). max_sessioni_ip_giorno set back to 8.",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "server.py parse_options (fallback Sì/No/Non so)", "issue": "An open question got yes/no chips. In the pensionato path the LLM asked 'Qual è la tua data di nascita e la provincia?' and the fallback added ['Sì','No','Non so'] because the regex matches the word 'è' and the exclusion list has 'quale' but not 'qual', 'nascita', 'data' or 'provincia'. Reproduced offline. The bot then had to ask again. Fix: add 'qual\\b|nascita|data|provincia|mese|cognome' to the exclusion regex, or drop the fallback since the prompt now always sends [OPZIONI]."},
+      {"endpoint": "server.py chat_message live company detection", "issue": "The regex r'azienda|ente|amministrazione|...' has no word boundaries and also fires on the pensionato question 'Da quale ente ricevi la pensione?'. INPS was analysed as an employer: one extra LLM call, an irrelevant azienda_analysis injected into the prompt and saved on the pensionato lead. 'ente' also matches inside words such as 'cliente' and 'attualmente'. Fix: use \\b boundaries and skip detection when the category is pensionato."},
+      {"endpoint": "rate_limit chat_message 40/300s per IP", "issue": "A full privato interview is about 25 user messages. Two users behind the same NAT/IP within 5 minutes would get 429 halfway through, which happened during testing. Consider raising it or keying it per session."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Chat progress bar", "issues": ["Chat.jsx:52 computes progress = answers/11, but the new privato/pubblico path has about 25 answers (pensionato about 15). The bar reaches its 95% cap around the 11th answer and stays there for the second half of the interview. Make the denominator depend on the category (e.g. 25 privato/pubblico, 15 pensionato)."]}
+    ]
+  },
+  "test_report_links": ["/app/backend/tests/manual_cqs_prompt_flow.py", "/app/backend/tests/manual_set_ip_limit.py", "/app/test_reports/pytest/pytest_iter15.xml"],
+  "action_items": [
+    "Fix the parse_options fallback so open questions like 'Qual è ... data di nascita/provincia' do not get Sì/No/Non so chips",
+    "Add word boundaries to the company-detection regex and skip it for pensionati (ente INPS)",
+    "Update the Chat.jsx progress denominator to the new path lengths",
+    "Optional: review the chat_message per-IP rate limit (40/5min) against about 25-message interviews"
+  ],
+  "critical_code_review_comments": [
+    "max_messaggi_sessione=30 leaves little headroom: privato with 2-3 loans (7 questions each) goes past 30 user messages and gets cut off with 429 before closing. Raise it to about 45 or count only the core questions.",
+    "server.py is 911 lines, over the 700-line guideline; split the chat routes into a module."
+  ],
+  "updated_files": ["/app/backend/tests/manual_cqs_prompt_flow.py", "/app/backend/tests/manual_set_ip_limit.py"],
+  "success_rate": {"backend": "100% of the requested scenarios (3 minor issues)", "frontend": "100%"},
+  "seed_data_creation": "None. The 2 test leads were deleted.",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Daily per-IP cap is 8 sessions. pytest plus the LLM runs use it up; raise it temporarily with `python tests/manual_set_ip_limit.py 50` and set it back with `... 8` (extra args = lead ids to DELETE). Do not run pytest at the same time as LLM conversations: test_settings_put_and_reflect temporarily changes the greeting, and the in-memory rate limit chat_message (40/5min/IP) is shared. manual_cqs_prompt_flow.py privato|pensionato|offtopic|resume <sid> <msg> <opts> drives the conversations.",
+  "rca of the issue": "Sì/No chips on the birth-date question: parse_options fallback regex `\\b(...|è|...)\\b` matches 'Qual è' and the exclusion lacks 'qual'/'nascita'. Repro: parse_options('Qual è la tua data di nascita e la provincia?') -> ['Sì','No','Non so']."
+}

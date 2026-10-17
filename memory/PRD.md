@@ -145,6 +145,16 @@ credito avviene con consenso esplicito, valutazione trasparente e tutela garanti
   in `client_ip`, cron `/api/cron/reminders` fail-closed se `WEBHOOK_CRON_SECRET` manca. Resta aperto (accettato): nessun CAPTCHA;
   il tetto globale giornaliero limita comunque la spesa massima.
 
+## Implemented (2026-10-16, fase 3) — Chatbot "macchina perfetta" solo CQS/Delega
+- Nuovo SYSTEM_PROMPT in `agent.py`: tratta SOLO cessione del quinto e delega (PP solo come finanziamento in corso da rilevare);
+  rifiuta altri prodotti in una riga. Flusso scriptato identico al foglio "Domande filtro": apertura A1-A4 (motivo, importo,
+  età numerica, categoria) → percorso Privato P1-P13 / Pensionato N1-N8 / Pubblico S1-S13 (incl. TFR, mansione, orario,
+  reddito nucleo, anni alla pensione) → contatti → consenso → [FINE_INTERVISTA]. Una domanda per messaggio, opzioni su tutto.
+  Extraction aggiornata per le nuove fasce (durata, rata, nucleo, anni pensione, TFR, CRIF).
+- Test iteration_15: 2 interviste complete (privato, pensionato) + off-topic, 87/87 regressione. Documenti strategici utente
+  (pitch, ecosistema): brand B2C separato (fatto: /prestito), lead Gold/Silver/Bronze, pipeline Nuovo→Contattato→In delibera→Erogato,
+  notifiche SMS/WhatsApp consulente, routing regionale, pixel Meta/Google, dashboard banche → backlog.
+
 ## Backlog / Prossimi passi (P0/P1/P2)
 - Utente: inserire API key Tavily (app.tavily.com, gratuita) per attivare la ricerca web reale.
 - P1: Vista "Oggi", attività/follow-up per lead, email al consulente a nuovo lead, drag&drop pipeline, nurturing KO.
