@@ -62,7 +62,7 @@ export default function Chat({ assistantName = "Assistente Leadders", source = "
         setMessages([{ id: crypto.randomUUID(), role: "assistant", content: data.message }]);
         setOptions(data.options || []);
       } catch (e) {
-        toast.error("Impossibile avviare l'assistente");
+        toast.error(e?.response?.data?.detail || "Impossibile avviare l'assistente");
       } finally {
         setLoading(false);
       }

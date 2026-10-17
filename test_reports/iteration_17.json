@@ -1,0 +1,29 @@
+{
+  "summary": "Iteration 17 was frontend only. It checked the mobile optimisation at 390x844 plus a desktop smoke test at 1920x800, using Playwright scripts run through the browser tool. Every page and every dashboard tab has documentElement.scrollWidth = 390, so no page-level horizontal scroll was found anywhere. Pages and states checked: home with the cookie banner, Personalizza, after accepting and the chat; /prestito with chat; /cookie-policy, top and middle; /login and the TOTP step; /dashboard tabs Oggi, Pipeline, Lead, GDPR, Richiami, Impostazioni and Utenti; the lead detail drawer. Mobile login through the UI (Gabriele Fiore + TOTP) works and the form is usable. Header: logo plus 3 icon-only buttons (password, landing, esci) on one row, 57px tall. Tabs: they scroll inside their own container (container scrollWidth 518 vs clientWidth 390) while window.scrollX stays 0. KPIs: 2 columns of 177px each, values not truncated. Pipeline: columns are 320px wide (85vw capped by max-w-320) with snap-x mandatory, and they scroll inside the container. Tapping a card opens lead-detail-drawer at the full 390px width with drawer scrollWidth 389 = clientWidth. The Scheda Cliente is readable. The 'Sposta in pipeline' select moved the lead Nuovo -> Contattato (200) and back -> Nuovo (200). Lead list: the Categoria, Assic. and Stage columns are display:none; search and filter are stacked at full width; the esito filter works. Chat on / and /prestito: the box is 540px tall. With the box aligned to the top, chat-input bottom is at 503 of 844. Via the home CTA the input bottom is at 811 of 844, so it is visible. Chips are 44px tall, input font-size is 16px, and tapping a chip got /api/chat/message 200 on both pages (no 429). Cookie banner: the 3 buttons are stacked at 324px full width; Personalizza shows the switches with no overflow (cookie-custom scrollWidth 288 = clientWidth). Desktop is unchanged: tabs on one row, pipeline columns 288px, chat 640px, all 6 lead columns visible, header shows the text labels.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Dashboard > Richiami (mobile)", "issues": ["The table is wider than its box (rounded-xl border border-white/10 overflow-x-auto: scrollWidth 737 vs clientWidth 364). It scrolls inside the box (no page overflow), but the Stato column and the 'Email rifiutata (422...' error text are cut off at the right edge with no scroll cue. Suggestion: hide secondary columns below sm, as the Lead table does, or show Stato under the client name."]},
+      {"screen": "Sonner toaster (mobile)", "issues": ["The OL.toaster element extends to right=406px. It is position:fixed so the page does not scroll, but the toast covers the header icons and the drawer header for its duration. Cosmetic."]},
+      {"screen": "Chat chips (touch)", "issues": ["After tapping a chip, the chip of the next question at the same position was shown filled, i.e. in hover style ('5-10 mila'). This looks like the sticky :hover state that mobile browsers keep after a tap. Consider applying the hover styles only on devices that support hover (Tailwind's hover: variant inside @media (hover:hover))."]},
+      {"screen": "Home chat aligned with scrollIntoView block:start", "issues": ["The sticky 64px site header covers the chat header when the box is aligned flush with the top. This does not happen in the real CTA flow, because the section has scroll-mt-16 and the input stays visible. Informational only."]}
+    ]
+  },
+  "test_report_links": [],
+  "action_items": [
+    "Optional: make the Richiami table mobile friendly (hide columns or stack Stato) to avoid the clipped Stato column.",
+    "Optional: apply the chip hover styles only on hover-capable devices to avoid the sticky highlight on touch."
+  ],
+  "critical_code_review_comments": [
+    "Dashboard.jsx GDPR header row (flex justify-between) wraps the text into 2 lines next to the Esporta CSV button on mobile. It is acceptable, but flex-wrap/gap would be more robust with longer counts.",
+    "The pipeline empty columns stretch to the height of the tallest column (max-h-60vh list), which leaves a lot of empty dark space on mobile. Cosmetic."
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "N/A", "frontend": "100% (all requested mobile and desktop checks pass; 4 minor cosmetic notes)"},
+  "seed_data_creation": "None. One lead stage was changed Nuovo->Contattato->Nuovo, so 2 extra activity log entries were added to that lead.",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Login via UI: Gabriele Fiore / Mantide3 + TOTP. The secret is in db.users.totp_secret (5IJTY6C5LWPTFQHUVLCDMSNKRTOUTGE2); compute the code inline with hmac when pyotp is not available. Set localStorage leadders_cookie_consent to skip the banner. Overflow check: walk 'body *' looking for rect.right > clientWidth, ignoring elements that have an overflow-x auto/hidden ancestor."
+}

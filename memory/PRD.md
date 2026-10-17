@@ -163,6 +163,11 @@ credito avviene con consenso esplicito, valutazione trasparente e tutela garanti
 - `simulazione` (TAN 6.5%, 60/84/96/120 mesi, piano consigliato ≤ rata max, importo max 120 mesi) in ResultScreen con disclaimer.
 - Golden snapshot rigenerato (solo nomi stage). Test iteration_16: 87/87 regressione + suite nuova; fix importo non numerico.
 
+## Implemented (2026-10-17) — Ottimizzazione mobile
+- Dashboard: header compatto (icone), tabs scrollabili in-container (`.no-scrollbar`), KPI compatti, pipeline colonne 85vw snap,
+  tabelle overflow-x-auto, drawer overflow-x-hidden, Settings min-w-0. Chat: altezza mobile min(540px, 100dvh-6rem), chip ≥44px,
+  input 16px, safe-area, viewport-fit=cover, toast con dettaglio errore. Test iteration_17: 0 overflow su tutte le pagine/tab.
+
 ## Backlog / Prossimi passi (P0/P1/P2)
 - Utente: inserire API key Tavily (app.tavily.com, gratuita) per attivare la ricerca web reale.
 - P1: Vista "Oggi", attività/follow-up per lead, email al consulente a nuovo lead, drag&drop pipeline, nurturing KO.
