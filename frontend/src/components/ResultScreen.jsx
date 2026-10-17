@@ -53,22 +53,36 @@ export default function ResultScreen({ result, onRestart }) {
 
           {/* Rata */}
           {result.esito_algoritmo !== "ko" && (
-            <div className="rounded-xl border border-border p-5 bg-secondary/40">
-              <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground mb-3">Simulazione cessione del quinto</p>
-              <div className="grid grid-cols-3 gap-3 text-center">
+            <div className="rounded-xl border border-border p-5 bg-secondary/40" data-testid="result-simulazione">
+              <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground mb-3">La tua simulazione indicativa</p>
+              {result.simulazione?.consigliato ? (
+                <div className="text-center mb-4" data-testid="result-rata-stimata">
+                  <div className="text-sm text-muted-foreground">Per {fmt(result.simulazione.importo)} potresti pagare circa</div>
+                  <div className="font-display font-extrabold text-4xl text-accent mt-1">{fmt(result.simulazione.consigliato.rata)}<span className="text-base font-semibold text-muted-foreground">/mese</span></div>
+                  <div className="text-xs text-muted-foreground mt-1">per {result.simulazione.consigliato.durata_mesi} mesi · trattenuta direttamente in busta paga o pensione</div>
+                </div>
+              ) : result.simulazione?.importo_massimo_120 > 0 && (
+                <div className="text-center mb-4" data-testid="result-importo-max">
+                  <div className="text-sm text-muted-foreground">Con la tua rata massima puoi ottenere fino a circa</div>
+                  <div className="font-display font-extrabold text-4xl text-accent mt-1">{fmt(result.simulazione.importo_massimo_120)}</div>
+                  <div className="text-xs text-muted-foreground mt-1">in 120 mesi · il consulente verificherà l'importo esatto</div>
+                </div>
+              )}
+              <div className="grid grid-cols-3 gap-3 text-center border-t border-border pt-3">
                 <div>
-                  <div className="font-mono font-bold text-xl text-primary">{fmt(result.rata.netto_stimato)}</div>
+                  <div className="font-mono font-bold text-lg text-primary">{fmt(result.rata.netto_stimato)}</div>
                   <div className="text-xs text-muted-foreground mt-1">Netto stimato</div>
                 </div>
                 <div>
-                  <div className="font-mono font-bold text-xl text-accent">{fmt(result.rata.rata_massima)}</div>
+                  <div className="font-mono font-bold text-lg text-primary">{fmt(result.rata.rata_massima)}</div>
                   <div className="text-xs text-muted-foreground mt-1">Rata max (20%)</div>
                 </div>
                 <div>
-                  <div className="font-mono font-bold text-xl text-emerald-600">{fmt(result.rata.residuo_netto)}</div>
+                  <div className="font-mono font-bold text-lg text-emerald-600">{fmt(result.rata.residuo_netto)}</div>
                   <div className="text-xs text-muted-foreground mt-1">Residuo netto</div>
                 </div>
               </div>
+              <p className="text-[11px] text-muted-foreground mt-3 leading-snug">Simulazione puramente indicativa (TAN {(result.simulazione?.tan_indicativo * 100 || 0).toFixed(1)}%), non costituisce offerta. Condizioni definitive comunicate dal consulente e dall'istituto erogante.</p>
             </div>
           )}
 

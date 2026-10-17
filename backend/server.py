@@ -16,6 +16,7 @@ from datetime import datetime, timezone
 import jwt as pyjwt
 
 import scoring
+import scoring_rules
 import agent
 import auth
 import google_auth
@@ -139,6 +140,7 @@ def client_meta(request: Request):
 # ---------- Models ----------
 class StageUpdate(BaseModel):
     pipeline_stage: str
+    esito_finale: Optional[Dict[str, Any]] = None  # {importo, banca, note} per Erogato / {motivo, note} per Perso
 
 
 class NoteUpdate(BaseModel):
@@ -774,8 +776,18 @@ async def update_stage(lead_id: str, payload: StageUpdate, current=Depends(get_c
     history = doc.get("history", [])
     history.append({"ts": now_iso(),
                     "action": f"Stage: {doc.get('pipeline_stage')} → {payload.pipeline_stage}"})
-    await db.leads.update_one({"id": lead_id}, {"$set": {
-        "pipeline_stage": payload.pipeline_stage, "updated_at": now_iso(), "history": history}})
+    update = {"pipeline_stage": payload.pipeline_stage, "updated_at": now_iso(), "history": history}
+    if payload.pipeline_stage in scoring_rules.STAGE_FINALI:
+        ef = payload.esito_finale or {}
+        importo = ef.get("importo")
+        update["esito_finale"] = {
+            "stato": payload.pipeline_stage, "ts": now_iso(), "operatore": current.get("name"),
+            "importo": float(importo) if isinstance(importo, (int, float, str)) and str(importo).strip() else None,
+            "banca": str(ef.get("banca") or "")[:120], "motivo": str(ef.get("motivo") or "")[:120],
+            "note": str(ef.get("note") or "")[:1000],
+        }
+        history.append({"ts": now_iso(), "action": f"Esito finale: {payload.pipeline_stage}" + (f" — {update['esito_finale']['banca'] or update['esito_finale']['motivo']}" if (ef.get('banca') or ef.get('motivo')) else "")})
+    await db.leads.update_one({"id": lead_id}, {"$set": update})
     return serialize(await db.leads.find_one({"id": lead_id}))
 
 
@@ -828,6 +840,8 @@ async def pipeline(current=Depends(get_current_user)):
         s = d.get("pipeline_stage")
         if s in board:
             board[s].append(serialize(d))
+    for s in board:
+        board[s].sort(key=lambda l: scoring_rules.TIER_ORDER.get(l.get("tier"), 3))
     return {"stages": scoring.PIPELINE_STAGES, "board": board}
 
 
@@ -903,6 +917,8 @@ async def startup():
     await auth.ensure_indexes(db)
     await auth.seed_admin(db)
     await site_settings.load(db)
+    for old, new in scoring_rules.STAGE_MIGRATION.items():
+        await db.leads.update_many({"pipeline_stage": old}, {"$set": {"pipeline_stage": new}})
 
 
 @app.on_event("shutdown")

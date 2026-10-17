@@ -68,19 +68,35 @@ INVAL_TAGS = {"lieve": "flag-invalidita-lieve", "media": "flag-invalidita-media"
 DISC_TAGS = {"1": "flag-disciplinare-1", "2plus": "flag-disciplinare-2plus"}
 INCUBATORE_CONTRATTI = ("determinato", "maternita", "cig")
 
-# ---- Pipeline ----
-STAGE_NUOVO = "Nuovo Lead"
-STAGE_ALTO = "Da Contattare Alto"
-STAGE_STD = "Da Contattare Std"
+# ---- Pipeline (come da pitch: Nuovo → Contattato → In delibera → Erogato) ----
+STAGE_NUOVO = "Nuovo"
+STAGE_CONTATTATO = "Contattato"
+STAGE_DELIBERA = "In delibera"
+STAGE_EROGATO = "Erogato"
+STAGE_PERSO = "Perso"
 STAGE_MANUALE = "Valutazione Manuale"
-STAGE_CONSOLIDAMENTO = "Consolidamento"
-STAGE_INCUBATORE = "Incubatore Ad Agio"
 STAGE_KO = "Non Fattibile KO"
-PIPELINE_STAGES = [
-    STAGE_NUOVO, STAGE_ALTO, STAGE_STD, STAGE_MANUALE,
-    "In Lavorazione", STAGE_CONSOLIDAMENTO, STAGE_INCUBATORE,
-    STAGE_KO, "Referral Attivo", "B2B Pipeline",
-]
+STAGE_ALTO = STAGE_NUOVO
+STAGE_STD = STAGE_NUOVO
+STAGE_CONSOLIDAMENTO = STAGE_NUOVO
+STAGE_INCUBATORE = STAGE_MANUALE
+PIPELINE_STAGES = [STAGE_NUOVO, STAGE_CONTATTATO, STAGE_DELIBERA, STAGE_EROGATO, STAGE_PERSO, STAGE_MANUALE, STAGE_KO]
+STAGE_MIGRATION = {
+    "Nuovo Lead": STAGE_NUOVO, "Da Contattare Alto": STAGE_NUOVO, "Da Contattare Std": STAGE_NUOVO,
+    "In Lavorazione": STAGE_CONTATTATO, "Consolidamento": STAGE_NUOVO, "Incubatore Ad Agio": STAGE_MANUALE,
+    "Referral Attivo": STAGE_CONTATTATO, "B2B Pipeline": STAGE_DELIBERA,
+}
+STAGE_FINALI = (STAGE_EROGATO, STAGE_PERSO)
+
+# ---- Tier lead (pitch: Gold statali/pensionati, Silver privati grandi, Bronze privati piccoli) ----
+TIER_GOLD, TIER_SILVER, TIER_BRONZE = "gold", "silver", "bronze"
+TIER_LABELS = {TIER_GOLD: "Gold", TIER_SILVER: "Silver", TIER_BRONZE: "Bronze"}
+TIER_ORDER = {TIER_GOLD: 0, TIER_SILVER: 1, TIER_BRONZE: 2}
+SILVER_MIN_DIPENDENTI = 50
+
+# ---- Simulatore rata (indicativo) ----
+SIM_TAN = 0.065
+SIM_DURATE = (60, 84, 96, 120)
 
 # ---- Messaggi esito pubblico ----
 ESITO_MESSAGES = {

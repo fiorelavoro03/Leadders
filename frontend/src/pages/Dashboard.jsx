@@ -12,6 +12,8 @@ import {
 } from "@/components/ui/select";
 import { getStats, listLeads, getPipeline, listConsents, exportConsents, updateStage } from "@/lib/api";
 import { toast } from "sonner";
+import { TierBadge } from "@/components/TierBadge";
+import OutcomeDialog from "@/components/OutcomeDialog";
 import LeadDetail from "@/components/LeadDetail";
 import SettingsPanel from "@/components/SettingsPanel";
 import UsersPanel from "@/components/UsersPanel";
@@ -42,6 +44,22 @@ export default function Dashboard() {
   const [search, setSearch] = useState("");
   const [consents, setConsents] = useState([]);
   const [dragOver, setDragOver] = useState(null);
+  const [outcome, setOutcome] = useState(null);
+
+  const moveLead = async (id, from, stage, esitoFinale) => {
+    setBoard((b) => {
+      const card = (b?.[from] || []).find((l) => l.id === id);
+      if (!card) return b;
+      return { ...b, [from]: b[from].filter((l) => l.id !== id), [stage]: [{ ...card, pipeline_stage: stage }, ...(b[stage] || [])] };
+    });
+    try {
+      await updateStage(id, stage, esitoFinale);
+      toast.success(`Spostato in "${stage}"`);
+    } catch {
+      toast.error("Spostamento non riuscito");
+    }
+    refresh();
+  };
 
   const onDrop = async (e, stage) => {
     e.preventDefault();
@@ -49,18 +67,12 @@ export default function Dashboard() {
     const id = e.dataTransfer.getData("text/lead-id");
     const from = e.dataTransfer.getData("text/lead-stage");
     if (!id || from === stage) return;
-    setBoard((b) => {
-      const card = (b?.[from] || []).find((l) => l.id === id);
-      if (!card) return b;
-      return { ...b, [from]: b[from].filter((l) => l.id !== id), [stage]: [{ ...card, pipeline_stage: stage }, ...(b[stage] || [])] };
-    });
-    try {
-      await updateStage(id, stage);
-      toast.success(`Spostato in "${stage}"`);
-    } catch {
-      toast.error("Spostamento non riuscito");
+    if (stage === "Erogato" || stage === "Perso") {
+      const card = (board?.[from] || []).find((l) => l.id === id);
+      setOutcome({ id, from, stage, name: card?.contatto?.nome || "lead" });
+      return;
     }
-    refresh();
+    await moveLead(id, from, stage);
   };
 
   const refresh = useCallback(async () => {
@@ -161,6 +173,7 @@ export default function Dashboard() {
                           className="w-full text-left p-3 rounded-lg bg-slate-800/60 hover:bg-slate-800 border border-white/5 transition-colors cursor-grab active:cursor-grabbing">
                           <div className="flex items-center justify-between gap-2">
                             <span className="flex items-center gap-1.5 min-w-0"><GripVertical className="h-3.5 w-3.5 text-slate-600 shrink-0" /><span className="font-medium text-sm text-white truncate">{l.contatto?.nome || "Senza nome"}</span></span>
+                            <TierBadge tier={l.tier} testid={`pipeline-tier-${l.id}`} className="shrink-0" />
                             {l.source === "acchiappo" && <span className="text-[10px] font-bold uppercase px-1.5 py-0.5 rounded bg-orange-500/20 text-orange-300 shrink-0" data-testid={`pipeline-source-${l.id}`}>Acchiappo</span>}
                             <span className="font-mono text-xs text-accent font-bold shrink-0">{l.score_categoriale}/10</span>
                           </div>
@@ -222,7 +235,7 @@ export default function Dashboard() {
                       <tr key={l.id} data-testid={`lead-row-${l.id}`} onClick={() => setSelected(l.id)}
                         className="border-t border-white/5 hover:bg-slate-900/60 cursor-pointer">
                         <td className="px-4 py-3">
-                          <div className="font-medium text-white">{l.contatto?.nome || "—"}</div>
+                          <div className="font-medium text-white flex items-center gap-2">{l.contatto?.nome || "—"}<TierBadge tier={l.tier} testid={`list-tier-${l.id}`} /></div>
                           <div className="text-xs text-slate-500">{l.contatto?.email}</div>
                         </td>
                         <td className="px-4 py-3 text-slate-400 hidden md:table-cell">{l.score_categoriale_label}</td>
@@ -305,6 +318,9 @@ export default function Dashboard() {
           <LeadDetail leadId={selected} onClose={() => setSelected(null)}
             onUpdated={() => { refresh(); }} stages={stages} />
         )}
+        {outcome && (
+          <OutcomeDialog stage={outcome.stage} leadName={outcome.name} onCancel={() => setOutcome(null)}
+            onConfirm={async (ef) => { await moveLead(outcome.id, outcome.from, outcome.stage, ef); setOutcome(null); }} />
       </div>
     </div>
   );

@@ -310,15 +310,41 @@ def _apply_company_analysis(result, a):
         result["score_categoriale_azione"] = "Verifica azienda (CIG/crisi) prima del contatto"
 
 
+def _tier(cat, numero_dipendenti, forma, ko):
+    if ko:
+        return None
+    if cat in ("pubblico", "militare", "pensionato", "para-pubblico"):
+        return R.TIER_GOLD
+    if (numero_dipendenti or 0) >= R.SILVER_MIN_DIPENDENTI or (forma or "").lower() == "spa":
+        return R.TIER_SILVER
+    return R.TIER_BRONZE
+
+
+def _simulazione(importo, rata_max):
+    """Rata mensile indicativa (TAN fisso) sulle durate standard, limitata alla rata massima cedibile."""
+    r = R.SIM_TAN / 12
+    piani = []
+    for n in R.SIM_DURATE:
+        rata = round(importo * r / (1 - (1 + r) ** -n), 2) if importo else 0
+        piani.append({"durata_mesi": n, "rata": rata, "sostenibile": rata <= rata_max})
+    best = next((p for p in piani if p["sostenibile"]), None)
+    importo_max = round(rata_max * (1 - (1 + r) ** -120) / r, -2) if rata_max else 0
+    return {"importo": importo, "tan_indicativo": R.SIM_TAN, "piani": piani,
+            "consigliato": best, "importo_massimo_120": importo_max}
+
+
 def evaluate_full(s: dict) -> dict:
     """Valutazione completa a partire dai dati strutturati estratti dall'agente AI."""
     data = normalize(s)
     result = evaluate(data)
+    az = s.get("azienda") or {}
+    result["tier"] = _tier(data["categoria"], az.get("numero_dipendenti"), az.get("forma"), result["esito_algoritmo"] == "ko")
+    result["simulazione"] = _simulazione(s.get("importo_richiesto") or result["importo_desiderato"], result["rata"]["rata_massima"])
     eta = s.get("eta")
     if isinstance(eta, (int, float)) and eta > R.ETA_MASSIMA:
         result["ko_reasons"].append(R.KO_ETA)
         if result["esito_algoritmo"] != "ko":
-            result.update({"esito_algoritmo": "ko", "pipeline_stage": STAGE_KO,
+            result.update({"esito_algoritmo": "ko", "pipeline_stage": STAGE_KO, "tier": None,
                            "esito_titolo": R.ESITO_MESSAGES["ko"][0], "esito_messaggio": R.ESITO_MESSAGES["ko"][1]})
             result["tags"] = [t for t in result["tags"] if t not in ("cqs-qualificato", "flag-ko-assicurativo")] + ["cqs-ko"]
         result["tags"].append("flag-eta-limite")

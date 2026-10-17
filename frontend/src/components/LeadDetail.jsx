@@ -11,20 +11,25 @@ import { getLead, updateStage, updateNote, deleteLead } from "@/lib/api";
 import { toast } from "sonner";
 import LeadActivities from "@/components/LeadActivities";
 import SchedaCliente from "@/components/SchedaCliente";
+import OutcomeDialog from "@/components/OutcomeDialog";
+import { TierBadge } from "@/components/TierBadge";
+
 
 const fmt = (n) => new Intl.NumberFormat("it-IT", { style: "currency", currency: "EUR", maximumFractionDigits: 0 }).format(n || 0);
 
 export default function LeadDetail({ leadId, onClose, onUpdated, stages }) {
   const [lead, setLead] = useState(null);
   const [note, setNote] = useState("");
+  const [pendingStage, setPendingStage] = useState(null);
 
   useEffect(() => {
     getLead(leadId).then((l) => { setLead(l); setNote(l.note_consulente || ""); });
   }, [leadId]);
 
-  const changeStage = async (stage) => {
-    const l = await updateStage(leadId, stage);
-    setLead(l); onUpdated(); toast.success("Stage aggiornato");
+  const changeStage = async (stage, esitoFinale) => {
+    if (!esitoFinale && (stage === "Erogato" || stage === "Perso")) { setPendingStage(stage); return; }
+    const l = await updateStage(leadId, stage, esitoFinale);
+    setLead(l); setPendingStage(null); onUpdated(); toast.success("Stage aggiornato");
   };
   const saveNote = async () => {
     await updateNote(leadId, note); toast.success("Nota salvata"); onUpdated();
@@ -43,10 +48,11 @@ export default function LeadDetail({ leadId, onClose, onUpdated, stages }) {
           <div>
             <div className="sticky top-0 bg-slate-950 border-b border-white/10 px-6 py-4 flex items-center justify-between z-10">
               <div>
-                <h3 className="font-display font-bold text-lg text-white">{lead.contatto?.nome || "Senza nome"}
-                  {lead.source === "acchiappo" && <span className="ml-2 align-middle text-[10px] font-bold uppercase px-1.5 py-0.5 rounded bg-orange-500/20 text-orange-300" data-testid="lead-source-badge">Sito acchiappo</span>}
+                <h3 className="font-display font-bold text-lg text-white flex items-center gap-2 flex-wrap">{lead.contatto?.nome || "Senza nome"}
+                  <TierBadge tier={lead.tier} testid="lead-tier-badge" />
+                  {lead.source === "acchiappo" && <span className="align-middle text-[10px] font-bold uppercase px-1.5 py-0.5 rounded bg-orange-500/20 text-orange-300" data-testid="lead-source-badge">Sito acchiappo</span>}
                 </h3>
-                <p className="text-xs text-slate-400">{lead.pipeline_stage}</p>
+                <p className="text-xs text-slate-400">{lead.pipeline_stage}{lead.esito_finale?.importo ? ` · ${new Intl.NumberFormat("it-IT", { style: "currency", currency: "EUR", maximumFractionDigits: 0 }).format(lead.esito_finale.importo)}` : ""}{lead.esito_finale?.motivo ? ` · ${lead.esito_finale.motivo}` : ""}</p>
               </div>
               <Button data-testid="detail-close-button" variant="ghost" size="icon" onClick={onClose} className="text-slate-400">
                 <X className="h-5 w-5" />
@@ -228,6 +234,10 @@ export default function LeadDetail({ leadId, onClose, onUpdated, stages }) {
                     {stages.map((s) => <SelectItem key={s} value={s}>{s}</SelectItem>)}
                   </SelectContent>
                 </Select>
+                {pendingStage && (
+                  <OutcomeDialog stage={pendingStage} leadName={lead.contatto?.nome || "lead"} onCancel={() => setPendingStage(null)}
+                    onConfirm={(ef) => changeStage(pendingStage, ef)} />
+                )}
               </div>
 
               {/* GDPR consenso */}

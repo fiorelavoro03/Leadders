@@ -69,7 +69,7 @@ DEFAULTS = {
         "dominio": "",
     },
     "limiti": {
-        "max_sessioni_ip_giorno": 8,
+        "max_sessioni_ip_giorno": 40,
         "max_sessioni_giorno": 500,
         "max_messaggi_sessione": 30,
         "max_messaggi_giorno": 3000,

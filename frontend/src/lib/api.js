@@ -59,8 +59,8 @@ export const sendChatMessage = (session_id, text) =>
 // Lead CRM (protetto)
 export const listLeads = (params) => client.get("/leads", { params }).then((r) => r.data);
 export const getLead = (id) => client.get(`/leads/${id}`).then((r) => r.data);
-export const updateStage = (id, pipeline_stage) =>
-  client.patch(`/leads/${id}/stage`, { pipeline_stage }).then((r) => r.data);
+export const updateStage = (id, pipeline_stage, esito_finale) =>
+  client.patch(`/leads/${id}/stage`, { pipeline_stage, esito_finale }).then((r) => r.data);
 export const updateNote = (id, note_consulente) =>
   client.patch(`/leads/${id}/note`, { note_consulente }).then((r) => r.data);
 export const deleteLead = (id) => client.delete(`/leads/${id}`).then((r) => r.data);

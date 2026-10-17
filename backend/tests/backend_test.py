@@ -146,7 +146,7 @@ def test_crm_requires_auth(anon, method, path):
     if method == "GET":
         r = anon.get(url)
     elif method == "PATCH":
-        r = anon.patch(url, json={"pipeline_stage": "In Lavorazione"})
+        r = anon.patch(url, json={"pipeline_stage": "Contattato"})
     elif method == "DELETE":
         r = anon.delete(url)
     assert r.status_code in (401, 403), f"{method} {path} returned {r.status_code}, expected 401/403"
@@ -178,7 +178,9 @@ def _base(**ov):
 def test_scoring_militare_qualificato():
     r = scoring.evaluate_full(_base())
     assert r["esito_algoritmo"] == "qualificato"
-    assert r["pipeline_stage"] == "Da Contattare Alto"
+    assert r["pipeline_stage"] == "Nuovo"
+    assert r["tier"] == "gold"
+    assert r["simulazione"]["piani"][-1]["durata_mesi"] == 120
 
 
 def test_scoring_ko_sotto_soglia():
@@ -268,7 +270,7 @@ def test_update_stage_and_note(auth_sess):
         pytest.skip("no leads")
     lid = leads[0]["id"]
     original = leads[0]["pipeline_stage"]
-    r = auth_sess.patch(f"{API}/leads/{lid}/stage", json={"pipeline_stage": "In Lavorazione"})
+    r = auth_sess.patch(f"{API}/leads/{lid}/stage", json={"pipeline_stage": "Contattato"})
     assert r.status_code == 200
     r2 = auth_sess.patch(f"{API}/leads/{lid}/note", json={"note_consulente": "TEST nota auth"})
     assert r2.status_code == 200

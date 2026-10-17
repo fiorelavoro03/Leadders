@@ -4,7 +4,7 @@ from datetime import datetime, timezone, timedelta
 
 TIPI = ("chiamata", "appuntamento", "follow-up", "email", "nota")
 ESITI = ("", "risposto", "non risposto", "richiamare", "appuntamento fissato", "interessato", "non interessato", "documenti richiesti", "pratica avviata")
-STAGE_CALDI = ("Da Contattare Alto", "Da Contattare Std", "Nuovo Lead", "Valutazione Manuale")
+STAGE_CALDI = ("Nuovo", "Valutazione Manuale")
 
 
 def now_iso():

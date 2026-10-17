@@ -42,7 +42,7 @@ async def check_start(db, request: Request, honeypot: str, limiti: dict):
     require_browser(request)
     if (honeypot or "").strip():
         raise HTTPException(status_code=400, detail="Richiesta non valida")
-    await _bump(db, f"start:{client_ip(request)}", int(limiti.get("max_sessioni_ip_giorno", 8)),
+    await _bump(db, f"start:{client_ip(request)}", int(limiti.get("max_sessioni_ip_giorno", 40)),
                 "Hai raggiunto il numero massimo di verifiche per oggi. Riprova domani.")
     await _bump(db, "global:start", int(limiti.get("max_sessioni_giorno", 500)),
                 "Servizio momentaneamente non disponibile. Riprova più tardi.")
