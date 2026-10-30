@@ -40,6 +40,8 @@ export const getChatUsage = () => client.get("/settings/usage").then((r) => r.da
 
 // Vista Oggi & attività
 export const getToday = () => client.get("/today").then((r) => r.data);
+export const getCriticita = (stato) => client.get("/criticita", { params: stato ? { stato } : {} }).then((r) => r.data);
+export const updateVerificaAzienda = (id, payload) => client.patch(`/leads/${id}/verifica-azienda`, payload).then((r) => r.data);
 export const listActivities = (leadId) => client.get(`/leads/${leadId}/activities`).then((r) => r.data);
 export const createActivity = (leadId, payload) => client.post(`/leads/${leadId}/activities`, payload).then((r) => r.data);
 export const updateActivity = (id, payload) => client.patch(`/activities/${id}`, payload).then((r) => r.data);

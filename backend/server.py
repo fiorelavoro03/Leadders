@@ -27,6 +27,7 @@ from bson import ObjectId
 import reminders
 import abuse
 import activities
+import criticita
 import company_data
 import notifications
 import hmac
@@ -371,6 +372,49 @@ async def today(current=Depends(get_current_user)):
     return await activities.today_view(db)
 
 
+class VerificaAziendaUpdate(BaseModel):
+    stato: Optional[str] = Field(None, pattern=r"^(aperta|in_verifica|fattibile|non_fattibile)$")
+    assegnato_a: Optional[str] = Field(None, max_length=200)
+    note: Optional[str] = Field(None, max_length=2000)
+
+
+@api_router.get("/criticita")
+async def criticita_list(stato: Optional[str] = None, current=Depends(get_current_user)):
+    data = await criticita.elenco(db, stato)
+    users = await db.users.find({}, {"_id": 0, "email": 1, "name": 1, "role": 1}).to_list(200)
+    data["consulenti"] = users
+    return data
+
+
+@api_router.patch("/leads/{lead_id}/verifica-azienda")
+async def criticita_update(lead_id: str, payload: VerificaAziendaUpdate, current=Depends(get_current_user)):
+    lead = await db.leads.find_one({"id": lead_id})
+    if not lead:
+        raise HTTPException(status_code=404, detail="Lead non trovato")
+    if not lead.get("criticita_azienda"):
+        raise HTTPException(status_code=400, detail="Il lead non ha criticità aziendali")
+    consulente = None
+    if payload.assegnato_a:
+        if current.get("role") != "admin":
+            raise HTTPException(status_code=403, detail="Solo l'amministratore assegna le verifiche")
+        consulente = await db.users.find_one({"email": payload.assegnato_a.lower()}, {"_id": 0, "email": 1, "name": 1})
+        if not consulente:
+            raise HTTPException(status_code=404, detail="Consulente non trovato")
+    elif payload.assegnato_a == "" and current.get("role") != "admin":
+        raise HTTPException(status_code=403, detail="Solo l'amministratore assegna le verifiche")
+    assegnato = (lead.get("verifica_azienda") or {}).get("assegnato_a")
+    if payload.stato in ("fattibile", "non_fattibile") and current.get("role") != "admin" and assegnato != current.get("email"):
+        raise HTTPException(status_code=403, detail="Solo il consulente assegnato o l'amministratore può decidere")
+    v, stage, actions = criticita.applica(lead, payload, current, consulente)
+    history = lead.get("history", []) + [{"ts": now_iso(), "action": a} for a in actions]
+    update = {"verifica_azienda": v, "history": history, "updated_at": now_iso()}
+    if stage and lead.get("pipeline_stage") not in scoring_rules.STAGE_FINALI:
+        update["pipeline_stage"] = stage
+        history.append({"ts": now_iso(), "action": f"Stage: {lead.get('pipeline_stage')} → {stage}"})
+    await db.leads.update_one({"id": lead_id}, {"$set": update})
+    return serialize(await db.leads.find_one({"id": lead_id}))
+
+
 @api_router.get("/leads/{lead_id}/activities")
 async def list_activities(lead_id: str, current=Depends(get_current_user)):
     return await db.activities.find({"lead_id": lead_id}, {"_id": 0}).sort("data", -1).to_list(500)
@@ -629,6 +673,7 @@ async def _finalize(session, history, meta=None):
         **result,
         "gdpr_consent": gdpr_consent,
         "note_consulente": "",
+        "verifica_azienda": criticita.iniziale({"criticita_azienda": result.get("criticita_azienda")}),
         "history": [{"ts": now_iso(), "action": f"Lead da agente AI → {result['pipeline_stage']}"}],
         "transcript": history,
     }
@@ -833,6 +878,7 @@ async def stats(current=Depends(get_current_user)):
         "tasso_qualifica": round((qualificati / total * 100), 1) if total else 0,
         "valore_potenziale": valore, "by_esito": by_esito, "by_stage": by_stage,
         "stages": scoring.PIPELINE_STAGES,
+        "criticita_aperte": sum(1 for d in docs if d.get("criticita_azienda") and (d.get("verifica_azienda") or {}).get("stato", "aperta") in ("aperta", "in_verifica")),
     }
 
 

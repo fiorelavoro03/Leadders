@@ -272,7 +272,7 @@ def normalize(s: dict) -> dict:
     }
 
 
-_NEUTRAL = ("", "nessuna nota", "non determinabile", "n.d.")
+_NEUTRAL = ("", "nessuna nota", "non determinabile", "n.d.", "nessuna", "nessuno", "nessuno noto", "no", "non risulta", "assente")
 
 
 def _company_criticita(a):

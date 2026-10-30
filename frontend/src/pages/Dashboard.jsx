@@ -20,6 +20,7 @@ import UsersPanel from "@/components/UsersPanel";
 import RemindersPanel from "@/components/RemindersPanel";
 import ChangePasswordDialog from "@/components/ChangePasswordDialog";
 import TodayPanel from "@/components/TodayPanel";
+import CriticitaPanel from "@/components/CriticitaPanel";
 import { LOGO } from "@/lib/brand";
 import { useAuth } from "@/lib/auth";
 
@@ -141,6 +142,7 @@ export default function Dashboard() {
               <TabsList data-testid="dashboard-tabs" className="bg-slate-900 border border-white/10 w-max min-w-full sm:min-w-0 sm:w-auto justify-start h-10">
                 <TabsTrigger data-testid="tab-today" value="today">Oggi</TabsTrigger>
                 <TabsTrigger data-testid="tab-pipeline" value="pipeline">Pipeline</TabsTrigger>
+                <TabsTrigger data-testid="tab-criticita" value="criticita" className="gap-1.5">Criticità{stats?.criticita_aperte > 0 && <span data-testid="tab-criticita-count" className="text-[10px] font-bold px-1.5 rounded-full bg-amber-400 text-slate-900">{stats.criticita_aperte}</span>}</TabsTrigger>
                 <TabsTrigger data-testid="tab-leads" value="leads">Lead</TabsTrigger>
                 <TabsTrigger data-testid="tab-consents" value="consents">GDPR</TabsTrigger>
                 <TabsTrigger data-testid="tab-reminders" value="reminders">Richiami</TabsTrigger>
@@ -150,6 +152,7 @@ export default function Dashboard() {
             </div>
 
             <TabsContent value="today" className="mt-6"><TodayPanel onOpenLead={setSelected} /></TabsContent>
+            <TabsContent value="criticita" className="mt-6"><CriticitaPanel onOpenLead={setSelected} /></TabsContent>
             <TabsContent value="reminders" className="mt-6"><RemindersPanel isAdmin={user?.role === "admin"} /></TabsContent>
             <TabsContent value="settings" className="mt-6"><SettingsPanel isAdmin={user?.role === "admin"} /></TabsContent>
             {user?.role === "admin" && <TabsContent value="users" className="mt-6"><UsersPanel /></TabsContent>}
