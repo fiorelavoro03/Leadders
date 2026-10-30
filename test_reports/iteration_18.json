@@ -1,0 +1,39 @@
+{
+  "summary": "Iteration 18: tested the 'Criticità aziendali' feature on backend and frontend. BACKEND: the new tests/test_criticita.py passes 7/7. GET /api/criticita works: 401 when anonymous; the demo lead has criticita ['crisi aziendale','cassa integrazione cigs in corso dal 2025'], stato 'aperta', azienda 'Acciaierie Demo SpA' and rischio 'alto'; conteggi has 4 keys; consulenti is filled and contains no secrets. Assigning the admin moves the lead to in_verifica and adds the history entry. The note is saved. The ?stato filter works for in_verifica and aperta. Consulente checks: a test consulente was created with a password; first-time TOTP setup through the API worked and the user was deleted afterwards. He gets 403 on assign, on unassign, and on fattibile/non_fattibile when the lead is not assigned to him; once assigned to him he can decide. Admin fattibile gives stage 'Nuovo', decisa_da is set and history contains 'Verifica azienda: Fattibile'. non_fattibile gives stage 'Non Fattibile KO'. Restore was done. Errors: a lead without criticità gives 400, an invalid stato 422, an unknown lead 404, an unknown consulente 404. stats.criticita_aperte >= 1. Regression across backend_test, scoring_golden, acchiappo_chat, pipeline_tier_sim and criticita: 103/105 passed on the first run. The 2 failures were 429s from the in-memory totp_verify rate limit (15 per 5 minutes per IP). The retry after 90s still got 429. After the 5-minute window both passed, so the result is 105/105. FRONTEND at 1920x800 and 390x844: the Criticità tab and its badge show '1'. The card, criticità list and stato badge render. The assign select lists 'Nessun consulente' and 'Gabriele Fiore'; assigning shows the 'Consulente assegnato' toast and the badge changes to 'In verifica'. Notes save with the 'Note salvate' toast. All 5 filters work, including the empty state. The open button opens lead-detail-drawer. Fattibile shows the toast and the card moves to the Fattibili filter. After a reload the lead is in the Pipeline 'Nuovo' column, but it was not there before the reload (see the integration issue). Mobile: scrollWidth is 390 on the panel and the drawer; no elements overflow; the filter chips scroll inside their own container. The demo lead was restored to aperta, unassigned, empty note and stage 'Valutazione Manuale'.",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "PATCH /api/leads/{id}/verifica-azienda", "issue": "Resetting to stato 'aperta' or 'in_verifica' after a decision does not clear decisa_da or decisa_il, so stale decision metadata remains (seen on the demo lead after the restore)."},
+      {"endpoint": "PATCH /api/leads/{id}/verifica-azienda", "issue": "A non-admin consulente can set stato 'aperta' or 'in_verifica' on any lead, including leads not assigned to him and leads already decided, which reopens an admin decision. Only fattibile/non_fattibile are guarded. Consider requiring admin or the assigned consulente for every stato change."},
+      {"endpoint": "GET /api/criticita?stato=", "issue": "An invalid stato value is not validated: it silently returns an empty list instead of 422."},
+      {"endpoint": "DELETE /api/users/{email}", "issue": "Deleting a consulente leaves verifica_azienda.assegnato_a pointing to a user that no longer exists. The lead stays 'in_verifica' and only the admin can decide it."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "CriticitaPanel Card status badge", "issue": "The stato badge uses the plural filter labels from STATI ('Aperte', 'Fattibili', 'Non fattibili') for a single lead. It should be singular ('Aperta', 'Fattibile', 'Non fattibile'), like STATO_LABELS in the backend.", "selector": "[data-testid^='criticita-stato-']", "priority": "LOW"}
+    ],
+    "integration_issues": [
+      {"flow": "Decision in Criticità -> Dashboard state", "issue": "After Fattibile or Non fattibile, only the panel refreshes (onChanged=refresh). The Dashboard stats and leads are not refreshed: the badge tab-criticita-count stays at '1' (it should disappear), and the Pipeline tab does not show the lead in 'Nuovo' until the page is reloaded. Assign/unassign has the same problem. Fix: pass a callback from Dashboard (e.g. onChanged={refresh}) to CriticitaPanel and call it after each successful act().", "affected_selectors": ["[data-testid='tab-criticita-count']", "[data-testid='pipeline-stage-1']"]}
+    ],
+    "design_issues": []
+  },
+  "test_report_links": ["/app/backend/tests/test_criticita.py", "/app/test_reports/pytest/pytest_results_iter18.xml"],
+  "action_items": [
+    "CriticitaPanel: after each successful update, refresh the Dashboard stats and leads (lift the callback from Dashboard.jsx) so the badge and the Pipeline update without a reload.",
+    "CriticitaPanel: use singular labels for the card stato badge.",
+    "Backend: clear decisa_da and decisa_il when stato goes back to aperta or in_verifica, and restrict stato changes by non-admins to the assigned consulente.",
+    "Optional: validate the ?stato query param in GET /api/criticita, and clear assegnato_a in verifiche when a user is deleted."
+  ],
+  "critical_code_review_comments": [
+    "criticita.elenco loads up to 500 leads and filters by stato in Python. That is fine at the current scale; a Mongo filter on verifica_azienda.stato would scale better, with leads that have no verifica_azienda treated as 'aperta'.",
+    "The applied stage is skipped when pipeline_stage is in STAGE_FINALI (Erogato/Perso). Fattibile on a 'Perso' lead therefore leaves it in Perso silently, with no history note. This may be intended, but the UI toast still says 'il lead torna in pipeline'.",
+    "Rate limit: totp_verify allows 15 requests per 5 minutes per IP and is in-memory. The full regression suite uses more than 15 logins, so it always hits 429 once; a 90s wait is not enough, it needs about 5 minutes."
+  ],
+  "updated_files": ["/app/backend/tests/test_criticita.py"],
+  "success_rate": {"backend": "100% (7/7 new, 105/105 regression after rate-limit window)", "frontend": "90% (all flows work; badge and pipeline are stale until reload)"},
+  "seed_data_creation": "A temporary user test_cons_criticita@example.com was created and then deleted. The demo lead b39466a1 was restored to aperta, unassigned, empty note and stage 'Valutazione Manuale'. History entries were added to it.",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Run tests from /app/backend/tests with backend/.env exported (pytest.ini uses xdist). test_criticita.py imports full_login from backend_test.py. The TOTP limit is 15 verifies per 5 minutes per IP (in-memory): wait 5 minutes on 429. UI: click cookie-reject-button first, because the cookie banner blocks the criticita-assegna select. Admin TOTP secret: 5IJTY6C5LWPTFQHUVLCDMSNKRTOUTGE2."
+}

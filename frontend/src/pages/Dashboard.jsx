@@ -152,7 +152,7 @@ export default function Dashboard() {
             </div>
 
             <TabsContent value="today" className="mt-6"><TodayPanel onOpenLead={setSelected} /></TabsContent>
-            <TabsContent value="criticita" className="mt-6"><CriticitaPanel onOpenLead={setSelected} /></TabsContent>
+            <TabsContent value="criticita" className="mt-6"><CriticitaPanel onOpenLead={setSelected} onChanged={refresh} /></TabsContent>
             <TabsContent value="reminders" className="mt-6"><RemindersPanel isAdmin={user?.role === "admin"} /></TabsContent>
             <TabsContent value="settings" className="mt-6"><SettingsPanel isAdmin={user?.role === "admin"} /></TabsContent>
             {user?.role === "admin" && <TabsContent value="users" className="mt-6"><UsersPanel /></TabsContent>}

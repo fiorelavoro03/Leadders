@@ -168,6 +168,12 @@ credito avviene con consenso esplicito, valutazione trasparente e tutela garanti
   tabelle overflow-x-auto, drawer overflow-x-hidden, Settings min-w-0. Chat: altezza mobile min(540px, 100dvh-6rem), chip ≥44px,
   input 16px, safe-area, viewport-fit=cover, toast con dettaglio errore. Test iteration_17: 0 overflow su tutte le pagine/tab.
 
+## Implemented (2026-10-30) — Sezione Criticità aziendali
+- `criticita.py` + tab "Criticità" (badge con conteggio aperte): elenco lead con problemi azienda (crisi/CIG/procedure/perdite),
+  stati aperta → in_verifica → fattibile/non_fattibile; admin assegna il consulente (select), note, decisione (admin o assegnato);
+  fattibile → stage Nuovo, non fattibile → Non Fattibile KO. Endpoint GET /api/criticita, PATCH /api/leads/{id}/verifica-azienda.
+  Fix: `_NEUTRAL` includeva solo alcune negazioni ("nessuna" veniva contata come criticità). Lead demo: Luca Verdi / Acciaierie Demo SpA.
+
 ## Backlog / Prossimi passi (P0/P1/P2)
 - Utente: inserire API key Tavily (app.tavily.com, gratuita) per attivare la ricerca web reale.
 - P1: Vista "Oggi", attività/follow-up per lead, email al consulente a nuovo lead, drag&drop pipeline, nurturing KO.

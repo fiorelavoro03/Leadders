@@ -85,12 +85,13 @@ function Card({ c, consulenti, isAdmin, me, onOpen, onChanged }) {
   );
 }
 
-export default function CriticitaPanel({ onOpenLead }) {
+export default function CriticitaPanel({ onOpenLead, onChanged }) {
   const { user } = useAuth();
   const [data, setData] = useState(null);
   const [filtro, setFiltro] = useState("");
   const refresh = useCallback(() => getCriticita(filtro).then(setData).catch(() => toast.error("Impossibile caricare le criticità")), [filtro]);
   useEffect(() => { refresh(); }, [refresh]);
+  const changed = () => { refresh(); onChanged?.(); };
 
   if (!data) return <div className="py-16 flex justify-center"><Loader2 className="h-6 w-6 animate-spin text-accent" /></div>;
   const consulenti = (data.consulenti || []).filter((u) => u.email);
@@ -111,7 +112,7 @@ export default function CriticitaPanel({ onOpenLead }) {
         <div className="py-12 text-center text-slate-500 text-sm" data-testid="criticita-empty">Nessuna criticità {filtro ? "in questo stato" : "aperta"}: tutte le aziende dei lead risultano regolari.</div>
       ) : (
         <div className="grid lg:grid-cols-2 gap-4">
-          {data.items.map((c) => <Card key={c.id + (c.verifica?.updated_at || "")} c={c} consulenti={consulenti} isAdmin={user?.role === "admin"} me={user?.email} onOpen={onOpenLead} onChanged={refresh} />)}
+          {data.items.map((c) => <Card key={c.id + (c.verifica?.updated_at || "")} c={c} consulenti={consulenti} isAdmin={user?.role === "admin"} me={user?.email} onOpen={onOpenLead} onChanged={changed} />)}
         </div>
       )}
     </div>
