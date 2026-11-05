@@ -56,7 +56,7 @@ async def check_message(db, request: Request, session: dict, limiti: dict):
         raise HTTPException(status_code=429, detail="Un attimo, sto ancora rispondendo.")
     _last_msg[sid] = now
     user_msgs = sum(1 for m in session.get("history", []) if m.get("role") == "user")
-    if user_msgs >= int(limiti.get("max_messaggi_sessione", 30)):
+    if user_msgs >= int(limiti.get("max_messaggi_sessione", 45)):
         raise HTTPException(status_code=429, detail="L'intervista ha superato la lunghezza massima. Ricomincia da capo.")
     await _bump(db, "global:msg", int(limiti.get("max_messaggi_giorno", 3000)),
                 "Servizio momentaneamente non disponibile. Riprova più tardi.")

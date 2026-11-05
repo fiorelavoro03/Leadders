@@ -771,7 +771,11 @@ async def chat_message(payload: ChatMessage, request: Request):
     if azienda_analysis:
         cfg["azienda_analysis"] = azienda_analysis
 
-    reply = await agent.next_message(history[:-1], payload.text, cfg)
+    try:
+        reply = await agent.next_message(history[:-1], payload.text, cfg)
+    except Exception as e:
+        logger.error(f"LLM error: {e}")
+        raise HTTPException(status_code=503, detail="L'assistente è momentaneamente non disponibile. Riprova tra qualche istante: la tua risposta non è andata persa.")
 
     completed = "[FINE_INTERVISTA]" in reply
     reply_clean = reply.replace("[FINE_INTERVISTA]", "").strip()

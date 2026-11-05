@@ -1,0 +1,698 @@
+[
+ {
+  "idx": 3,
+  "persona": {
+   "cat": "privato",
+   "nome": "Anna Conti",
+   "eta": 43,
+   "tel": "3196336950",
+   "email": "anna.conti90@example.com",
+   "nascita": "05/02/1983 a Firenze",
+   "motivo": "Spesa urgente",
+   "importo": "15-20 mila",
+   "indeterminato": true,
+   "azienda": "Hotel Miramare",
+   "dipendenti": "Meno di 16",
+   "orario": "Part Time",
+   "stipendio": "1.000-1.500",
+   "mansione": "Impiegato",
+   "assunzione": "3-10 anni fa",
+   "tfr": "In azienda",
+   "fondo": "Cometa",
+   "n_fin": "Nessuno",
+   "tipo_fin": "Delega",
+   "durata": "60 mesi",
+   "rata": "Meno di 150",
+   "delega": "No",
+   "nucleo": "2.000-3.000",
+   "invalidita": "Sì, 46-66%",
+   "crif": "Disguidi",
+   "ente": "Altra cassa",
+   "pensione_anni": "Oltre 20",
+   "consenso": true
+  },
+  "turni": [
+   {
+    "bot": "Ciao, benvenuto in Leadders. Sono il tuo assistente per la cessione del quinto: in 2 minuti verifico se puoi accedere alla liquidità, senza impegno. Partiamo: **a cosa ti servirebbe la liquidità?**",
+    "opzioni": [
+     "Liquidità extra",
+     "Estinguere debiti",
+     "Casa / ristrutturazione",
+     "Spesa urgente",
+     "Altro"
+    ],
+    "cliente": "Spesa urgente"
+   },
+   {
+    "bot": "Capisco, ti aiuto subito. Quale importo ti servirebbe?",
+    "opzioni": [
+     "5-10 mila",
+     "10-15 mila",
+     "15-20 mila",
+     "20-30 mila",
+     "30-50 mila",
+     "Oltre 50 mila"
+    ],
+    "cliente": "15-20 mila"
+   },
+   {
+    "bot": "Perfetto, andiamo avanti. Quanti anni hai compiuti? Basta il numero.",
+    "opzioni": [],
+    "cliente": "43"
+   },
+   {
+    "bot": "Grazie, procediamo. Qual è la tua categoria lavorativa?",
+    "opzioni": [
+     "Dipendente privato",
+     "Pensionato",
+     "Statale / Pubblico",
+     "Militare / Forze dell'ordine"
+    ],
+    "cliente": "Dipendente privato"
+   },
+   {
+    "bot": "Grazie, procediamo con il percorso per dipendenti privati. Hai un contratto a tempo indeterminato?",
+    "opzioni": [
+     "Sì",
+     "No"
+    ],
+    "cliente": "Sì"
+   },
+   {
+    "bot": "Ottimo, il tempo indeterminato è un requisito importante. Qual è il nome dell'azienda (ragione sociale) in cui lavori?",
+    "opzioni": [],
+    "cliente": "Hotel Miramare"
+   },
+   {
+    "bot": "Grazie, ho registrato. Quanti dipendenti ha l'azienda?",
+    "opzioni": [
+     "Meno di 16",
+     "16-50",
+     "50-200",
+     "Oltre 200",
+     "Non so"
+    ],
+    "cliente": "Meno di 16"
+   },
+   {
+    "bot": "Perfetto, andiamo avanti. Che orario di lavoro hai?",
+    "opzioni": [
+     "Full Time",
+     "Part Time"
+    ],
+    "cliente": "Part Time"
+   },
+   {
+    "bot": "Grazie, ho registrato il part time. Qual è il tuo stipendio netto mensile?",
+    "opzioni": [
+     "Meno di 700",
+     "700-1.000",
+     "1.000-1.500",
+     "1.500-2.000",
+     "Oltre 2.000"
+    ],
+    "cliente": "1.000-1.500"
+   },
+   {
+    "bot": "Perfetto, andiamo avanti. Qual è la tua mansione?",
+    "opzioni": [
+     "Operaio",
+     "Impiegato",
+     "Quadro / Dirigente",
+     "Commesso / Addetto vendita",
+     "Altro"
+    ],
+    "cliente": "Impiegato"
+   },
+   {
+    "bot": "Grazie, ho registrato. In che anno sei stato assunto?",
+    "opzioni": [
+     "Meno di 1 anno fa",
+     "1-3 anni fa",
+     "3-10 anni fa",
+     "Oltre 10 anni fa"
+    ],
+    "cliente": "3-10 anni fa"
+   },
+   {
+    "bot": "Perfetto, grazie. Il TFR è rimasto in azienda o è stato versato in un fondo?",
+    "opzioni": [
+     "In azienda",
+     "In un fondo",
+     "Non so"
+    ],
+    "cliente": "In azienda"
+   },
+   {
+    "bot": "Grazie, ho registrato il TFR in azienda. Hai dei finanziamenti in corso?",
+    "opzioni": [
+     "Nessuno",
+     "Uno",
+     "Due",
+     "Tre o più"
+    ],
+    "cliente": "Nessuno"
+   },
+   {
+    "bot": "Perfetto, nessun finanziamento in corso. L'azienda concede la delega di pagamento?",
+    "opzioni": [
+     "Sì",
+     "No",
+     "Non so"
+    ],
+    "cliente": "No"
+   },
+   {
+    "bot": "Capito, grazie per la precisione. Qual è il reddito complessivo mensile del tuo nucleo familiare?",
+    "opzioni": [
+     "Solo il mio",
+     "Fino a 2.000",
+     "2.000-3.000",
+     "3.000-4.500",
+     "Oltre 4.500"
+    ],
+    "cliente": "2.000-3.000"
+   },
+   {
+    "bot": "Grazie, ho registrato. Hai un'invalidità riconosciuta?",
+    "opzioni": [
+     "No",
+     "Sì, sotto il 46%",
+     "Sì, 46-66%",
+     "Sì, oltre il 67%"
+    ],
+    "cliente": "Sì, 46-66%"
+   },
+   {
+    "bot": "Grazie, ho registrato l'invalidità. Hai un'istanza in corso per un aggiornamento o una revisione della percentuale?",
+    "opzioni": [
+     "Sì",
+     "No"
+    ],
+    "cliente": "Sì"
+   },
+   {
+    "bot": "Grazie, ho registrato anche l'istanza. Hai delle segnalazioni CRIF a tuo carico?",
+    "opzioni": [
+     "Nessuna",
+     "Ritardi",
+     "Disguidi",
+     "Pignoramenti",
+     "Bocciature recenti",
+     "Non so"
+    ],
+    "cliente": "Disguidi"
+   },
+   {
+    "bot": "Grazie, ho registrato tutto. Per inviarti la simulazione, mi indichi nome, telefono ed email?",
+    "opzioni": [],
+    "cliente": "Anna Conti, 3196336950, anna.conti90@example.com"
+   },
+   {
+    "bot": "Grazie Anna, ho registrato i tuoi contatti. Acconsenti al trattamento dei tuoi dati personali per essere ricontattata e ricevere la simulazione?",
+    "opzioni": [
+     "Sì, acconsento",
+     "No"
+    ],
+    "cliente": "Sì, acconsento"
+   }
+  ],
+  "esito": {
+   "esito": "qualificato",
+   "titolo": "Congratulazioni, sei qualificato!",
+   "stage": "Nuovo",
+   "tier": "bronze",
+   "turni": 20,
+   "lead_id": null
+  },
+  "errore": null
+ },
+ {
+  "idx": 2,
+  "persona": {
+   "cat": "pensionato",
+   "nome": "Rosa Mancini",
+   "eta": 72,
+   "tel": "3147844639",
+   "email": "rosa.mancini15@example.com",
+   "nascita": "25/03/1954 a Salerno",
+   "motivo": "Spesa urgente",
+   "importo": "30-50 mila",
+   "indeterminato": true,
+   "azienda": "ASL Napoli 1",
+   "dipendenti": "Meno di 16",
+   "orario": "Full Time",
+   "stipendio": "1.000-1.500",
+   "mansione": "Insegnante",
+   "assunzione": "1-3 anni fa",
+   "tfr": "In azienda",
+   "fondo": "Previndai",
+   "n_fin": "Uno",
+   "tipo_fin": "Prestito personale",
+   "durata": "84 mesi",
+   "rata": "Meno di 150",
+   "delega": "Sì",
+   "nucleo": "2.000-3.000",
+   "invalidita": "Sì, sotto il 46%",
+   "crif": "Nessuna",
+   "ente": "INPS",
+   "pensione_anni": "Oltre 20",
+   "consenso": true
+  },
+  "turni": [
+   {
+    "bot": "Ciao, benvenuto in Leadders. Sono il tuo assistente per la cessione del quinto: in 2 minuti verifico se puoi accedere alla liquidità, senza impegno. Partiamo: **a cosa ti servirebbe la liquidità?**",
+    "opzioni": [
+     "Liquidità extra",
+     "Estinguere debiti",
+     "Casa / ristrutturazione",
+     "Spesa urgente",
+     "Altro"
+    ],
+    "cliente": "Spesa urgente"
+   },
+   {
+    "bot": "Capisco, ci pensiamo subito. Quale importo ti servirebbe?",
+    "opzioni": [
+     "5-10 mila",
+     "10-15 mila",
+     "15-20 mila",
+     "20-30 mila",
+     "30-50 mila",
+     "Oltre 50 mila"
+    ],
+    "cliente": "30-50 mila"
+   },
+   {
+    "bot": "Perfetto, andiamo avanti. Quanti anni hai compiuti? Basta il numero.",
+    "opzioni": [],
+    "cliente": "72"
+   },
+   {
+    "bot": "Grazie, procediamo. Qual è la tua categoria lavorativa?",
+    "opzioni": [
+     "Dipendente privato",
+     "Pensionato",
+     "Statale / Pubblico",
+     "Militare / Forze dell'ordine"
+    ],
+    "cliente": "Pensionato"
+   },
+   {
+    "bot": "Grazie, procediamo con i tuoi dati. Qual è il tuo nome e cognome completo?",
+    "opzioni": [],
+    "cliente": "Rosa Mancini"
+   },
+   {
+    "bot": "Grazie, Rosa. Qual è la tua data di nascita e la provincia in cui sei nata?",
+    "opzioni": [
+     "Sì",
+     "No",
+     "Non so"
+    ],
+    "cliente": "Sì"
+   },
+   {
+    "bot": "Mi sa che la risposta non c'entra con la domanda, nessun problema. Mi indichi la data di nascita e la provincia in cui è nata? Ad esempio: 12/03/1953, Roma.",
+    "opzioni": [],
+    "cliente": "25/03/1954 a Salerno"
+   },
+   {
+    "bot": "Grazie, Rosa, dati registrati. Qual è l'importo della tua pensione netta mensile?",
+    "opzioni": [
+     "Meno di 700",
+     "700-1.000",
+     "1.000-1.500",
+     "1.500-2.000",
+     "Oltre 2.000"
+    ],
+    "cliente": "1.000-1.500"
+   },
+   {
+    "bot": "Perfetto, andiamo avanti. Da quale ente ricevi la pensione?",
+    "opzioni": [
+     "INPS",
+     "Ex-INPDAP",
+     "Altra cassa"
+    ],
+    "cliente": "INPS"
+   },
+   {
+    "bot": "Grazie, Rosa. Hai attualmente dei finanziamenti in corso?",
+    "opzioni": [
+     "Nessuno",
+     "Uno",
+     "Due",
+     "Tre o più"
+    ],
+    "cliente": "Uno"
+   },
+   {
+    "bot": "Grazie, vediamo insieme quel finanziamento. Di che tipo è?",
+    "opzioni": [
+     "Cessione del quinto",
+     "Prestito personale",
+     "Non so"
+    ],
+    "cliente": "Prestito personale"
+   },
+   {
+    "bot": "Grazie, Rosa. Quando è iniziato questo prestito personale? Indicami mese e anno.",
+    "opzioni": [],
+    "cliente": "06/2021"
+   },
+   {
+    "bot": "Grazie, annotato. Quale durata aveva il prestito all'inizio?",
+    "opzioni": [
+     "24 mesi",
+     "36 mesi",
+     "48 mesi",
+     "60 mesi",
+     "84 mesi",
+     "120 mesi"
+    ],
+    "cliente": "84 mesi"
+   },
+   {
+    "bot": "Perfetto, andiamo avanti. Qual è l'importo della rata mensile?",
+    "opzioni": [
+     "Meno di 150",
+     "150-250",
+     "250-350",
+     "350-500",
+     "Oltre 500"
+    ],
+    "cliente": "Meno di 150"
+   },
+   {
+    "bot": "Grazie, annotato. Con chi hai stipulato questo prestito?",
+    "opzioni": [
+     "Banca",
+     "Finanziaria",
+     "Non ricordo"
+    ],
+    "cliente": "Finanziaria"
+   },
+   {
+    "bot": "Perfetto, andiamo avanti. Qual è il reddito complessivo mensile del tuo nucleo familiare?",
+    "opzioni": [
+     "Solo il mio",
+     "Fino a 2.000",
+     "2.000-3.000",
+     "3.000-4.500",
+     "Oltre 4.500"
+    ],
+    "cliente": "2.000-3.000"
+   },
+   {
+    "bot": "Grazie, Rosa, quasi a metà. Hai una invalidità riconosciuta?",
+    "opzioni": [
+     "No",
+     "Sì, sotto il 46%",
+     "Sì, 46-66%",
+     "Sì, oltre il 67%"
+    ],
+    "cliente": "Sì, sotto il 46%"
+   },
+   {
+    "bot": "Grazie, Rosa, ho registrato l'informazione. Hai un'istanza di invalidità in corso?",
+    "opzioni": [
+     "Sì",
+     "No"
+    ],
+    "cliente": "Sì"
+   },
+   {
+    "bot": "Grazie, Rosa, ho registrato tutto. Risultano segnalazioni CRIF a tuo nome?",
+    "opzioni": [
+     "Nessuna",
+     "Ritardi",
+     "Disguidi",
+     "Pignoramenti",
+     "Bocciature recenti",
+     "Non so"
+    ],
+    "cliente": "Nessuna"
+   },
+   {
+    "bot": "Perfetto, Rosa, abbiamo finito con le domande. Per inviarti la simulazione, mi indichi il tuo numero di telefono e la tua email?",
+    "opzioni": [],
+    "cliente": "3147844639, rosa.mancini15@example.com"
+   },
+   {
+    "bot": "Grazie, Rosa, ho registrato i tuoi contatti. Per procedere, acconsenti al trattamento dei tuoi dati personali per essere ricontattata?",
+    "opzioni": [
+     "Sì, acconsento",
+     "No"
+    ],
+    "cliente": "Sì, acconsento"
+   }
+  ],
+  "esito": {
+   "esito": "qualificato",
+   "titolo": "Congratulazioni, sei qualificato!",
+   "stage": "Nuovo",
+   "tier": "gold",
+   "turni": 21,
+   "lead_id": null
+  },
+  "errore": null
+ },
+ {
+  "idx": 1,
+  "persona": {
+   "cat": "pensionato",
+   "nome": "Francesca Colombo",
+   "eta": 73,
+   "tel": "3553855985",
+   "email": "francesca.colombo71@example.com",
+   "nascita": "25/09/1953 a Bari",
+   "motivo": "Estinguere debiti",
+   "importo": "20-30 mila",
+   "indeterminato": true,
+   "azienda": "Regione Lombardia",
+   "dipendenti": "Meno di 16",
+   "orario": "Part Time",
+   "stipendio": "700-1.000",
+   "mansione": "Quadro / Dirigente",
+   "assunzione": "Oltre 10 anni fa",
+   "tfr": "In un fondo",
+   "fondo": "Cometa",
+   "n_fin": "Uno",
+   "tipo_fin": "Cessione del quinto",
+   "durata": "48 mesi",
+   "rata": "250-350",
+   "delega": "No",
+   "nucleo": "Solo il mio",
+   "invalidita": "No",
+   "crif": "Non so",
+   "ente": "Ex-INPDAP",
+   "pensione_anni": "Meno di 5",
+   "consenso": true
+  },
+  "turni": [
+   {
+    "bot": "Ciao, benvenuto in Leadders. Sono il tuo assistente per la cessione del quinto: in 2 minuti verifico se puoi accedere alla liquidità, senza impegno. Partiamo: **a cosa ti servirebbe la liquidità?**",
+    "opzioni": [
+     "Liquidità extra",
+     "Estinguere debiti",
+     "Casa / ristrutturazione",
+     "Spesa urgente",
+     "Altro"
+    ],
+    "cliente": "Estinguere debiti"
+   },
+   {
+    "bot": "Capito, ti aiuto a valutare la soluzione migliore. Quale importo ti servirebbe?",
+    "opzioni": [
+     "5-10 mila",
+     "10-15 mila",
+     "15-20 mila",
+     "20-30 mila",
+     "30-50 mila",
+     "Oltre 50 mila"
+    ],
+    "cliente": "20-30 mila"
+   },
+   {
+    "bot": "Perfetto, grazie. Quanti anni hai? Basta il numero.",
+    "opzioni": [],
+    "cliente": "73"
+   },
+   {
+    "bot": "Perfetto, andiamo avanti. Qual è la tua categoria lavorativa?",
+    "opzioni": [
+     "Dipendente privato",
+     "Pensionato",
+     "Statale / Pubblico",
+     "Militare / Forze dell'ordine"
+    ],
+    "cliente": "Pensionato"
+   },
+   {
+    "bot": "Grazie, procediamo con il percorso per pensionati. Qual è il tuo nome e cognome completo?",
+    "opzioni": [],
+    "cliente": "Francesca Colombo"
+   },
+   {
+    "bot": "Grazie, Francesca. Mi indichi la tua data di nascita e la provincia di nascita?",
+    "opzioni": [],
+    "cliente": "25/09/1953 a Bari"
+   },
+   {
+    "bot": "Perfetto, andiamo avanti. Qual è l'importo netto mensile della tua pensione?",
+    "opzioni": [
+     "Meno di 700",
+     "700-1.000",
+     "1.000-1.500",
+     "1.500-2.000",
+     "Oltre 2.000"
+    ],
+    "cliente": "700-1.000"
+   },
+   {
+    "bot": "Grazie, Francesca. Da quale ente ricevi la pensione?",
+    "opzioni": [
+     "INPS",
+     "Ex-INPDAP",
+     "Altra cassa"
+    ],
+    "cliente": "Ex-INPDAP"
+   },
+   {
+    "bot": "Grazie, l'INPDAP oggi è confluito nell'INPS, quindi voglio essere sicuro dell'ente giusto. Sul cedolino più recente, chi risulta come ente che eroga la tua pensione?",
+    "opzioni": [
+     "INPS (gestione ex INPDAP)",
+     "Altro ente",
+     "Non so"
+    ],
+    "cliente": "Altro ente"
+   },
+   {
+    "bot": "Grazie, mi serve solo per indirizzare correttamente la pratica. Qual è il nome dell'ente che compare sul tuo cedolino della pensione?",
+    "opzioni": [],
+    "cliente": "Regione Lombardia"
+   },
+   {
+    "bot": "Grazie, ho annotato Regione Lombardia come ente che eroga la pensione. Hai dei finanziamenti in corso?",
+    "opzioni": [
+     "Nessuno",
+     "Uno",
+     "Due",
+     "Tre o più"
+    ],
+    "cliente": "Uno"
+   },
+   {
+    "bot": "Grazie, lo registro. Di che tipo di finanziamento si tratta?",
+    "opzioni": [
+     "Cessione del quinto",
+     "Prestito personale",
+     "Non so"
+    ],
+    "cliente": "Cessione del quinto"
+   },
+   {
+    "bot": "Grazie, ho registrato la cessione del quinto. In quale mese e anno è iniziata?",
+    "opzioni": [],
+    "cliente": "12/2022"
+   },
+   {
+    "bot": "Grazie, dicembre 2022 annotato. Quale durata aveva la cessione del quinto?",
+    "opzioni": [
+     "24 mesi",
+     "36 mesi",
+     "48 mesi",
+     "60 mesi",
+     "84 mesi",
+     "120 mesi"
+    ],
+    "cliente": "48 mesi"
+   },
+   {
+    "bot": "Perfetto, andiamo avanti. Qual è l'importo della rata mensile?",
+    "opzioni": [
+     "Meno di 150",
+     "150-250",
+     "250-350",
+     "350-500",
+     "Oltre 500"
+    ],
+    "cliente": "250-350"
+   },
+   {
+    "bot": "Grazie, rata annotata. Con chi hai stipulato questa cessione del quinto?",
+    "opzioni": [
+     "Banca",
+     "Finanziaria",
+     "Non ricordo"
+    ],
+    "cliente": "Finanziaria"
+   },
+   {
+    "bot": "Grazie, finanziaria annotata. Ti risulta che questa cessione del quinto sia rinnovabile?",
+    "opzioni": [
+     "Sì",
+     "No",
+     "Non so"
+    ],
+    "cliente": "Sì"
+   },
+   {
+    "bot": "Grazie, ho annotato che risulta rinnovabile. Qual è il reddito complessivo mensile del tuo nucleo familiare?",
+    "opzioni": [
+     "Solo il mio",
+     "Fino a 2.000",
+     "2.000-3.000",
+     "3.000-4.500",
+     "Oltre 4.500"
+    ],
+    "cliente": "Solo il mio"
+   },
+   {
+    "bot": "Grazie, ho registrato che il reddito è solo il tuo. Hai un'invalidità riconosciuta?",
+    "opzioni": [
+     "No",
+     "Sì, sotto il 46%",
+     "Sì, 46-66%",
+     "Sì, oltre il 67%"
+    ],
+    "cliente": "No"
+   },
+   {
+    "bot": "Perfetto, andiamo avanti. Hai segnalazioni CRIF a tuo nome?",
+    "opzioni": [
+     "Nessuna",
+     "Ritardi",
+     "Disguidi",
+     "Pignoramenti",
+     "Bocciature recenti",
+     "Non so"
+    ],
+    "cliente": "Non so"
+   },
+   {
+    "bot": "Nessun problema, tranquilla. Per inviarti la simulazione, mi indichi il tuo numero di telefono e la tua email?",
+    "opzioni": [],
+    "cliente": "3553855985, francesca.colombo71@example.com"
+   },
+   {
+    "bot": "Grazie, Francesca, ho registrato i tuoi contatti. Per procedere con la simulazione, acconsenti al trattamento dei tuoi dati personali?",
+    "opzioni": [
+     "Sì, acconsento",
+     "No"
+    ],
+    "cliente": "Sì, acconsento"
+   }
+  ],
+  "esito": {
+   "esito": "qualificato",
+   "titolo": "Congratulazioni, sei qualificato!",
+   "stage": "Valutazione Manuale",
+   "tier": "gold",
+   "turni": 22,
+   "lead_id": null
+  },
+  "errore": null
+ }
+]

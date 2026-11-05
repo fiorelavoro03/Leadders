@@ -76,6 +76,7 @@ export default function Chat({ assistantName = "Assistente Leadders", source = "
   const send = async (override) => {
     const text = (override ?? input).trim();
     if (!text || loading || !sessionId) return;
+    const prevOptions = options;
     setInput("");
     setOptions([]);
     setMessages((m) => [...m, { id: crypto.randomUUID(), role: "user", content: text }]);
@@ -88,6 +89,9 @@ export default function Chat({ assistantName = "Assistente Leadders", source = "
         setTimeout(() => setResult(data.result), 600);
       }
     } catch (e) {
+      setMessages((m) => m.slice(0, -1));
+      setOptions(prevOptions);
+      if (!override) setInput(text);
       toast.error(e?.response?.data?.detail || "Errore di comunicazione");
     } finally {
       setLoading(false);
