@@ -594,7 +594,7 @@ class SimulazioniStart(BaseModel):
 async def simulazioni_start(payload: SimulazioniStart, current=Depends(require_admin)):
     if simulatore.STATE["running"]:
         raise HTTPException(status_code=409, detail="Una generazione è già in corso")
-    asyncio.create_task(simulatore.run(app, payload.n))
+    simulatore.avvia(app, payload.n)
     return {"ok": True, **simulatore.STATE}
 
 
@@ -607,11 +607,13 @@ async def simulazioni_status(current=Depends(get_current_user)):
 @api_router.delete("/admin/simulazioni")
 async def simulazioni_delete(current=Depends(require_admin)):
     ids = [d["id"] for d in await db.leads.find({"source": simulatore.SOURCE}, {"_id": 0, "id": 1}).to_list(5000)]
+    sessions = [d["id"] for d in await db.chat_sessions.find({"source": simulatore.SOURCE}, {"_id": 0, "id": 1}).to_list(5000)]
     r = await db.leads.delete_many({"source": simulatore.SOURCE})
     await db.chat_sessions.delete_many({"source": simulatore.SOURCE})
-    if ids:
+    if ids or sessions:
         await db.activities.delete_many({"lead_id": {"$in": ids}})
         await db.reminders.delete_many({"lead_id": {"$in": ids}})
+        await db.consent_log.delete_many({"$or": [{"lead_id": {"$in": ids}}, {"session_id": {"$in": sessions}}]})
     return {"ok": True, "eliminati": r.deleted_count}
 
 
@@ -712,6 +714,8 @@ async def _finalize(session, history, meta=None):
         await reminders.create_for_lead(db, lead)
     except Exception as e:
         logger.error(f"reminder creation failed: {e}")
+    if session.get("source") == simulatore.SOURCE:
+        return lead  # nessuna notifica reale per i clienti virtuali
     try:
         await _notify_new_lead(lead)
     except Exception as e:

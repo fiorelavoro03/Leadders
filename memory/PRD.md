@@ -183,6 +183,11 @@ credito avviene con consenso esplicito, valutazione trasparente e tutela garanti
   tetto messaggi/sessione 30 → 45 (privati con 2 finanziamenti superavano 30).
 - Nota: la Universal Key ha raggiunto il "Daily spend limit" durante il run (26 simulazioni rifatte dopo ricarica).
 
+## Implemented (2026-11-05) — Generatore simulazioni in-app
+- Causa segnalazione "non ci sono le simulazioni su leadders.it": generate nel DB preview, non produzione. Ora: `simulatore.py` +
+  pannello "Simulazioni clienti" in Impostazioni (admin): Genera N (1-150, in background, ASGI in-process sul bot reale),
+  stato con polling, Elimina simulazioni. Endpoint /api/admin/simulazioni GET/POST/DELETE. Test iteration_21.
+
 ## Backlog / Prossimi passi (P0/P1/P2)
 - Utente: inserire API key Tavily (app.tavily.com, gratuita) per attivare la ricerca web reale.
 - P1: Vista "Oggi", attività/follow-up per lead, email al consulente a nuovo lead, drag&drop pipeline, nurturing KO.

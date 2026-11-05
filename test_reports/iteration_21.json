@@ -1,0 +1,42 @@
+{
+  "summary": "Tested the in-app Simulazioni generator end to end. Backend /api/admin/simulazioni works: GET without auth returns 401; admin GET returned presenti=108 and running=false; a consulente gets 200 on GET and 403 on POST and DELETE; n=0, n=-1 and n=200 return 422. POST n=2 returned running=true and totale=2, and a second POST while running returned 409. The run finished in about 105s with 2 completed and 0 errors, and 2 new leads appeared with recent created_at, contatto.nome, structured and pipeline_stage. DELETE returned eliminati == presenti (110), after which presenti=0 and /api/leads had no simulation leads. UI: the panel is at the top of Impostazioni. n=1 then Avvia showed the toast and the spinner, then the result line '1 completate, 0 errori' with presenti=1, and the stats refreshed. The lead showed up in Pipeline, in the 'Non Fattibile KO' column. Elimina showed the confirm dialog, then the toast '1 lead di simulazione eliminati' with presenti=0, and the button became disabled. No overflow at 390px. Found 1 CRASH bug in the UI (fixed by me) and a simulator answer-matching bug. Regression run: 99/99 passed. One test hit 429 only because my browser login ran at the same time; it passed on rerun. In total I generated 3 simulations, all now deleted.",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "simulatore.answer()", "issue": "Rule order bug that produces bad leads. (a) The azienda rule matches '...un consulente...nome...' because 'consulente' contains 'ente'. So when the bot asks 'Mi indichi nome e numero di telefono?', the virtual client answers 'Esercito Italiano'. (b) The telefono/email/contatt rule is checked before the 'nome e cognome' rule. So when the bot then asks 'mi manca solo il tuo nome e cognome' (and mentions telefono/email), the client repeats the phone and email 3 times. Result: the UI-generated lead was saved as contatto.nome='Senza nome' with categoria='militare' for a 77-year-old pensionato persona. Fix: check the name request first, use word-boundary matching (e.g. \\bente\\b), and give the pensionato persona a name when it is asked for."},
+      {"endpoint": "simulatore.persona()", "issue": "A pensionato persona gets an employer from ENTI (e.g. 'Esercito Italiano'), and its age range of 60-82 often gives >75 KO leads. Both reduce how realistic the simulations are."},
+      {"endpoint": "POST /api/admin/simulazioni", "issue": "Simulation leads go through _notify_new_lead and _whatsapp_client like real leads. In production, with email_consulente or whatsapp_cliente set, each simulation sends a real email to the consultant, and WhatsApp messages to random fake phone numbers (3xxxxxxxxx) that could belong to real people. Skip notifications when source=='simulazione'."},
+      {"endpoint": "DELETE /api/admin/simulazioni", "issue": "consent_log entries for simulation leads are not deleted: 102 orphan consent_log records remain after deletion. Also delete consent_log where lead_id is in ids, or where session_id matches."},
+      {"endpoint": "server.simulazioni_start", "issue": "asyncio.create_task(...) result is not stored, so the task can be garbage-collected (Python docs warning). STATE lives in memory per process: it resets on restart or hot reload, and is not shared if more than one worker runs."},
+      {"endpoint": "simulatore._one", "issue": "When the 45-turn limit is reached without completion, errori is incremented but 'ultimo' is not set, so the UI shows no reason for the error."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "SimulazioniPanel", "issue": "FIXED BY TESTER: entering n outside 1-150 (or empty) and clicking Avvia crashed the whole app. A FastAPI 422 returns detail as an array of objects, which was passed to toast.error and gave 'Objects are not valid as a React child'. I added an errMsg() helper, so it now shows the toast 'Numero di simulazioni non valido (1-150)'. Consider also adding client-side clamping/validation of n.", "selector": "[data-testid='simulazioni-avvia']", "priority": "HIGH"}
+    ],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "CRM Dashboard (desktop and mobile)", "issues": ["The public-site cookie consent banner also appears inside the authenticated CRM and covers the bottom of the settings, including the simulazioni buttons on mobile (390px). This existed before this change."]}
+    ]
+  },
+  "test_report_links": ["/app/backend/tests/test_simulazioni.py", "/app/backend/tests/test_simulazioni_roles.py", "/app/test_reports/pytest/pytest_simulazioni.xml", "/app/test_reports/pytest/pytest_regression_21.xml"],
+  "action_items": [
+    "Fix the rule order and matching in simulatore.answer(): name request before contacts, no substring match of 'ente' in 'consulente'. This currently produces 'Senza nome' leads.",
+    "Skip email and WhatsApp notifications for source=='simulazione', to avoid real emails and WhatsApp messages to random numbers in production",
+    "Delete consent_log records of simulation leads in DELETE /api/admin/simulazioni",
+    "Keep a reference to the background task (e.g. a module-level set) in simulazioni_start",
+    "Optional: hide the cookie banner on authenticated CRM routes"
+  ],
+  "critical_code_review_comments": [
+    "simulatore.answer: keyword matching uses substrings ('ente' in 'consulente'/'precedente', 'nato' in other words). Use regex word boundaries.",
+    "In-memory STATE is fine for a single worker only. The running flag is lost on backend reload while the task dies too, so the state stays consistent, but completed counts are lost.",
+    "SimulazioniPanel default n=20: about 400 LLM calls per click. Consider a lower default (e.g. 5)."
+  ],
+  "updated_files": ["/app/frontend/src/components/SimulazioniPanel.jsx", "/app/backend/tests/test_simulazioni.py", "/app/backend/tests/test_simulazioni_roles.py"],
+  "success_rate": {"backend": "100% (12/12 new tests, 99/99 regression)", "frontend": "95% (all flows pass after the crash fix; simulated lead quality issue)"},
+  "seed_data_creation": "Generated 3 simulation leads (2 via API, 1 via UI). All were deleted together with the 108 pre-existing preview simulation leads, as the request allowed. Created and deleted the TEST_ consulente user test_sim_<hex>@example.com.",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Admin TOTP secret is in db.users.totp_secret. TOTP verify is rate limited (429), so do not run browser logins in parallel with pytest. Each simulation takes about 50-100s. Run test_simulazioni.py with -n 0. It generates 2 LLM simulations and DELETES ALL simulation leads. The preview DB now has 0 simulation leads and 5 real leads."
+}

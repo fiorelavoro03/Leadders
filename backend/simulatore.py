@@ -19,14 +19,15 @@ FONDI = ["Cometa", "Fonchim", "Previndai", "Fon.Te", "Alifond"]
 def persona():
     cat = random.choices(["privato", "pensionato", "pubblico", "militare"], [50, 25, 15, 10])[0]
     nome = f"{random.choice(NOMI)} {random.choice(COGNOMI)}"
-    eta = {"privato": random.randint(24, 62), "pensionato": random.randint(60, 82), "pubblico": random.randint(28, 64), "militare": random.randint(25, 55)}[cat]
+    eta = {"privato": random.randint(24, 62), "pensionato": random.choices([random.randint(60, 74), random.randint(76, 82)], [88, 12])[0], "pubblico": random.randint(28, 64), "militare": random.randint(25, 55)}[cat]
+    datore = random.choice(AZIENDE) if cat == "privato" else random.choice(ENTI) if cat != "pensionato" else "ex " + random.choice(AZIENDE + ENTI)
     return {
         "cat": cat, "nome": nome, "eta": eta, "tel": "3" + "".join(random.choice("0123456789") for _ in range(9)),
         "email": re.sub(r"[^a-z.]", "", nome.lower().replace(" ", ".")) + str(random.randint(1, 99)) + "@example.com",
         "nascita": f"{random.randint(1, 28):02d}/{random.randint(1, 12):02d}/{2026 - eta} a {random.choice(PROV)}",
         "motivo": random.choice(["Liquidità extra", "Estinguere debiti", "Casa / ristrutturazione", "Spesa urgente"]),
         "importo": random.choice(["5-10 mila", "10-15 mila", "15-20 mila", "20-30 mila", "30-50 mila"]),
-        "indeterminato": random.random() < 0.85, "azienda": random.choice(AZIENDE if cat == "privato" else ENTI),
+        "indeterminato": random.random() < 0.85, "azienda": datore,
         "dipendenti": random.choice(["Meno di 16", "16-50", "50-200", "Oltre 200"]),
         "orario": random.choice(["Full Time", "Full Time", "Part Time"]),
         "stipendio": random.choice(["700-1.000", "1.000-1.500", "1.000-1.500", "1.500-2.000", "Oltre 2.000"]),
@@ -104,22 +105,20 @@ def answer(p, msg, options):
         if "istanza" in m or "prelevato" in m or "rinnovabile" in m:
             return random.choice([o for o in options if o != "Non so"] or options)
         return random.choice(options)
-    if "età" in m or "anni compiuti" in m or "quanti anni" in m:
+    if "nome e cognome" in m or "come ti chiami" in m or ("nome" in m and "cognome" in m):
+        return p["nome"]
+    if re.search(r"\betà\b", m) or "anni compiuti" in m or "quanti anni" in m:
         return str(p["eta"])
     if "fondo" in m and "nome" in m:
         return p["fondo"]
-    if ("azienda" in m or "ente" in m or "amministrazione" in m or "ragione sociale" in m or "società" in m) and ("nome" in m or "quale" in m or "dove" in m or "chiama" in m):
+    if re.search(r"\b(azienda|ente|amministrazione|ragione sociale|società|datore)\b", m) and re.search(r"\b(nome|quale|dove|chiama)\b", m):
         return p["azienda"]
     if "inizi" in m or "mese" in m or ("quando" in m and "finanziamento" in m):
         return f"{random.randint(1, 12):02d}/{random.randint(2018, 2025)}"
     if "nascita" in m or "nato" in m or "nata" in m:
         return p["nascita"]
     if "telefono" in m or "email" in m or "contatt" in m:
-        if p["cat"] == "pensionato":
-            return f"{p['tel']}, {p['email']}"
         return f"{p['nome']}, {p['tel']}, {p['email']}"
-    if "nome e cognome" in m or "come ti chiami" in m:
-        return p["nome"]
     if "importo" in m:
         return p["importo"]
     return "Non so"
@@ -155,9 +154,20 @@ async def _one(client, sem):
                     STATE["ultimo"] = f"{p['nome']} ({p['cat']}) → {(d.get('result') or {}).get('esito_titolo', '')}"
                     return
             STATE["errori"] += 1
+            STATE["ultimo"] = f"{p['nome']}: intervista non conclusa entro 45 turni"
         except Exception as e:
             STATE["errori"] += 1
             STATE["ultimo"] = f"errore: {type(e).__name__}"
+
+
+_TASKS = set()
+
+
+def avvia(app, n):
+    t = asyncio.create_task(run(app, n))
+    _TASKS.add(t)
+    t.add_done_callback(_TASKS.discard)
+    return t
 
 
 async def run(app, n, conc=4):

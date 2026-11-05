@@ -5,6 +5,13 @@ import { Input } from "@/components/ui/input";
 import { startSimulazioni, getSimulazioni, deleteSimulazioni } from "@/lib/api";
 import { toast } from "sonner";
 
+const errMsg = (e, fb) => {
+  const d = e?.response?.data?.detail;
+  if (typeof d === "string") return d;
+  if (Array.isArray(d) && d.length) return "Numero di simulazioni non valido (1-150)";
+  return fb;
+};
+
 export default function SimulazioniPanel({ isAdmin, onChanged }) {
   const [st, setSt] = useState(null);
   const [n, setN] = useState(20);
@@ -22,14 +29,14 @@ export default function SimulazioniPanel({ isAdmin, onChanged }) {
   const start = async () => {
     setBusy(true);
     try { await startSimulazioni(Number(n)); toast.success(`Generazione di ${n} simulazioni avviata`); refresh(); }
-    catch (e) { toast.error(e?.response?.data?.detail || "Avvio non riuscito"); }
+    catch (e) { toast.error(errMsg(e, "Avvio non riuscito")); }
     finally { setBusy(false); }
   };
   const remove = async () => {
     if (!window.confirm("Eliminare tutti i lead di simulazione?")) return;
     setBusy(true);
     try { const r = await deleteSimulazioni(); toast.success(`${r.eliminati} lead di simulazione eliminati`); refresh(); onChanged?.(); }
-    catch (e) { toast.error(e?.response?.data?.detail || "Eliminazione non riuscita"); }
+    catch (e) { toast.error(errMsg(e, "Eliminazione non riuscita")); }
     finally { setBusy(false); }
   };
 
