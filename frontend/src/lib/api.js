@@ -37,6 +37,9 @@ export const testInfocamere = () => client.post("/settings/test-infocamere").the
 export const testWebSearch = () => client.post("/settings/test-web-search").then((r) => r.data);
 export const testWhatsapp = () => client.post("/settings/test-whatsapp").then((r) => r.data);
 export const getChatUsage = () => client.get("/settings/usage").then((r) => r.data);
+export const startSimulazioni = (n) => client.post("/admin/simulazioni", { n }).then((r) => r.data);
+export const getSimulazioni = () => client.get("/admin/simulazioni").then((r) => r.data);
+export const deleteSimulazioni = () => client.delete("/admin/simulazioni").then((r) => r.data);
 
 // Vista Oggi & attività
 export const getToday = () => client.get("/today").then((r) => r.data);

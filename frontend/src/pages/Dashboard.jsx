@@ -16,6 +16,7 @@ import { TierBadge } from "@/components/TierBadge";
 import OutcomeDialog from "@/components/OutcomeDialog";
 import LeadDetail from "@/components/LeadDetail";
 import SettingsPanel from "@/components/SettingsPanel";
+import SimulazioniPanel from "@/components/SimulazioniPanel";
 import UsersPanel from "@/components/UsersPanel";
 import RemindersPanel from "@/components/RemindersPanel";
 import ChangePasswordDialog from "@/components/ChangePasswordDialog";
@@ -154,7 +155,7 @@ export default function Dashboard() {
             <TabsContent value="today" className="mt-6"><TodayPanel onOpenLead={setSelected} /></TabsContent>
             <TabsContent value="criticita" className="mt-6"><CriticitaPanel onOpenLead={setSelected} onChanged={refresh} /></TabsContent>
             <TabsContent value="reminders" className="mt-6"><RemindersPanel isAdmin={user?.role === "admin"} /></TabsContent>
-            <TabsContent value="settings" className="mt-6"><SettingsPanel isAdmin={user?.role === "admin"} /></TabsContent>
+            <TabsContent value="settings" className="mt-6 space-y-6"><SimulazioniPanel isAdmin={user?.role === "admin"} onChanged={refresh} /><SettingsPanel isAdmin={user?.role === "admin"} /></TabsContent>
             {user?.role === "admin" && <TabsContent value="users" className="mt-6"><UsersPanel /></TabsContent>}
 
             {/* Pipeline Kanban */}

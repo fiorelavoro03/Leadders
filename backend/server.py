@@ -28,6 +28,7 @@ import reminders
 import abuse
 import activities
 import criticita
+import simulatore
 import company_data
 import notifications
 import hmac
@@ -583,6 +584,35 @@ async def root():
 @api_router.get("/settings/usage")
 async def chat_usage(current=Depends(get_current_user)):
     return await abuse.stats(db)
+
+
+class SimulazioniStart(BaseModel):
+    n: int = Field(20, ge=1, le=150)
+
+
+@api_router.post("/admin/simulazioni")
+async def simulazioni_start(payload: SimulazioniStart, current=Depends(require_admin)):
+    if simulatore.STATE["running"]:
+        raise HTTPException(status_code=409, detail="Una generazione è già in corso")
+    asyncio.create_task(simulatore.run(app, payload.n))
+    return {"ok": True, **simulatore.STATE}
+
+
+@api_router.get("/admin/simulazioni")
+async def simulazioni_status(current=Depends(get_current_user)):
+    presenti = await db.leads.count_documents({"source": simulatore.SOURCE})
+    return {**simulatore.STATE, "presenti": presenti}
+
+
+@api_router.delete("/admin/simulazioni")
+async def simulazioni_delete(current=Depends(require_admin)):
+    ids = [d["id"] for d in await db.leads.find({"source": simulatore.SOURCE}, {"_id": 0, "id": 1}).to_list(5000)]
+    r = await db.leads.delete_many({"source": simulatore.SOURCE})
+    await db.chat_sessions.delete_many({"source": simulatore.SOURCE})
+    if ids:
+        await db.activities.delete_many({"lead_id": {"$in": ids}})
+        await db.reminders.delete_many({"lead_id": {"$in": ids}})
+    return {"ok": True, "eliminati": r.deleted_count}
 
 
 @api_router.post("/settings/test-whatsapp")
