@@ -174,6 +174,15 @@ credito avviene con consenso esplicito, valutazione trasparente e tutela garanti
   fattibile → stage Nuovo, non fattibile → Non Fattibile KO. Endpoint GET /api/criticita, PATCH /api/leads/{id}/verifica-azienda.
   Fix: `_NEUTRAL` includeva solo alcune negazioni ("nessuna" veniva contata come criticità). Lead demo: Luca Verdi / Acciaierie Demo SpA.
 
+## Simulazioni (2026-11-05) — 100 clienti virtuali vs chatbot reale
+- `tools/simulate.py` (persona realistiche, risponde con i chip; source=`simulazione`). 103 interviste complete, 108 lead nel CRM.
+- Qualità bot: 0 messaggi con più domande, 0 messaggi >280 caratteri, chip su tutte le domande chiuse; aperte solo età/azienda/
+  contatti/nascita/inizio finanziamento. Turni medi: privato 24.6, pubblico 23.4, pensionato 15.2. Esiti: 78 qualificati,
+  15 valutazione manuale, 10 KO (tutti over 75 o CRIF/precario coerenti). 8 lead con criticità aziendali.
+- Fix emersi: 500 su errore LLM → ora 503 con messaggio italiano e rollback lato chat (iteration_20, 99/99);
+  tetto messaggi/sessione 30 → 45 (privati con 2 finanziamenti superavano 30).
+- Nota: la Universal Key ha raggiunto il "Daily spend limit" durante il run (26 simulazioni rifatte dopo ricarica).
+
 ## Backlog / Prossimi passi (P0/P1/P2)
 - Utente: inserire API key Tavily (app.tavily.com, gratuita) per attivare la ricerca web reale.
 - P1: Vista "Oggi", attività/follow-up per lead, email al consulente a nuovo lead, drag&drop pipeline, nurturing KO.

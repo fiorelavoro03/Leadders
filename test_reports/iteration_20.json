@@ -1,0 +1,17 @@
+{
+  "summary": "Tested the LLM error handling in the chat. Backend: new pytest test (in-process ASGI, agent.next_message monkeypatched to raise an exception). POST /api/chat/message returns 503 with the exact Italian detail, and the failed user message is NOT saved to db.chat_sessions.history. After that, a valid reply returns 200 with options ['Sì','No'] and history grows by 2 (1 user + 1 assistant). Frontend (/, Playwright route returning 503): the toast shows the detail text, no user bubble is left behind, and the 5 chips come back. Typed text is put back into chat-input. After unroute, clicking a chip makes one real LLM call, which returns 200 and the chat moves on to the next question with new chips. Regression: backend_test + scoring_golden + acchiappo_chat + pipeline_tier_sim + new test, 99/99 passed.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {"ui_bugs": [], "integration_issues": [], "design_issues": []},
+  "test_report_links": ["/app/backend/tests/test_chat_llm_error.py", "/app/test_reports/pytest/pytest_results_iter20.xml"],
+  "action_items": [],
+  "critical_code_review_comments": [
+    "abuse.check_message runs before the LLM call. A failed request still updates _last_msg (a retry within 1.5s gets 429 'Un attimo, sto ancora rispondendo.') and increments the global:msg counter. The frontend retry is manual so this is acceptable. Optionally, do not count failed messages toward the daily limit.",
+    "In the 503 case, azienda_analysis may already have been saved to the session (if detect_company ran). That is harmless and saves a repeat lookup on retry."
+  ],
+  "updated_files": ["/app/backend/tests/test_chat_llm_error.py"],
+  "success_rate": {"backend": "100%", "frontend": "100%"},
+  "seed_data_creation": "None. The test chat session is deleted by id. The Playwright run created 1 real chat session with 1 message, from 1 LLM call.",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "test_chat_llm_error.py uses asyncio.run with httpx.ASGITransport (no pytest-asyncio) and clears abuse._last_msg[sid] to avoid the MIN_INTERVAL 429. In Playwright, wait more than 1.5s between sends on the same session."
+}
