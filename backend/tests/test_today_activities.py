@@ -39,7 +39,7 @@ def test_lead(mongo):
     doc = {
         "id": lid,
         "contatto": {"nome": "TEST Oggi", "telefono": "3330000000", "email": f"{lid}@test.local"},
-        "pipeline_stage": "Da Contattare Alto",
+        "pipeline_stage": "Nuovo",
         "esito_algoritmo": "qualificato",
         "esito_titolo": "Qualificato",
         "score_categoriale": 80,

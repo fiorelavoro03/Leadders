@@ -1,0 +1,27 @@
+{
+  "summary": "Retest of the iteration_21 simulator fixes (backend only). All 6 fixes are verified. (1) answer(): 'mi indichi nome e numero di telefono?' returns 'nome, tel, email' containing the name; 'Mi manca solo il tuo nome e cognome' returns exactly the name; 'Come si chiama la società…' returns the azienda; 'Qual è la tua età?' returns str(eta) ('società' does not trigger età); 'consulente' no longer matches 'ente'; consent options give 'Sì, acconsento' / 'No'. (2) 200 pensionato personas: 91.5% have eta<=75, all ages are 60-82, all datore values are 'ex …'. (3) Real n=1 run: completed in about 124s with completate=1, errori=0 and 'ultimo' set. The lead is contatto.nome='Francesca Costa' (not 'Senza nome'), stage Nuovo, and its history has no WhatsApp/email entries. (4) DELETE returned eliminati==presenti. Afterwards there are 0 consent_log records for the lead_ids/session_ids, and 0 chat_sessions, activities and reminders. (5) _TASKS set present. Regression: 173 tests collected (2 LLM simulation runs deselected, 1 simulation only). All pass except 1 stale test (see minor). Some initial failures came from the daily per-IP limit (max_sessioni_ip_giorno=8). I raised it temporarily to 50 and restored it to 8.",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "tests/test_new_lead_email.py", "issue": "Stale test: it calls /api/chat/start without the X-Requested-With header, which require_browser now rejects, so start['session_id'] raises KeyError. Not an app bug."},
+      {"endpoint": "settings.limiti (preview DB)", "issue": "Stored max_messaggi_sessione=30, but the code default is 45 and the simulator allows 45 turns. Simulations with 2 financings may hit the message limit and count as errori. Align the stored setting to 45 or have the simulator respect it."},
+      {"endpoint": "_finalize (simulation lead)", "issue": "The simulated lead had contatto.anno_nascita='' even though the persona gives its date of birth. Possibly the bot never asked for it in that flow, or extraction missed it. Low priority."}
+    ]
+  },
+  "frontend_issues": {"ui_bugs": [], "integration_issues": [], "design_issues": []},
+  "test_report_links": ["/app/backend/tests/test_simulatore_fix22.py", "/app/test_reports/pytest/pytest_iter22.xml", "/app/test_reports/pytest/pytest_regression_22.xml"],
+  "action_items": [
+    "Update tests/test_new_lead_email.py to send the X-Requested-With: XMLHttpRequest header",
+    "Set settings.limiti.max_messaggi_sessione to 45 in the DB (or read it in the simulator)"
+  ],
+  "critical_code_review_comments": [
+    "simulatore.answer azienda regex requires \\bquale\\b, so 'Qual è il tuo ente/azienda?' without 'nome/chiama/dove' falls through to 'Non so'. Consider adding 'qual'.",
+    "Simulator requests come from the ASGI transport with a spoofed X-Forwarded-For. This is fine for the simulator, but make sure client_ip() trusts XFF only from the ingress in production (otherwise the per-IP limits can be bypassed by external clients)."
+  ],
+  "updated_files": ["/app/backend/tests/test_simulatore_fix22.py (new)", "/app/backend/tests/test_company_feature.py (accepts the unified 'Nuovo' stage)", "/app/backend/tests/test_today_activities.py (fixture stage set to 'Nuovo')"],
+  "success_rate": {"backend": "100% of the targeted fixes (10/10); regression 172/173 (1 stale test)", "frontend": "not tested (verified in iteration_21)"},
+  "seed_data_creation": "1 simulation lead created, then deleted via DELETE /api/admin/simulazioni (0 simulation leads remain). max_sessioni_ip_giorno was set to 50 temporarily and restored to 8.",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Run with -n 0. The daily per-IP chat_start limit (8) is easily exhausted: use tests/manual_set_ip_limit.py 50 before the run and restore it with 8 afterwards. Deselect test_simulazioni.py::test_run_two and test_simulatore_fix22.py::test_run_one_and_delete to avoid LLM cost."
+}
