@@ -148,7 +148,7 @@ def test_send_webhook_signature_unit(monkeypatch):
 
     srv = HTTPServer(("127.0.0.1", 0), H)
     threading.Thread(target=srv.handle_request, daemon=True).start()
-    monkeypatch.setattr(outbound, "safe_public_url", lambda u: u)
+    monkeypatch.setattr(outbound, "pinned_url", lambda u: (u, "127.0.0.1", "127.0.0.1"))
     lead = {"id": "TEST_x", "parziale": True, "contatto": {"telefono": "+393331234567"}, "esito_algoritmo": "incompleto"}
     st = asyncio.run(outbound.send_webhook({"attivo": True, "url": f"http://127.0.0.1:{srv.server_port}/hook", "secret": "s3cret"}, lead, "lead.partial"))
     assert st == 200

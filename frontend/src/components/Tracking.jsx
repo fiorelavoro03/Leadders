@@ -8,7 +8,7 @@ const loadScript = (src, onload) => { const s = document.createElement("script")
 
 const initPixels = (t) => {
   if (loaded) return; loaded = true;
-    if t.meta_pixel_id) {
+  if (t.meta_pixel_id) {
     if (!window.fbq) {
       const n = (window.fbq = function () { n.callMethod ? n.callMethod.apply(n, arguments) : n.queue.push(arguments); });
       window._fbq = n; n.push = n; n.loaded = true; n.version = "2.0"; n.queue = [];

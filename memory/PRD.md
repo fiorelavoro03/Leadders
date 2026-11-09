@@ -256,3 +256,9 @@ credito avviene con consenso esplicito, valutazione trasparente e tutela garanti
 - Tracking.jsx: pixel caricati solo con consenso marketing; eventi Lead/Contact con event_id dedup CAPI. Settings sezioni Webhook/Recupero/Tracking.
 - Agent A2b: chiede cellulare subito dopo importo.
 - Bug fix da testing: payload.text (non .message); guard webhook non più openapi-only; fbq snippet ufficiale; validazione telefono; badge "Da richiamare" e scheda parziale.
+
+## 2026-06 — Security audit #4 (fix)
+- SEC-001: /api/chat/contatto ora require_browser + honeypot + cap 10/IP/giorno + 300 globali + max 2 lead parziali/numero/24h; recupero invia solo se contatto_parziale.consenso=True (form esplicito; il numero catturato via regex in chat NON riceve messaggi automatici), max 2 invii per numero, max_per_run 25.
+- SEC-002: webhook con IP pinnato (_PinnedTransport, SNI/Host preservati), follow_redirects=False.
+- Hardening: page_url solo https, event_id alfanumerico; CAPI tronca UA.
+- Residuo accettato: cf-connecting-ip fidato (origin dietro Cloudflare).

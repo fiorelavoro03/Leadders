@@ -20,7 +20,12 @@ logger = logging.getLogger(__name__)
 
 
 def safe_public_url(url: str) -> str:
-    """Guard anti-SSRF per webhook: solo https, host pubblico (no loopback/privati/link-local/metadata)."""
+    """Guard anti-SSRF per webhook: solo https, host pubblico. Ritorna l'URL (usa pinned_url per inviare)."""
+    return pinned_url(url)[0]
+
+
+def pinned_url(url: str):
+    """Risolve una volta sola e restituisce (url, ip_validato, host) per connettersi all'IP verificato (anti DNS-rebinding)."""
     url = (url or "").strip()
     p = urlparse(url)
     host = (p.hostname or "").lower()
@@ -30,11 +35,28 @@ def safe_public_url(url: str) -> str:
         infos = socket.getaddrinfo(host, 443, proto=socket.IPPROTO_TCP)
     except socket.gaierror:
         raise ValueError("Webhook: host non risolvibile")
+    ips = []
     for info in infos:
         ip = ipaddress.ip_address(info[4][0])
         if ip.is_private or ip.is_loopback or ip.is_link_local or ip.is_reserved or ip.is_multicast or ip.is_unspecified:
             raise ValueError("Webhook: indirizzo non consentito (rete privata)")
-    return url
+        ips.append(ip)
+    return url, str(ips[0]), host
+
+
+class _PinnedTransport(httpx.AsyncHTTPTransport):
+    """Connette all'IP validato mantenendo host header/SNI del dominio originale."""
+
+    def __init__(self, ip: str, host: str):
+        super().__init__(retries=0)
+        self._ip, self._host = ip, host
+
+    async def handle_async_request(self, request):
+        if request.url.host == self._host:
+            request.url = request.url.copy_with(host=self._ip)
+            request.headers["Host"] = self._host
+            request.extensions["sni_hostname"] = self._host
+        return await super().handle_async_request(request)
 
 
 def _h(v):
@@ -61,12 +83,12 @@ async def send_webhook(cfg, lead, event="lead.completed"):
     url = (cfg.get("url") or "").strip()
     if not cfg.get("attivo") or not url:
         return None
-    url = safe_public_url(url)
+    url, ip, host = pinned_url(url)
     body = json.dumps(lead_payload(lead, event), ensure_ascii=False).encode()
     ts = str(int(time.time()))
     sig = hmac.new((cfg.get("secret") or "").encode(), f"{ts}.".encode() + body, hashlib.sha256).hexdigest()
     headers = {"Content-Type": "application/json", "X-Leadders-Event": event, "X-Leadders-Timestamp": ts, "X-Leadders-Signature": f"sha256={sig}"}
-    async with httpx.AsyncClient(timeout=8) as client:
+    async with httpx.AsyncClient(timeout=8, follow_redirects=False, transport=_PinnedTransport(ip, host)) as client:
         r = await client.post(url, content=body, headers=headers)
     return r.status_code
 
@@ -82,6 +104,8 @@ async def sms_consulente(cfg, lead, event):
 
 async def capi(cfg, lead, event, client_ip=None, user_agent=None, page_url=None):
     """Conversion API server-side: Meta, GA4, TikTok. Dati personali solo in hash SHA-256."""
+    page_url = page_url if (page_url or "").startswith("https://") and len(page_url) <= 300 else None
+    user_agent = (user_agent or "")[:300] or None
     c = lead.get("contatto") or {}
     eid = lead.get("event_id") or lead.get("id")
     value = float(lead.get("importo_desiderato") or 0)
@@ -139,11 +163,15 @@ async def recupero_abbandonati(db, settings):
     if not cfg.get("attivo"):
         return {"skipped": "disattivato"}
     limite = (datetime.now(timezone.utc) - timedelta(minutes=int(cfg.get("minuti_attesa") or 15))).isoformat()
-    cur = db.chat_sessions.find({"completed": False, "contatto_parziale.telefono": {"$exists": True}, "recupero_inviato": {"$exists": False},
-                                 "updated_at": {"$lt": limite}, "source": {"$ne": "simulazione"}})
+    cur = db.chat_sessions.find({"completed": False, "contatto_parziale.telefono": {"$exists": True}, "contatto_parziale.consenso": True,
+                                 "recupero_inviato": {"$exists": False},
+                                 "updated_at": {"$lt": limite}, "source": {"$ne": "simulazione"}}).limit(int(cfg.get("max_per_run") or 25))
     sent, errors = 0, 0
     async for s in cur:
         tel = s["contatto_parziale"]["telefono"]
+        if await db.chat_sessions.count_documents({"recupero_inviato.ts": {"$exists": True}, "contatto_parziale.telefono": tel}) >= 2:
+            await db.chat_sessions.update_one({"id": s["id"]}, {"$set": {"recupero_inviato": {"ts": datetime.now(timezone.utc).isoformat(), "skip": "limite per numero"}}})
+            continue
         nome = s["contatto_parziale"].get("nome") or ""
         body = (cfg.get("messaggio") or "").replace("{nome}", nome).replace("{link}", cfg.get("link") or "")
         try:

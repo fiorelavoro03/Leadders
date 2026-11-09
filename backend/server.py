@@ -12,7 +12,7 @@ from pathlib import Path
 from pydantic import BaseModel, Field, ConfigDict
 from typing import List, Optional, Any, Dict
 import uuid
-from datetime import datetime, timezone
+from datetime import datetime, timezone, timedelta
 import jwt as pyjwt
 
 import scoring
@@ -222,8 +222,9 @@ class ContattoParziale(BaseModel):
     session_id: str = Field(..., max_length=64)
     telefono: str = Field(..., min_length=6, max_length=20)
     nome: str = Field("", max_length=80)
-    page_url: str = Field("", max_length=300)
-    event_id: str = Field("", max_length=64)
+    page_url: str = Field("", max_length=300, pattern=r"^(https://[^\s]*)?$")
+    event_id: str = Field("", max_length=64, pattern=r"^[A-Za-z0-9_-]*$")
+    website: str = Field("", max_length=200)  # honeypot
 
 
 def _set_session_cookie(response: Response, token: str):
@@ -812,7 +813,12 @@ async def _notify_new_lead(lead):
 @api_router.post("/chat/contatto")
 async def chat_contatto(payload: ContattoParziale, request: Request):
     """Cattura contatto parziale (exit intent / inattività): crea subito un lead 'Incompleto' e lo smista."""
-    rate_limit(request, "chat_contatto", limit=5, window=300)
+    abuse.require_browser(request)
+    if (payload.website or "").strip():
+        raise HTTPException(status_code=400, detail="Richiesta non valida")
+    rate_limit(request, "chat_contatto", limit=10, window=300)
+    await abuse._bump(db, f"contatto:{abuse.client_ip(request)}", 10, "Troppe richieste di richiamo per oggi.")
+    await abuse._bump(db, "global:contatto", 300, "Servizio momentaneamente non disponibile.")
     session = await db.chat_sessions.find_one({"id": payload.session_id})
     if not session:
         raise HTTPException(status_code=404, detail="Sessione non trovata")
@@ -821,6 +827,8 @@ async def chat_contatto(payload: ContattoParziale, request: Request):
     tel = notifications.normalize_phone(payload.telefono)
     if not tel or not re.fullmatch(r"\+39\s?3\d{8,9}", tel) and not re.fullmatch(r"\+\d{8,15}", tel):
         raise HTTPException(status_code=400, detail="Numero non valido")
+    if await db.leads.count_documents({"contatto.telefono": tel, "parziale": True, "created_at": {"$gte": (datetime.now(timezone.utc) - timedelta(days=1)).isoformat()}}) >= 2:
+        raise HTTPException(status_code=429, detail="Abbiamo già registrato questo numero: un consulente ti richiamerà.")
     nome = payload.nome.strip() or "Contatto da recuperare"
     now = now_iso()
     if session.get("lead_id"):
@@ -840,7 +848,7 @@ async def chat_contatto(payload: ContattoParziale, request: Request):
         "history": [{"ts": now, "action": "Lead parziale da recupero chat (exit intent)"}],
     }
     await db.leads.insert_one(dict(lead))
-    await db.chat_sessions.update_one({"id": session["id"]}, {"$set": {"lead_id": lead_id, "contatto_parziale": {"telefono": tel, "nome": nome}, "updated_at": now}})
+    await db.chat_sessions.update_one({"id": session["id"]}, {"$set": {"lead_id": lead_id, "contatto_parziale": {"telefono": tel, "nome": nome, "consenso": True, "consenso_ts": now}, "updated_at": now}})
     if session.get("source") != simulatore.SOURCE:
         settings_all = await site_settings.get(db)
         meta = {"ip": abuse.client_ip(request), "ua": request.headers.get("user-agent", ""), "url": payload.page_url}
