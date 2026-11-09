@@ -3,6 +3,30 @@ import { motion } from "framer-motion";
 import { CheckCircle2, AlertTriangle, XCircle, Clock, TrendingUp, RotateCcw, ShieldCheck, MessageCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { getPublicSettings } from "@/lib/api";
+import confetti from "canvas-confetti";
+
+const CountUp = ({ value, duration = 1400 }) => {
+  const [v, setV] = useState(0);
+  useEffect(() => {
+    const t0 = performance.now();
+    let raf;
+    const tick = (t) => {
+      const p = Math.min(1, (t - t0) / duration);
+      setV(Math.round(value * (1 - Math.pow(1 - p, 3))));
+      if (p < 1) raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [value, duration]);
+  return <>{fmt(v)}</>;
+};
+
+const fireConfetti = () => {
+  const colors = ["#1D4ED8", "#38BDF8", "#FFFFFF", "#10B981", "#FBBF24"];
+  confetti({ particleCount: 90, spread: 70, origin: { y: 0.6 }, colors });
+  setTimeout(() => confetti({ particleCount: 60, angle: 60, spread: 55, origin: { x: 0 }, colors }), 250);
+  setTimeout(() => confetti({ particleCount: 60, angle: 120, spread: 55, origin: { x: 1 }, colors }), 400);
+};
 
 const CONFIG = {
   qualificato: { icon: CheckCircle2, color: "#059669", bg: "bg-emerald-50", ring: "ring-emerald-200", badge: "QUALIFICATO", badgeClass: "bg-emerald-100 text-emerald-800 border-emerald-300" },
@@ -20,6 +44,8 @@ export default function ResultScreen({ result, onRestart }) {
   const Icon = cfg.icon;
   const [wa, setWa] = useState(null);
   useEffect(() => { getPublicSettings().then((s) => setWa(s.whatsapp)).catch(() => {}); }, []);
+  const festeggia = result.esito_algoritmo === "qualificato";
+  useEffect(() => { if (festeggia) fireConfetti(); }, [festeggia]);
   const waNumber = (wa?.telefono || "").replace(/\D/g, "");
   const waHref = waNumber && `https://wa.me/${waNumber.startsWith("39") || waNumber.length > 10 ? waNumber : "39" + waNumber}?text=${encodeURIComponent(
     `Ciao${wa?.nome_consulente ? " " + wa.nome_consulente : ""}, ho appena completato la verifica (${result.esito_titolo}). Sono ${result.contatto?.nome || ""}, quando possiamo sentirci?`)}`;
@@ -58,13 +84,13 @@ export default function ResultScreen({ result, onRestart }) {
               {result.simulazione?.consigliato ? (
                 <div className="text-center mb-4" data-testid="result-rata-stimata">
                   <div className="text-sm text-slate-500">Per {fmt(result.simulazione.importo)} potresti pagare circa</div>
-                  <div className="font-display font-extrabold text-4xl text-blue-700 mt-1">{fmt(result.simulazione.consigliato.rata)}<span className="text-base font-semibold text-slate-500">/mese</span></div>
+                  <div className="font-display font-extrabold text-4xl text-blue-700 mt-1">{festeggia ? <CountUp value={result.simulazione.consigliato.rata} /> : fmt(result.simulazione.consigliato.rata)}<span className="text-base font-semibold text-slate-500">/mese</span></div>
                   <div className="text-xs text-slate-500 mt-1">per {result.simulazione.consigliato.durata_mesi} mesi · trattenuta direttamente in busta paga o pensione</div>
                 </div>
               ) : result.simulazione?.importo_massimo_120 > 0 && (
                 <div className="text-center mb-4" data-testid="result-importo-max">
                   <div className="text-sm text-slate-500">Con la tua rata massima puoi ottenere fino a circa</div>
-                  <div className="font-display font-extrabold text-4xl text-blue-700 mt-1">{fmt(result.simulazione.importo_massimo_120)}</div>
+                  <div className="font-display font-extrabold text-4xl text-blue-700 mt-1">{festeggia ? <CountUp value={result.simulazione.importo_massimo_120} /> : fmt(result.simulazione.importo_massimo_120)}</div>
                   <div className="text-xs text-slate-500 mt-1">in 120 mesi · il consulente verificherà l'importo esatto</div>
                 </div>
               )}

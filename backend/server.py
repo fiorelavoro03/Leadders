@@ -211,6 +211,7 @@ class SettingsUpdate(BaseModel):
     integrazioni: Optional[Dict[str, Any]] = None
     acchiappo: Optional[Dict[str, Any]] = None
     limiti: Optional[Dict[str, Any]] = None
+    recensioni: Optional[Dict[str, Any]] = None
 
 
 def _set_session_cookie(response: Response, token: str):
@@ -867,6 +868,18 @@ async def get_lead(lead_id: str, current=Depends(get_current_user)):
     if not doc:
         raise HTTPException(status_code=404, detail="Lead non trovato")
     return serialize(doc)
+
+
+@api_router.get("/leads/{lead_id}/scheda.pdf")
+async def lead_scheda_pdf(lead_id: str, current=Depends(get_current_user)):
+    doc = await db.leads.find_one({"id": lead_id})
+    if not doc:
+        raise HTTPException(status_code=404, detail="Lead non trovato")
+    import scheda_pdf
+    pdf = scheda_pdf.build(serialize(doc))
+    nome = re.sub(r"[^A-Za-z0-9]+", "_", (doc.get("contatto") or {}).get("nome") or "cliente").strip("_")
+    return Response(content=pdf, media_type="application/pdf",
+                    headers={"Content-Disposition": f'inline; filename="scheda_{nome}.pdf"'})
 
 
 @api_router.patch("/leads/{lead_id}/stage")

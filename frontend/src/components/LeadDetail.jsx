@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { X, Phone, Mail, Calendar, Save, Trash2, History, ShieldCheck } from "lucide-react";
+import { X, Phone, Mail, Calendar, Save, Trash2, History, ShieldCheck, FileDown } from "lucide-react";
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -7,7 +7,7 @@ import { Textarea } from "@/components/ui/textarea";
 import {
   Select, SelectTrigger, SelectValue, SelectContent, SelectItem,
 } from "@/components/ui/select";
-import { getLead, updateStage, updateNote, deleteLead } from "@/lib/api";
+import { getLead, updateStage, updateNote, deleteLead, openLeadPdf } from "@/lib/api";
 import { toast } from "sonner";
 import LeadActivities from "@/components/LeadActivities";
 import SchedaCliente from "@/components/SchedaCliente";
@@ -75,6 +75,10 @@ export default function LeadDetail({ leadId, onClose, onUpdated, stages }) {
 
               {/* Scheda cliente (schema domande filtro) */}
               <SchedaCliente lead={lead} />
+              <Button data-testid="lead-pdf-button" variant="outline" size="sm" className="w-full gap-2 border-blue-500/40 text-blue-200 hover:bg-blue-600 hover:text-white"
+                onClick={() => openLeadPdf(leadId).catch(() => toast.error("PDF non generato"))}>
+                <FileDown className="h-4 w-4" /> Scarica Scheda Cliente PDF (per la banca)
+              </Button>
 
               {/* Scores */}
               <div className="grid grid-cols-2 gap-3">

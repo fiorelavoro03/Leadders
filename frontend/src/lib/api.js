@@ -64,6 +64,12 @@ export const sendChatMessage = (session_id, text) =>
 // Lead CRM (protetto)
 export const listLeads = (params) => client.get("/leads", { params }).then((r) => r.data);
 export const getLead = (id) => client.get(`/leads/${id}`).then((r) => r.data);
+export const openLeadPdf = async (id) => {
+  const r = await client.get(`/leads/${id}/scheda.pdf`, { responseType: "blob" });
+  const url = URL.createObjectURL(r.data);
+  window.open(url, "_blank", "noopener");
+  setTimeout(() => URL.revokeObjectURL(url), 60000);
+};
 export const updateStage = (id, pipeline_stage, esito_finale) =>
   client.patch(`/leads/${id}/stage`, { pipeline_stage, esito_finale }).then((r) => r.data);
 export const updateNote = (id, note_consulente) =>

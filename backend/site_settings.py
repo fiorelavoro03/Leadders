@@ -74,6 +74,16 @@ DEFAULTS = {
         "max_messaggi_sessione": 45,
         "max_messaggi_giorno": 3000,
     },
+    "recensioni": {
+        "attive": True,
+        "lista": [
+            {"nome": "Marco R.", "ruolo": "Dipendente pubblico · Roma", "stelle": 5, "testo": "In due minuti sapevo già se potevo fare la cessione. Il consulente mi ha richiamato il giorno dopo con la pratica praticamente pronta."},
+            {"nome": "Giulia T.", "ruolo": "Infermiera · Torino", "stelle": 5, "testo": "Nessun modulo infinito, solo domande rapide dal telefono. Trasparente su rata e durata, finalmente qualcuno che spiega."},
+            {"nome": "Antonio P.", "ruolo": "Pensionato INPS · Bari", "stelle": 5, "testo": "Avevo paura delle solite telefonate. Qui ho scelto io quando farmi chiamare e il consulente era iscritto OAM, verificabile."},
+            {"nome": "Sara L.", "ruolo": "Dipendente privato · Milano", "stelle": 4, "testo": "Il simulatore mi ha dato subito un'idea della rata. L'esito reale è arrivato in chat e poi via WhatsApp con i dettagli."},
+            {"nome": "Davide M.", "ruolo": "Militare · Napoli", "stelle": 5, "testo": "Rinnovo della cessione gestito senza stress. Mi hanno detto subito se era fattibile e con che tempi."},
+        ],
+    },
     "integrazioni": {
         "openapi_token": "",
         "openapi_base_url": "https://imprese.openapi.it",
@@ -134,6 +144,14 @@ async def get(db):
 async def save(db, payload, updated_by):
     current = await get(db)
     payload = _unmask(payload, current)
+    if "lista" in (payload.get("recensioni") or {}):
+        lista = payload["recensioni"]["lista"]
+        if not isinstance(lista, list) or len(lista) > 30:
+            raise ValueError("Massimo 30 recensioni")
+        payload["recensioni"]["lista"] = [{
+            "nome": str(r.get("nome", ""))[:60], "ruolo": str(r.get("ruolo", ""))[:80],
+            "stelle": min(5, max(1, int(r.get("stelle") or 5))), "testo": str(r.get("testo", ""))[:400],
+        } for r in lista if isinstance(r, dict)]
     base = ((payload.get("integrazioni") or {}).get("openapi_base_url") or "").strip()
     if base:
         import company_data
@@ -151,7 +169,9 @@ async def save(db, payload, updated_by):
 def public_view(settings):
     cb = settings["chatbot"]
     n = settings["notifiche"]
+    rec = settings["recensioni"]
     return {"landing": settings["landing"], "acchiappo": settings["acchiappo"],
+            "recensioni": [r for r in rec.get("lista", []) if r.get("testo")] if rec.get("attive", True) else [],
             "chatbot": {"nome_assistente": cb["nome_assistente"]},
             "whatsapp": {"telefono": n.get("telefono_consulente", ""), "nome_consulente": n.get("nome_consulente", ""),
                          "fascia_richiamo": n.get("fascia_richiamo", "")}}

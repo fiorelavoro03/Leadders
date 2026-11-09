@@ -2,13 +2,6 @@ import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Star, Quote, ChevronLeft, ChevronRight } from "lucide-react";
 
-const REVIEWS = [
-  { n: "Marco R.", r: "Dipendente pubblico · Roma", s: 5, t: "In due minuti sapevo già se potevo fare la cessione. Il consulente mi ha richiamato il giorno dopo con la pratica praticamente pronta." },
-  { n: "Giulia T.", r: "Infermiera · Torino", s: 5, t: "Nessun modulo infinito, solo domande rapide dal telefono. Trasparente su rata e durata, finalmente qualcuno che spiega." },
-  { n: "Antonio P.", r: "Pensionato INPS · Bari", s: 5, t: "Avevo paura delle solite telefonate. Qui ho scelto io quando farmi chiamare e il consulente era iscritto OAM, verificabile." },
-  { n: "Sara L.", r: "Dipendente privato · Milano", s: 4, t: "Il simulatore mi ha dato subito un'idea della rata. L'esito reale è arrivato in chat e poi via WhatsApp con i dettagli." },
-  { n: "Davide M.", r: "Militare · Napoli", s: 5, t: "Rinnovo della cessione gestito senza stress. Mi hanno detto subito se era fattibile e con che tempi." },
-];
 
 const Stars = ({ n }) => (
   <div className="flex gap-0.5" aria-label={`${n} stelle`}>
@@ -16,17 +9,21 @@ const Stars = ({ n }) => (
   </div>
 );
 
-export default function Testimonials() {
+export default function Testimonials({ reviews = [] }) {
+  const REVIEWS = reviews.map((r) => ({ n: r.nome || "Cliente", r: r.ruolo || "", s: r.stelle || 5, t: r.testo }));
   const [i, setI] = useState(0);
   const [dir, setDir] = useState(1);
-  const go = (d) => { setDir(d); setI((v) => (v + d + REVIEWS.length) % REVIEWS.length); };
+  const len = REVIEWS.length;
+  const go = (d) => { setDir(d); setI((v) => (v + d + len) % len); };
 
   useEffect(() => {
+    if (len < 2) return;
     const t = setInterval(() => go(1), 5500);
     return () => clearInterval(t);
-  }, []); // eslint-disable-line
+  }, [len]); // eslint-disable-line
 
-  const r = REVIEWS[i];
+  if (!len) return null;
+  const r = REVIEWS[Math.min(i, len - 1)];
   const media = (REVIEWS.reduce((a, b) => a + b.s, 0) / REVIEWS.length).toFixed(1);
 
   return (

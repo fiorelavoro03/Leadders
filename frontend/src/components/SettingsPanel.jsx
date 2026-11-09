@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
-import { Save, Loader2, Globe, Bot, SlidersHorizontal, BellRing, Building2, Mail, MessageSquare, PlugZap, Newspaper, Megaphone, MessageCircle, ShieldAlert } from "lucide-react";
+import { Save, Loader2, Globe, Bot, SlidersHorizontal, BellRing, Building2, Mail, MessageSquare, PlugZap, Newspaper, Megaphone, MessageCircle, ShieldAlert, Star } from "lucide-react";
+import RecensioniEditor from "@/components/RecensioniEditor";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -156,6 +157,9 @@ export default function SettingsPanel({ isAdmin }) {
             {render("acchiappo", ACCHIAPPO_FIELDS)}
           </Section>
           <Section icon={Bot} title="Chatbot" desc="Nome, saluto, tono e istruzioni aggiuntive dell'assistente AI">{render("chatbot", CHATBOT_FIELDS)}</Section>
+          <Section icon={Star} title="Recensioni clienti" desc="Testimonianze mostrate nel carousel della home: aggiungi, modifica, riordina">
+            <RecensioniEditor value={data.recensioni} onChange={(v) => setData((d) => ({ ...d, recensioni: v }))} />
+          </Section>
         </div>
         <div className="space-y-6 xl:sticky xl:top-24 self-start">
           <LandingPreview landing={data.landing} chatbot={data.chatbot} />

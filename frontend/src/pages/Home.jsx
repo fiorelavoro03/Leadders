@@ -41,11 +41,13 @@ export default function Home() {
   const [assistantName, setAssistantName] = useState("Assistente Leadders");
   const [prefill, setPrefill] = useState(null);
   const [chatKey, setChatKey] = useState(0);
+  const [reviews, setReviews] = useState([]);
 
   useEffect(() => {
     getPublicSettings().then((s) => {
       setL({ ...DEFAULT_LANDING, ...s.landing });
       if (s.chatbot?.nome_assistente) setAssistantName(s.chatbot.nome_assistente);
+      setReviews(s.recensioni || []);
     }).catch(() => {});
   }, []);
 
@@ -172,7 +174,7 @@ export default function Home() {
         </div>
       </section>
 
-      <Testimonials />
+      <Testimonials reviews={reviews} />
 
       {/* Quiz section */}
       <section ref={quizRef} className="relative py-16 sm:py-24 scroll-mt-16 overflow-hidden bg-[#0B1220] text-white">

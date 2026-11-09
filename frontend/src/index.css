@@ -150,8 +150,3 @@ h1, h2, h3, h4, h5, .font-display {
 
 .no-scrollbar { scrollbar-width: none; -ms-overflow-style: none; }
 .no-scrollbar::-webkit-scrollbar { display: none; }
-
-.ld-range { -webkit-appearance: none; appearance: none; height: 6px; border-radius: 9999px; outline: none; cursor: pointer; }
-.ld-range::-webkit-slider-thumb { -webkit-appearance: none; height: 22px; width: 22px; border-radius: 9999px; background: #fff; border: 3px solid #1D4ED8; box-shadow: 0 6px 16px -6px rgba(29,78,216,.8); transition: transform .15s; }
-.ld-range::-webkit-slider-thumb:hover { transform: scale(1.12); }
-.ld-range::-moz-range-thumb { height: 22px; width: 22px; border-radius: 9999px; background: #fff; border: 3px solid #1D4ED8; box-shadow: 0 6px 16px -6px rgba(29,78,216,.8); }
