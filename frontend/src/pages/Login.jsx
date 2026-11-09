@@ -52,7 +52,7 @@ function CredentialsStep({ onNext }) {
           className="mt-1 bg-slate-950 border-white/10 text-white" />
       </div>
       <Button data-testid="login-submit" type="submit" disabled={loading}
-        className="w-full h-11 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold gap-2">
+        className="w-full h-11 bg-blue-600 hover:bg-blue-500 text-white font-semibold gap-2">
         {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <ShieldCheck className="h-4 w-4" />} Continua
       </Button>
     </form>
@@ -112,7 +112,7 @@ function CodeStep({ step, onBack }) {
           className="mt-1 bg-slate-950 border-white/10 text-white text-center text-2xl tracking-[0.4em] font-mono h-14" />
       </div>
       <Button data-testid="login-totp-submit" type="submit" disabled={loading || code.replace(/\s/g, "").length !== 6}
-        className="w-full h-11 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold gap-2">
+        className="w-full h-11 bg-blue-600 hover:bg-blue-500 text-white font-semibold gap-2">
         {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Smartphone className="h-4 w-4" />} {isSetup ? "Attiva e accedi" : "Accedi"}
       </Button>
       <button type="button" data-testid="login-totp-back" onClick={onBack}
@@ -135,7 +135,7 @@ export default function Login() {
   return (
     <div className="min-h-screen ld-obsidian flex items-center justify-center p-4 relative overflow-hidden">
       <div className="absolute inset-0 ld-grid" />
-      <div className="absolute -top-32 left-1/2 -translate-x-1/2 h-[420px] w-[700px] rounded-full bg-emerald-500/15 blur-[130px]" />
+      <div className="absolute -top-32 left-1/2 -translate-x-1/2 h-[420px] w-[700px] rounded-full bg-blue-600/25 blur-[130px]" />
       <motion.div {...CARD_MOTION}
         className="w-full max-w-md relative">
         <div className="flex justify-center mb-8">
@@ -143,7 +143,7 @@ export default function Login() {
         </div>
         <div className="ld-glass ld-ring ld-shadow rounded-3xl p-8">
           <div className="flex items-center gap-2 mb-1">
-            <span className="h-8 w-8 rounded-lg bg-emerald-500/15 border border-emerald-400/25 text-emerald-300 flex items-center justify-center"><Lock className="h-4 w-4" /></span>
+            <span className="h-8 w-8 rounded-lg bg-blue-500/20 border border-blue-400/30 text-sky-300 flex items-center justify-center"><Lock className="h-4 w-4" /></span>
             <h1 className="font-display text-xl font-bold text-white">Area Consulente</h1>
           </div>
           <p className="text-sm text-slate-400 mb-6">

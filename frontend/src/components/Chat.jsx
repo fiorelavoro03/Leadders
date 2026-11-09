@@ -9,8 +9,8 @@ import DOMPurify from "dompurify";
 import ResultScreen from "@/components/ResultScreen";
 
 const Avatar = () => (
-  <div className="shrink-0 h-9 w-9 rounded-xl bg-gradient-to-br from-emerald-400 to-teal-600 flex items-center justify-center shadow-[0_6px_20px_-6px_rgba(16,185,129,.8)]">
-    <Bot className="h-5 w-5 text-slate-950" />
+  <div className="shrink-0 h-9 w-9 rounded-xl bg-gradient-to-br from-blue-600 to-sky-500 flex items-center justify-center shadow-[0_6px_20px_-6px_rgba(37,99,235,.8)]">
+    <Bot className="h-5 w-5 text-white" />
   </div>
 );
 
@@ -32,8 +32,8 @@ const Bubble = ({ role, children }) => {
       <div data-testid={`chat-bubble-${role}`}
         className={`max-w-[85%] rounded-2xl px-4 py-3 text-[15px] leading-relaxed whitespace-pre-wrap
           ${isUser
-            ? "bg-emerald-500 text-slate-950 font-medium rounded-tr-sm shadow-[0_6px_18px_-8px_rgba(16,185,129,.9)]"
-            : "bg-slate-800/90 border border-slate-700/60 text-slate-100 rounded-tl-sm"}`}
+            ? "bg-blue-700 text-white font-medium rounded-tr-sm shadow-[0_8px_20px_-10px_rgba(29,78,216,.9)]"
+            : "bg-white border border-slate-200 text-slate-800 rounded-tl-sm shadow-sm"}`}
         dangerouslySetInnerHTML={{ __html: formatMd(children) }} /> {/* formatMd = DOMPurify.sanitize(markdown) */}
     </motion.div>
   );
@@ -104,40 +104,40 @@ export default function Chat({ assistantName = "Assistente Leadders", source = "
 
   return (
     <div className="w-full max-w-2xl mx-auto">
-      <div className="bg-[#0F141C] sm:rounded-3xl rounded-2xl border border-slate-700/60 ld-shadow ld-ring overflow-hidden flex flex-col h-[min(540px,calc(100dvh-6rem))] sm:h-[640px]">
+      <div className="bg-white sm:rounded-3xl rounded-2xl border border-slate-200 ld-shadow-blue ld-ring-blue overflow-hidden flex flex-col h-[min(540px,calc(100dvh-6rem))] sm:h-[640px]">
         {/* header */}
-        <div className="flex items-center gap-3 px-5 py-4 border-b border-white/[0.06] bg-gradient-to-r from-emerald-500/10 via-transparent to-amber-400/5">
+        <div className="flex items-center gap-3 px-5 py-4 border-b border-slate-200 bg-gradient-to-r from-blue-50 via-white to-sky-50">
           <Avatar />
           <div className="flex-1 min-w-0">
-            <div className="font-display font-semibold text-white truncate" data-testid="chat-assistant-name">{assistantName}</div>
-            <div className="flex items-center gap-1.5 text-[11px] font-mono uppercase tracking-wider text-emerald-300">
-              <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 shadow-[0_0_10px_2px_rgba(52,211,153,.6)] animate-pulse" /> Online · Consulente AI CQS
+            <div className="font-display font-semibold text-slate-900 truncate" data-testid="chat-assistant-name">{assistantName}</div>
+            <div className="flex items-center gap-1.5 text-[11px] font-mono uppercase tracking-wider text-blue-700">
+              <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 shadow-[0_0_10px_2px_rgba(16,185,129,.5)] animate-pulse" /> Online · Consulente AI CQS
             </div>
           </div>
-          <ShieldCheck className="h-5 w-5 text-slate-500" />
+          <ShieldCheck className="h-5 w-5 text-blue-300" />
         </div>
         {/* progress */}
-        <div className="px-5 py-2.5 bg-[#0F141C] border-b border-white/[0.06] flex items-center gap-3" data-testid="chat-progress">
-          <div className="flex-1 h-1.5 rounded-full bg-slate-800 overflow-hidden">
-            <div className="h-full bg-gradient-to-r from-emerald-500 to-amber-400 transition-all duration-500 ease-out" style={{ width: `${progress}%` }} />
+        <div className="px-5 py-2.5 bg-white border-b border-slate-200 flex items-center gap-3" data-testid="chat-progress">
+          <div className="flex-1 h-1.5 rounded-full bg-slate-100 overflow-hidden">
+            <div className="h-full bg-gradient-to-r from-blue-700 to-sky-400 transition-all duration-500 ease-out" style={{ width: `${progress}%` }} />
           </div>
-          <span className="text-[11px] font-mono text-slate-400 whitespace-nowrap">
+          <span className="text-[11px] font-mono text-slate-500 whitespace-nowrap">
             {answers === 0 ? "Pochi tocchi, 2 minuti" : `${progress}% completato`}
           </span>
         </div>
 
         {/* messages */}
-        <div ref={scrollRef} className="flex-1 overflow-y-auto p-3 sm:p-5 space-y-4 bg-[#0A0D14]">
+        <div ref={scrollRef} className="flex-1 overflow-y-auto p-3 sm:p-5 space-y-4 bg-[#F4F7FB]">
           <AnimatePresence initial={false}>
             {messages.map((m) => <Bubble key={m.id} role={m.role}>{m.content}</Bubble>)}
           </AnimatePresence>
           {loading && (
             <div className="flex justify-start">
               <div className="mr-2"><Avatar /></div>
-              <div className="bg-slate-800/90 border border-slate-700/60 rounded-2xl rounded-tl-sm px-4 py-3 flex gap-1">
-                <span className="h-2 w-2 bg-emerald-400/70 rounded-full animate-bounce" style={{ animationDelay: "0ms" }} />
-                <span className="h-2 w-2 bg-emerald-400/70 rounded-full animate-bounce" style={{ animationDelay: "150ms" }} />
-                <span className="h-2 w-2 bg-emerald-400/70 rounded-full animate-bounce" style={{ animationDelay: "300ms" }} />
+              <div className="bg-white border border-slate-200 rounded-2xl rounded-tl-sm px-4 py-3 flex gap-1 shadow-sm">
+                <span className="h-2 w-2 bg-blue-400 rounded-full animate-bounce" style={{ animationDelay: "0ms" }} />
+                <span className="h-2 w-2 bg-blue-400 rounded-full animate-bounce" style={{ animationDelay: "150ms" }} />
+                <span className="h-2 w-2 bg-blue-400 rounded-full animate-bounce" style={{ animationDelay: "300ms" }} />
               </div>
             </div>
           )}
@@ -148,8 +148,8 @@ export default function Chat({ assistantName = "Assistente Leadders", source = "
               className="flex flex-wrap gap-2 pt-1 pl-0 sm:pl-11">
               {options.map((o, i) => (
                 <button key={o} data-testid={`chat-option-${i}`} onClick={() => send(o)}
-                  className="px-4 py-2.5 min-h-[44px] rounded-xl text-sm font-medium border border-slate-700 text-slate-100
-                    bg-slate-800/80 hover:bg-emerald-500/20 hover:border-emerald-400/60 hover:text-emerald-100 hover:scale-[1.02] active:scale-95 transition-all duration-200">
+                  className="px-4 py-2.5 min-h-[44px] rounded-xl text-sm font-medium border border-blue-200 text-blue-800
+                    bg-white hover:bg-blue-700 hover:border-blue-700 hover:text-white hover:scale-[1.02] shadow-sm active:scale-95 transition-all duration-200">
                   {o}
                 </button>
               ))}
@@ -158,14 +158,14 @@ export default function Chat({ assistantName = "Assistente Leadders", source = "
         </div>
 
         {/* input */}
-        <div className="p-3 sm:p-4 border-t border-white/[0.06] bg-[#0F141C]" style={{ paddingBottom: "max(0.75rem, env(safe-area-inset-bottom))" }}>
+        <div className="p-3 sm:p-4 border-t border-slate-200 bg-white" style={{ paddingBottom: "max(0.75rem, env(safe-area-inset-bottom))" }}>
           <div className="flex items-center gap-2">
             <Input data-testid="chat-input" value={input} onChange={(e) => setInput(e.target.value)}
               onKeyDown={(e) => e.key === "Enter" && send()}
               placeholder={options.length ? "Oppure scrivi qui..." : "Scrivi la tua risposta..."} disabled={loading || !sessionId}
-              className="flex-1 h-11 text-base bg-slate-900 border-slate-700 text-white placeholder:text-slate-500 focus-visible:ring-emerald-500" />
+              className="flex-1 h-11 text-base bg-slate-50 border-slate-200 text-slate-900 placeholder:text-slate-400 focus-visible:ring-blue-600" />
             <Button data-testid="chat-send-button" onClick={() => send()} disabled={loading || !input.trim()}
-              size="icon" className="h-11 w-11 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 shrink-0">
+              size="icon" className="h-11 w-11 rounded-xl bg-blue-700 hover:bg-blue-600 text-white shrink-0">
               {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
             </Button>
           </div>

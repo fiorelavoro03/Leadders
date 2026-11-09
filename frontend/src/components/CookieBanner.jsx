@@ -34,14 +34,14 @@ export default function CookieBanner() {
   return (
     <div data-testid="cookie-banner" role="dialog" aria-label="Preferenze cookie"
       className="fixed inset-x-0 bottom-0 z-[100] p-3 sm:p-5">
-      <div className="max-w-3xl mx-auto rounded-2xl border border-white/10 bg-slate-950/95 backdrop-blur-xl text-white shadow-2xl p-5 sm:p-6">
+      <div className="max-w-3xl mx-auto rounded-2xl border border-white/10 bg-[#0B1220]/95 backdrop-blur-xl text-white shadow-2xl p-5 sm:p-6">
         <div className="flex items-start gap-3">
-          <Cookie className="h-6 w-6 text-accent shrink-0 mt-0.5" />
+          <Cookie className="h-6 w-6 text-sky-300 shrink-0 mt-0.5" />
           <div className="flex-1 text-sm leading-relaxed">
             <p className="font-display font-semibold text-base">Usiamo i cookie</p>
             <p className="text-slate-300 mt-1">
               Cookie tecnici necessari al funzionamento del sito e, solo con il tuo consenso, cookie statistici e di marketing.
-              Puoi cambiare idea quando vuoi. <Link to="/cookie-policy" className="underline text-accent" data-testid="cookie-policy-link">Cookie Policy</Link>
+              Puoi cambiare idea quando vuoi. <Link to="/cookie-policy" className="underline text-sky-300" data-testid="cookie-policy-link">Cookie Policy</Link>
             </p>
             {custom && (
               <div className="mt-4 space-y-3" data-testid="cookie-custom">
@@ -66,9 +66,9 @@ export default function CookieBanner() {
           <Button variant="outline" className="border-white/20 bg-transparent text-white hover:bg-white/10"
             onClick={() => done({ analytics: false, marketing: false })} data-testid="cookie-reject-button">Rifiuta</Button>
           {custom ? (
-            <Button className="bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold" onClick={() => done({ analytics, marketing })} data-testid="cookie-save-button">Salva preferenze</Button>
+            <Button className="bg-blue-700 hover:bg-blue-600 text-white font-semibold" onClick={() => done({ analytics, marketing })} data-testid="cookie-save-button">Salva preferenze</Button>
           ) : (
-            <Button className="bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold" onClick={() => done({ analytics: true, marketing: true })} data-testid="cookie-accept-button">Accetta tutti</Button>
+            <Button className="bg-blue-700 hover:bg-blue-600 text-white font-semibold" onClick={() => done({ analytics: true, marketing: true })} data-testid="cookie-accept-button">Accetta tutti</Button>
           )}
         </div>
       </div>
