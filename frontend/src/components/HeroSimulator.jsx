@@ -98,7 +98,7 @@ export default function HeroSimulator({ onStart }) {
             </div>
           </div>
 
-          <button onClick={onStart} data-testid="hero-sim-cta"
+          <button onClick={() => onStart({ importo, durata_mesi: mesi, profilo: PROFILI[profilo].k })} data-testid="hero-sim-cta"
             className="mt-4 w-full h-12 rounded-full bg-blue-700 hover:bg-blue-600 text-white font-bold text-sm transition-all hover:-translate-y-0.5 shadow-[0_14px_30px_-12px_rgba(29,78,216,.8)]">
             Verifica la tua fattibilità reale →
           </button>

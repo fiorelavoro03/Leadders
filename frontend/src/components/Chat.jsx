@@ -9,10 +9,14 @@ import { toast } from "sonner";
 import DOMPurify from "dompurify";
 import ResultScreen from "@/components/ResultScreen";
 
-const Avatar = () => (
-  <div className="shrink-0 h-9 w-9 rounded-xl bg-gradient-to-br from-blue-600 to-sky-500 p-[2px] shadow-[0_6px_20px_-6px_rgba(37,99,235,.8)]" data-testid="chat-avatar">
-    <img src={MASCOT} alt="" className="h-full w-full rounded-[10px] object-cover bg-white" />
-  </div>
+const Avatar = ({ typing = false }) => (
+  <motion.div className="shrink-0 h-9 w-9 rounded-xl bg-gradient-to-br from-blue-600 to-sky-500 p-[2px] shadow-[0_6px_20px_-6px_rgba(37,99,235,.8)] overflow-hidden" data-testid="chat-avatar"
+    animate={typing ? { rotate: [0, -6, 4, -3, 0], y: [0, -2, 1, -1, 0] } : { rotate: 0, y: 0 }}
+    transition={typing ? { duration: 1.4, repeat: Infinity, ease: "easeInOut" } : { duration: 0.3 }}>
+    <motion.img src={MASCOT} alt="" className="h-full w-full rounded-[10px] object-cover bg-white origin-center"
+      animate={{ scaleY: [1, 1, 0.08, 1, 1] }}
+      transition={{ duration: typing ? 1.6 : 4, repeat: Infinity, times: [0, 0.9, 0.94, 0.98, 1], ease: "easeInOut" }} />
+  </motion.div>
 );
 
 const formatMd = (t) =>
@@ -40,7 +44,7 @@ const Bubble = ({ role, children }) => {
   );
 };
 
-export default function Chat({ assistantName = "Assistente Leadders", source = "leadders", accent = "accent" }) {
+export default function Chat({ assistantName = "Assistente Leadders", source = "leadders", accent = "accent", prefill = null }) {
   const [messages, setMessages] = useState([]);
   const [sessionId, setSessionId] = useState(null);
   const [options, setOptions] = useState([]);
@@ -58,7 +62,7 @@ export default function Chat({ assistantName = "Assistente Leadders", source = "
     (async () => {
       setLoading(true);
       try {
-        const data = await startChat(source);
+        const data = await startChat(source, prefill);
         setSessionId(data.session_id);
         setMessages([{ id: crypto.randomUUID(), role: "assistant", content: data.message }]);
         setOptions(data.options || []);
@@ -108,7 +112,7 @@ export default function Chat({ assistantName = "Assistente Leadders", source = "
       <div className="bg-white sm:rounded-3xl rounded-2xl border border-slate-200 ld-shadow-blue ld-ring-blue overflow-hidden flex flex-col h-[min(540px,calc(100dvh-6rem))] sm:h-[640px]">
         {/* header */}
         <div className="flex items-center gap-3 px-5 py-4 border-b border-slate-200 bg-gradient-to-r from-blue-50 via-white to-sky-50">
-          <Avatar />
+          <Avatar typing={loading} />
           <div className="flex-1 min-w-0">
             <div className="font-display font-semibold text-slate-900 truncate" data-testid="chat-assistant-name">{assistantName}</div>
             <div className="flex items-center gap-1.5 text-[11px] font-mono uppercase tracking-wider text-blue-700">
@@ -134,7 +138,7 @@ export default function Chat({ assistantName = "Assistente Leadders", source = "
           </AnimatePresence>
           {loading && (
             <div className="flex justify-start">
-              <div className="mr-2"><Avatar /></div>
+              <div className="mr-2"><Avatar typing /></div>
               <div className="bg-white border border-slate-200 rounded-2xl rounded-tl-sm px-4 py-3 flex gap-1 shadow-sm">
                 <span className="h-2 w-2 bg-blue-400 rounded-full animate-bounce" style={{ animationDelay: "0ms" }} />
                 <span className="h-2 w-2 bg-blue-400 rounded-full animate-bounce" style={{ animationDelay: "150ms" }} />

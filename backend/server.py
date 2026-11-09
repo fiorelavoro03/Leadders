@@ -118,9 +118,16 @@ def parse_options(text):
     return text, options
 
 
+class ChatPrefill(BaseModel):
+    importo: Optional[int] = Field(None, ge=1000, le=100000)
+    durata_mesi: Optional[int] = Field(None, ge=12, le=120)
+    profilo: str = Field("", max_length=40)
+
+
 class ChatStart(BaseModel):
     source: str = Field("leadders", max_length=40, pattern=r"^[a-z0-9_-]+$")
     website: str = Field("", max_length=200)  # honeypot: i browser lo lasciano vuoto
+    prefill: Optional[ChatPrefill] = None
 
 
 # ---------- GDPR ----------
@@ -643,6 +650,19 @@ async def chat_start(request: Request, payload: Optional[ChatStart] = None):
         saluto = saluto.replace("Leadders", settings["acchiappo"]["nome_brand"])
     greeting, options = parse_options(saluto)
     history = [{"role": "assistant", "content": greeting}]
+    pf = payload.prefill if payload else None
+    if pf and (pf.importo or pf.durata_mesi):
+        parts = []
+        if pf.importo: parts.append(f"importo richiesto {pf.importo:,} €".replace(",", "."))
+        if pf.durata_mesi: parts.append(f"durata {pf.durata_mesi} mesi")
+        if pf.profilo: parts.append(f"profilo {pf.profilo}")
+        riepilogo = ", ".join(parts)
+        tail = greeting.split("Partiamo:", 1)[1].strip() if "Partiamo:" in greeting else greeting
+        greeting = f"Perfetto, ho già registrato: **{riepilogo}**. Non te li richiederò. Partiamo: {tail}"
+        history = [
+            {"role": "user", "content": f"Dal simulatore ho già indicato: {riepilogo}. Non richiedermeli."},
+            {"role": "assistant", "content": greeting},
+        ]
     await db.chat_sessions.insert_one({
         "id": session_id, "history": history, "completed": False, "source": source,
         "lead_id": None, "created_at": now_iso(),

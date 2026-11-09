@@ -213,3 +213,8 @@ credito avviene con consenso esplicito, valutazione trasparente e tutela garanti
 - Hero: pannello immagine sostituito da **HeroSimulator** (slider importo/durata, profilo, rata animata, badge fluttuanti); blob colorati animati, particelle, reveal a cascata, sottolineatura disegnata su "60 secondi", KPI a card con gradiente.
 - Chat: avatar con mascotte brand (MASCOT) al posto dell'icona Bot.
 - CookieBanner: card bianca con barra gradiente blu, pill buttons, griglia preferenze.
+
+## 2026-06 — Testimonianze, mascotte animata, simulatore→chat
+- Testimonials.jsx: carousel auto-slide con stelle sotto "Come funziona".
+- Chat avatar: blink + nod mentre l'assistente scrive (prop typing).
+- POST /api/chat/start accetta `prefill {importo, durata_mesi, profilo}`: il saluto riepiloga i dati e la history contiene un messaggio utente così il bot non li richiede. Home rimonta Chat (key) al click sulla CTA del simulatore.

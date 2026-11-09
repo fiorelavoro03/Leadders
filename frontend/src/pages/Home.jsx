@@ -8,6 +8,7 @@ import {
 import { Button } from "@/components/ui/button";
 import Chat from "@/components/Chat";
 import HeroSimulator from "@/components/HeroSimulator";
+import Testimonials from "@/components/Testimonials";
 import { LOGO } from "@/lib/brand";
 import { getPublicSettings } from "@/lib/api";
 
@@ -38,6 +39,8 @@ export default function Home() {
   const quizRef = useRef(null);
   const [L, setL] = useState(DEFAULT_LANDING);
   const [assistantName, setAssistantName] = useState("Assistente Leadders");
+  const [prefill, setPrefill] = useState(null);
+  const [chatKey, setChatKey] = useState(0);
 
   useEffect(() => {
     getPublicSettings().then((s) => {
@@ -47,6 +50,7 @@ export default function Home() {
   }, []);
 
   const scrollToQuiz = () => quizRef.current?.scrollIntoView({ behavior: "smooth" });
+  const startFromSimulator = (data) => { setPrefill(data); setChatKey((k) => k + 1); scrollToQuiz(); };
 
   return (
     <div className="min-h-screen ld-paper text-slate-900">
@@ -123,7 +127,7 @@ export default function Home() {
           </motion.div>
 
           <motion.div initial={{ opacity: 0, x: 30 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.8, delay: 0.15 }} className="lg:col-span-5 relative mt-6 lg:mt-0">
-            <HeroSimulator onStart={scrollToQuiz} />
+            <HeroSimulator onStart={startFromSimulator} />
           </motion.div>
         </div>
       </section>
@@ -168,6 +172,8 @@ export default function Home() {
         </div>
       </section>
 
+      <Testimonials />
+
       {/* Quiz section */}
       <section ref={quizRef} className="relative py-16 sm:py-24 scroll-mt-16 overflow-hidden bg-[#0B1220] text-white">
         <div className="absolute inset-0 ld-grid" />
@@ -178,7 +184,7 @@ export default function Home() {
             <h2 data-testid="chat-section-title" className="font-display text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight text-white mt-3">{L.chat_titolo}</h2>
             <p className="text-slate-400 mt-3">{L.chat_sottotitolo}</p>
           </motion.div>
-          <Chat assistantName={assistantName} />
+          <Chat key={chatKey} assistantName={assistantName} prefill={prefill} />
         </div>
       </section>
 
