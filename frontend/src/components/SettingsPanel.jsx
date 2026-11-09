@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
-import { Save, Loader2, Globe, Bot, SlidersHorizontal, BellRing, Building2, Mail, MessageSquare, PlugZap, Newspaper, Megaphone, MessageCircle, ShieldAlert, Star } from "lucide-react";
+import { Save, Loader2, Globe, Bot, SlidersHorizontal, BellRing, Building2, Mail, MessageSquare, PlugZap, Newspaper, Megaphone, MessageCircle, ShieldAlert, Star, Webhook, Undo2, Target } from "lucide-react";
 import RecensioniEditor from "@/components/RecensioniEditor";
+import { testWebhook } from "@/lib/api";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -159,6 +160,37 @@ export default function SettingsPanel({ isAdmin }) {
           <Section icon={Bot} title="Chatbot" desc="Nome, saluto, tono e istruzioni aggiuntive dell'assistente AI">{render("chatbot", CHATBOT_FIELDS)}</Section>
           <Section icon={Star} title="Recensioni clienti" desc="Testimonianze mostrate nel carousel della home: aggiungi, modifica, riordina">
             <RecensioniEditor value={data.recensioni} onChange={(v) => setData((d) => ({ ...d, recensioni: v }))} />
+          </Section>
+          <Section icon={Webhook} title="Smistamento immediato (Webhook)" desc="Nell'istante in cui un lead completa la chat (o lascia il numero) inviamo un POST JSON firmato HMAC-SHA256 al tuo CRM / Zapier / Make"
+            action={isAdmin && <TestButton testid="settings-test-webhook" label="Invia test" icon={PlugZap} busy={testing === "wh"}
+              onClick={() => runTest("wh", testWebhook, (r) => `Webhook risposto ${r.status}`)} />}>
+            <label className="flex items-center justify-between gap-3 text-sm text-slate-200"><span>Webhook attivo</span>
+              <Switch data-testid="setting-webhook-attivo" checked={!!data.webhook.attivo} onCheckedChange={(v) => onChange("webhook", "attivo", v)} /></label>
+            {render("webhook", [["url", "URL endpoint (https://...)"], ["secret", "Secret per la firma (header X-Leadders-Signature)", false, "password"]])}
+            <p className="text-xs text-slate-500">Eventi: <span className="text-slate-300">lead.completed</span>, <span className="text-slate-300">lead.partial</span>. L'SMS immediato al consulente usa il numero e l'interruttore "SMS al consulente" della sezione Richiami.</p>
+          </Section>
+          <Section icon={Undo2} title="Recupero chat abbandonate" desc="Se il cliente lascia il numero e non conclude, dopo N minuti riceve un WhatsApp/SMS automatico per riprendere (richiede Twilio). Il lead parziale è comunque già nel CRM.">
+            <label className="flex items-center justify-between gap-3 text-sm text-slate-200"><span>Recupero automatico attivo</span>
+              <Switch data-testid="setting-recupero-attivo" checked={!!data.recupero.attivo} onCheckedChange={(v) => onChange("recupero", "attivo", v)} /></label>
+            <div className="grid sm:grid-cols-3 gap-4">
+              {render("recupero", [["minuti_attesa", "Minuti di attesa", false, "number"], ["link", "Link per riprendere"]])}
+              <div>
+                <label className="text-xs font-bold uppercase tracking-wider text-slate-400">Canale</label>
+                <select data-testid="setting-recupero-canale" value={data.recupero.canale} onChange={(e) => onChange("recupero", "canale", e.target.value)}
+                  className="mt-1 w-full h-10 rounded-md bg-[#0A1736] border border-blue-300/15 text-white px-3 text-sm">
+                  <option value="whatsapp">WhatsApp</option><option value="sms">SMS</option>
+                </select>
+              </div>
+            </div>
+            {render("recupero", [["messaggio", "Messaggio (usa {nome} e {link})", true]])}
+          </Section>
+          <Section icon={Target} title="Tracciamento conversioni (Pixel + CAPI)" desc="Pixel lato browser (solo con consenso marketing) + Conversion API server-side con deduplica event_id: zero perdita di dati, CPL ottimizzato">
+            <div className="grid sm:grid-cols-2 gap-4">
+              {render("tracking", [["meta_pixel_id", "Meta Pixel ID"], ["meta_capi_token", "Meta Conversions API token", false, "password"],
+                ["ga4_measurement_id", "GA4 Measurement ID (G-XXXX)"], ["ga4_api_secret", "GA4 Measurement Protocol API secret", false, "password"],
+                ["tiktok_pixel_id", "TikTok Pixel ID"], ["tiktok_access_token", "TikTok Events API access token", false, "password"]])}
+            </div>
+            <p className="text-xs text-slate-500">Eventi inviati: <span className="text-slate-300">Lead</span> a fine chat, <span className="text-slate-300">Contact</span> per il recupero numero. Dati personali solo in hash SHA-256.</p>
           </Section>
         </div>
         <div className="space-y-6 xl:sticky xl:top-24 self-start">

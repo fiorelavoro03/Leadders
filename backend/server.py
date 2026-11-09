@@ -31,6 +31,7 @@ import criticita
 import simulatore
 import company_data
 import notifications
+import outbound
 import hmac
 
 ROOT_DIR = Path(__file__).parent
@@ -143,7 +144,7 @@ INFORMATIVA_GDPR = (
 
 
 def client_meta(request: Request):
-    return {"ip": abuse.client_ip(request), "user_agent": request.headers.get("user-agent", "")}
+    return {"ip": abuse.client_ip(request), "user_agent": request.headers.get("user-agent", ""), "ua": request.headers.get("user-agent", ""), "url": request.headers.get("referer", "")}
 
 
 # ---------- Models ----------
@@ -212,6 +213,17 @@ class SettingsUpdate(BaseModel):
     acchiappo: Optional[Dict[str, Any]] = None
     limiti: Optional[Dict[str, Any]] = None
     recensioni: Optional[Dict[str, Any]] = None
+    webhook: Optional[Dict[str, Any]] = None
+    recupero: Optional[Dict[str, Any]] = None
+    tracking: Optional[Dict[str, Any]] = None
+
+
+class ContattoParziale(BaseModel):
+    session_id: str = Field(..., max_length=64)
+    telefono: str = Field(..., min_length=6, max_length=20)
+    nome: str = Field("", max_length=80)
+    page_url: str = Field("", max_length=300)
+    event_id: str = Field("", max_length=64)
 
 
 def _set_session_cookie(response: Response, token: str):
@@ -737,6 +749,8 @@ async def _finalize(session, history, meta=None):
         logger.error(f"reminder creation failed: {e}")
     if session.get("source") == simulatore.SOURCE:
         return lead  # nessuna notifica reale per i clienti virtuali
+    settings_all = await site_settings.get(db)
+    asyncio.create_task(outbound.dispatch(db, settings_all, lead, "lead.completed", "Lead", meta))
     try:
         await _notify_new_lead(lead)
     except Exception as e:
@@ -789,6 +803,82 @@ async def _notify_new_lead(lead):
     await notifications.send_email(
         to=to, subject=f"Nuovo lead {lead.get('esito_algoritmo', '').upper()}: {c.get('nome')} — {lead.get('pipeline_stage')}",
         html=notifications.email_template(f"Nuovo lead: {c.get('nome')}", lines))
+
+
+@api_router.post("/chat/contatto")
+async def chat_contatto(payload: ContattoParziale, request: Request):
+    """Cattura contatto parziale (exit intent / inattività): crea subito un lead 'Incompleto' e lo smista."""
+    rate_limit(request, "chat_contatto", limit=5, window=300)
+    session = await db.chat_sessions.find_one({"id": payload.session_id})
+    if not session:
+        raise HTTPException(status_code=404, detail="Sessione non trovata")
+    if session.get("completed"):
+        return {"ok": True, "lead_id": session.get("lead_id")}
+    tel = notifications.normalize_phone(payload.telefono)
+    if not tel:
+        raise HTTPException(status_code=400, detail="Numero non valido")
+    nome = payload.nome.strip() or "Contatto da recuperare"
+    now = now_iso()
+    if session.get("lead_id"):
+        await db.leads.update_one({"id": session["lead_id"]}, {"$set": {"contatto.telefono": tel, "contatto.nome": nome}})
+        return {"ok": True, "lead_id": session["lead_id"]}
+    lead_id = str(uuid.uuid4())
+    user_msgs = [m["content"] for m in session.get("history", []) if m["role"] == "user"]
+    importo = next((int(re.sub(r"\D", "", m)) for m in user_msgs if re.fullmatch(r"\s*\d[\d.]{3,}\s*€?\s*", m)), None)
+    lead = {
+        "id": lead_id, "event_id": payload.event_id or lead_id, "created_at": now, "source": session.get("source", "leadders"), "parziale": True,
+        "contatto": {"nome": nome, "telefono": tel, "email": "", "anno_nascita": ""},
+        "esito_algoritmo": "incompleto", "esito_titolo": "Chat interrotta: da richiamare", "esito_messaggio": "Il cliente ha lasciato il numero senza completare la verifica.",
+        "pipeline_stage": scoring.PIPELINE_STAGES[0], "tier": "bronze", "score_categoriale": 0, "score_assicurativo": 0, "esito_assicurativo": "n.d.",
+        "importo_desiderato": importo, "derived": {}, "rata": {}, "ko_reasons": [], "criticita_azienda": [], "rinnovi": [],
+        "consenso_gdpr": False, "gdpr_consent": None, "note_consulente": "",
+        "verifica_azienda": criticita.iniziale({}), "transcript": session.get("history", []),
+        "history": [{"ts": now, "action": "Lead parziale da recupero chat (exit intent)"}],
+    }
+    await db.leads.insert_one(dict(lead))
+    await db.chat_sessions.update_one({"id": session["id"]}, {"$set": {"lead_id": lead_id, "contatto_parziale": {"telefono": tel, "nome": nome}, "updated_at": now}})
+    if session.get("source") != simulatore.SOURCE:
+        settings_all = await site_settings.get(db)
+        meta = {"ip": abuse.client_ip(request), "ua": request.headers.get("user-agent", ""), "url": payload.page_url}
+        asyncio.create_task(outbound.dispatch(db, settings_all, lead, "lead.partial", "Contact", meta))
+    return {"ok": True, "lead_id": lead_id}
+
+
+@api_router.post("/cron/recupero")
+async def cron_recupero(request: Request):
+    header = request.headers.get("authorization", "")
+    token = header[7:] if header.startswith("Bearer ") else ""
+    secret = os.environ.get("WEBHOOK_CRON_SECRET", "")
+    if not secret or not hmac.compare_digest(token, secret):
+        raise HTTPException(status_code=401, detail="Non autorizzato")
+    run_id = request.headers.get("x-webhook-id") or str(uuid.uuid4())
+    if await db.cron_runs.find_one({"run_id": run_id}):
+        return {"accepted": True, "duplicate": True}
+    await db.cron_runs.insert_one({"run_id": run_id, "job": "recupero", "ts": now_iso()})
+
+    async def _work():
+        try:
+            res = await outbound.recupero_abbandonati(db, await site_settings.get(db))
+            await db.cron_runs.update_one({"run_id": run_id}, {"$set": {"result": res, "done_at": now_iso()}})
+        except Exception as e:
+            logger.error(f"cron recupero failed: {e}")
+
+    asyncio.create_task(_work())
+    return {"accepted": True, "run_id": run_id}
+
+
+@api_router.post("/settings/test-webhook")
+async def settings_test_webhook(current=Depends(require_admin)):
+    s = await site_settings.get(db)
+    if not s["webhook"].get("url"):
+        raise HTTPException(status_code=400, detail="Inserisci l'URL del webhook")
+    fake = {"id": "test-" + str(uuid.uuid4())[:8], "source": "test", "contatto": {"nome": "Mario Rossi (test)", "telefono": "+39 333 0000000", "email": "test@example.com"},
+            "esito_algoritmo": "qualificato", "esito_titolo": "Test webhook", "tier": "gold", "pipeline_stage": "Nuovo", "score_categoriale": 9, "importo_desiderato": 20000, "derived": {"categoria": "pubblico"}}
+    try:
+        status = await outbound.send_webhook({**s["webhook"], "attivo": True}, fake, "lead.test")
+    except Exception as e:
+        raise HTTPException(status_code=400, detail=f"Webhook non raggiungibile: {e}")
+    return {"ok": status is not None and status < 400, "status": status}
 
 
 @api_router.post("/chat/message")
@@ -845,7 +935,12 @@ async def chat_message(payload: ChatMessage, request: Request):
             "history": history, "completed": True, "lead_id": lead["id"]}})
         result_payload = serialize(lead)
     else:
-        await db.chat_sessions.update_one({"id": payload.session_id}, {"$set": {"history": history}})
+        upd = {"history": history, "updated_at": now_iso()}
+        if not session.get("contatto_parziale"):
+            m = re.search(r"(?:\+39\s?)?3\d{2}[\s.-]?\d{6,7}\b", payload.message)
+            if m:
+                upd["contatto_parziale"] = {"telefono": notifications.normalize_phone(m.group(0)), "nome": ""}
+        await db.chat_sessions.update_one({"id": payload.session_id}, {"$set": upd})
 
     return {"message": reply_clean, "completed": completed, "result": result_payload, "options": options}
 

@@ -7,3 +7,10 @@ crons:
     method: POST
     # Cron endpoints must ack 2xx immediately; enqueue/background the actual work.
     enabled: true
+  - name: recupero-chat-abbandonate
+    description: "Ogni 10 minuti invia WhatsApp/SMS di recupero ai contatti che hanno interrotto la chat"
+    cron: "*/10 * * * *"
+    timezone: "Europe/Rome"
+    endpoint: "{{BASE_URL}}/api/cron/recupero"
+    method: POST
+    enabled: true

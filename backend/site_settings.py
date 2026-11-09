@@ -84,6 +84,17 @@ DEFAULTS = {
             {"nome": "Davide M.", "ruolo": "Militare · Napoli", "stelle": 5, "testo": "Rinnovo della cessione gestito senza stress. Mi hanno detto subito se era fattibile e con che tempi."},
         ],
     },
+    "webhook": {"attivo": False, "url": "", "secret": ""},
+    "recupero": {
+        "attivo": False, "minuti_attesa": 15, "canale": "whatsapp", "link": "https://leadders.it",
+        "messaggio": "Ciao {nome}, sono il team Leadders: la tua verifica per la cessione del quinto è rimasta a metà. "
+                     "Riprendila in 60 secondi da qui: {link} oppure rispondi a questo messaggio e ti richiamiamo noi.",
+    },
+    "tracking": {
+        "meta_pixel_id": "", "meta_capi_token": "",
+        "ga4_measurement_id": "", "ga4_api_secret": "",
+        "tiktok_pixel_id": "", "tiktok_access_token": "",
+    },
     "integrazioni": {
         "openapi_token": "",
         "openapi_base_url": "https://imprese.openapi.it",
@@ -91,7 +102,8 @@ DEFAULTS = {
     },
 }
 
-SECRET_FIELDS = {"notifiche": ("twilio_token", "twilio_sid"), "integrazioni": ("openapi_token", "tavily_api_key")}
+SECRET_FIELDS = {"notifiche": ("twilio_token", "twilio_sid"), "integrazioni": ("openapi_token", "tavily_api_key"),
+                 "webhook": ("secret",), "tracking": ("meta_capi_token", "ga4_api_secret", "tiktok_access_token")}
 MASK = "••••••••"
 
 
@@ -156,6 +168,10 @@ async def save(db, payload, updated_by):
     if base:
         import company_data
         company_data._safe_base({"openapi_base_url": base})
+    wh = ((payload.get("webhook") or {}).get("url") or "").strip()
+    if wh:
+        import company_data
+        company_data._safe_base({"openapi_base_url": wh})
     new = merge({s: {**current[s], **(payload.get(s) or {})} for s in DEFAULTS})
     from datetime import datetime, timezone
     await db.settings.update_one(
@@ -170,7 +186,9 @@ def public_view(settings):
     cb = settings["chatbot"]
     n = settings["notifiche"]
     rec = settings["recensioni"]
+    tr = settings["tracking"]
     return {"landing": settings["landing"], "acchiappo": settings["acchiappo"],
+            "tracking": {"meta_pixel_id": tr.get("meta_pixel_id", ""), "ga4_measurement_id": tr.get("ga4_measurement_id", ""), "tiktok_pixel_id": tr.get("tiktok_pixel_id", "")},
             "recensioni": [r for r in rec.get("lista", []) if r.get("testo")] if rec.get("attive", True) else [],
             "chatbot": {"nome_assistente": cb["nome_assistente"]},
             "whatsapp": {"telefono": n.get("telefono_consulente", ""), "nome_consulente": n.get("nome_consulente", ""),

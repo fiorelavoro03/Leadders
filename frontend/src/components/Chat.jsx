@@ -8,6 +8,8 @@ import { startChat, sendChatMessage } from "@/lib/api";
 import { toast } from "sonner";
 import DOMPurify from "dompurify";
 import ResultScreen from "@/components/ResultScreen";
+import RecuperoForm from "@/components/RecuperoForm";
+import { trackLead } from "@/components/Tracking";
 
 const Avatar = ({ typing = false }) => (
   <motion.div className="shrink-0 h-8 w-8 rounded-xl border border-slate-200 bg-white overflow-hidden" data-testid="chat-avatar"
@@ -55,6 +57,25 @@ export default function Chat({ assistantName = "Assistente Leadders", source = "
   const startedRef = useRef(false);
   const answers = messages.filter((m) => m.role === "user").length;
   const progress = Math.min(95, Math.round((answers / 11) * 100));
+  const [recupero, setRecupero] = useState(false);
+  const recuperoDoneRef = useRef(false);
+  const lastActivityRef = useRef(Date.now());
+  const hasPhone = messages.some((m) => m.role === "user" && /3\d{2}[\s.-]?\d{6,7}/.test(m.content));
+
+  useEffect(() => { lastActivityRef.current = Date.now(); }, [messages, input]);
+
+  useEffect(() => {
+    if (!sessionId || result) return;
+    const eligible = () => answers >= 1 && answers < 9 && !hasPhone && !recuperoDoneRef.current && !loading;
+    const show = () => { if (eligible()) setRecupero(true); };
+    const onLeave = (e) => { if (e.clientY <= 0) show(); };
+    const onVis = () => { if (document.visibilityState === "hidden") show(); };
+    const t = setInterval(() => { if (Date.now() - lastActivityRef.current > 60000) show(); }, 5000);
+    document.addEventListener("mouseleave", onLeave);
+    document.addEventListener("visibilitychange", onVis);
+    return () => { clearInterval(t); document.removeEventListener("mouseleave", onLeave); document.removeEventListener("visibilitychange", onVis); };
+  }, [sessionId, result, answers, hasPhone, loading]);
+  const closeRecupero = () => { recuperoDoneRef.current = true; setRecupero(false); };
 
   useEffect(() => {
     if (startedRef.current) return;
@@ -93,6 +114,7 @@ export default function Chat({ assistantName = "Assistente Leadders", source = "
       setMessages((m) => [...m, { id: crypto.randomUUID(), role: "assistant", content: data.message }]);
       setOptions(data.options || []);
       if (data.completed && data.result) {
+        trackLead(data.result.event_id || data.result.id, data.result.importo_desiderato, data.result.esito_algoritmo);
         setTimeout(() => setResult(data.result), 600);
       }
     } catch (e) {
@@ -148,6 +170,9 @@ export default function Chat({ assistantName = "Assistente Leadders", source = "
               </div>
             </div>
           )}
+
+          {/* recupero contatto (exit intent / inattività) */}
+          {recupero && sessionId && <RecuperoForm sessionId={sessionId} onClose={closeRecupero} onDone={closeRecupero} />}
 
           {/* quick-reply chips */}
           {!loading && options.length > 0 && (

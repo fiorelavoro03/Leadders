@@ -36,6 +36,8 @@ export const testSms = () => client.post("/settings/test-sms").then((r) => r.dat
 export const testInfocamere = () => client.post("/settings/test-infocamere").then((r) => r.data);
 export const testWebSearch = () => client.post("/settings/test-web-search").then((r) => r.data);
 export const testWhatsapp = () => client.post("/settings/test-whatsapp").then((r) => r.data);
+export const testWebhook = () => client.post("/settings/test-webhook").then((r) => r.data);
+export const sendChatContatto = (data) => client.post("/chat/contatto", data).then((r) => r.data);
 export const getChatUsage = () => client.get("/settings/usage").then((r) => r.data);
 export const startSimulazioni = (n) => client.post("/admin/simulazioni", { n }).then((r) => r.data);
 export const getSimulazioni = () => client.get("/admin/simulazioni").then((r) => r.data);

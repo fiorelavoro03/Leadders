@@ -11,6 +11,7 @@ import Login from "@/pages/Login";
 import Acchiappo from "@/pages/Acchiappo";
 import CookiePolicy from "@/pages/CookiePolicy";
 import CookieBanner from "@/components/CookieBanner";
+import Tracking from "@/components/Tracking";
 
 function AppRouter() {
   const location = useLocation();
@@ -34,6 +35,7 @@ function App() {
         <AuthProvider>
           <AppRouter />
           <CookieBanner />
+          <Tracking />
         </AuthProvider>
       </BrowserRouter>
       <Toaster richColors position="top-center" />
