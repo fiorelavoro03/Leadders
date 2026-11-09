@@ -114,12 +114,12 @@ export default function Dashboard() {
           <div className="max-w-[1600px] mx-auto px-3 sm:px-6 lg:px-8 h-14 sm:h-16 flex items-center justify-between gap-2">
             <div className="flex items-center gap-3 min-w-0">
               <img src={LOGO} alt="Leadders" className="h-7 sm:h-8 w-auto brightness-0 invert" />
-              <span className="hidden md:flex items-center gap-2 text-[11px] font-mono uppercase tracking-[0.2em] text-slate-400 border-l border-white/10 pl-3 whitespace-nowrap">
+              <span className="hidden md:flex items-center gap-2 text-[11px] font-mono uppercase tracking-[0.2em] text-slate-400 border-l border-blue-300/15 pl-3 whitespace-nowrap">
                 <span className="h-1.5 w-1.5 rounded-full bg-sky-400 shadow-[0_0_10px_2px_rgba(56,189,248,.6)]" /> Command center
               </span>
             </div>
             <div className="flex items-center gap-0.5 sm:gap-2 shrink-0">
-              <span className="hidden lg:inline-flex items-center gap-2 text-sm text-slate-300 mr-2 px-3 py-1 rounded-full bg-white/5 border border-white/10">
+              <span className="hidden lg:inline-flex items-center gap-2 text-sm text-slate-300 mr-2 px-3 py-1 rounded-full bg-white/5 border border-blue-300/15">
                 <span className="h-6 w-6 rounded-full bg-gradient-to-br from-blue-500 to-sky-400 text-white text-[11px] font-bold flex items-center justify-center">{(user?.name || user?.email || "?").slice(0, 1).toUpperCase()}</span>
                 {user?.name || user?.email}
               </span>
@@ -180,16 +180,16 @@ export default function Dashboard() {
                     onDragLeave={() => setDragOver(null)}
                     onDrop={(e) => onDrop(e, stage)}
                     className={`shrink-0 w-[85vw] max-w-[320px] sm:w-72 snap-center crm-surface rounded-2xl transition-colors ${dragOver === stage ? "!border-blue-400/70 ring-2 ring-blue-400/30" : ""}`}>
-                    <div className="px-4 py-3 border-b border-white/10 flex items-center justify-between">
+                    <div className="px-4 py-3 border-b border-blue-300/15 flex items-center justify-between">
                       <span className="font-display font-semibold text-sm text-white">{stage}</span>
-                      <Badge variant="secondary" className="bg-slate-800 text-slate-300">{board?.[stage]?.length || 0}</Badge>
+                      <Badge variant="secondary" className="bg-[#15275A] text-slate-300">{board?.[stage]?.length || 0}</Badge>
                     </div>
                     <div className="p-2 space-y-2 max-h-[60vh] overflow-y-auto min-h-[80px]">
                       {(board?.[stage] || []).map((l) => (
                         <button key={l.id} data-testid={`pipeline-card-${l.id}`} onClick={() => setSelected(l.id)}
                           draggable
                           onDragStart={(e) => { e.dataTransfer.setData("text/lead-id", l.id); e.dataTransfer.setData("text/lead-stage", stage); e.dataTransfer.effectAllowed = "move"; }}
-                          className="w-full text-left p-3 rounded-xl bg-[#141E33] hover:bg-[#19253D] border border-white/5 hover:border-blue-400/40 transition-all duration-200 cursor-grab active:cursor-grabbing hover:-translate-y-0.5">
+                          className="w-full text-left p-3 rounded-xl bg-[#15275A] hover:bg-[#1B3170] border border-blue-300/10 hover:border-blue-400/40 transition-all duration-200 cursor-grab active:cursor-grabbing hover:-translate-y-0.5">
                           <div className="flex items-center justify-between gap-2">
                             <span className="flex items-center gap-1.5 min-w-0"><GripVertical className="h-3.5 w-3.5 text-slate-600 shrink-0" /><span className="font-medium text-sm text-white truncate">{l.contatto?.nome || "Senza nome"}</span></span>
                             <TierBadge tier={l.tier} testid={`pipeline-tier-${l.id}`} className="shrink-0" />
@@ -220,10 +220,10 @@ export default function Dashboard() {
                   <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-500" />
                   <Input data-testid="lead-search" placeholder="Cerca per nome, email, telefono..."
                     value={search} onChange={(e) => setSearch(e.target.value)}
-                    className="pl-9 bg-slate-900 border-white/10 text-white" />
+                    className="pl-9 bg-[#0F1E3F] border-blue-300/15 text-white" />
                 </div>
                 <Select value={esitoFilter} onValueChange={setEsitoFilter}>
-                  <SelectTrigger data-testid="lead-filter-esito" className="w-full sm:w-56 bg-slate-900 border-white/10 text-white">
+                  <SelectTrigger data-testid="lead-filter-esito" className="w-full sm:w-56 bg-[#0F1E3F] border-blue-300/15 text-white">
                     <Filter className="h-4 w-4 mr-2" />
                     <SelectValue />
                   </SelectTrigger>
@@ -237,9 +237,9 @@ export default function Dashboard() {
                 </Select>
               </div>
 
-              <div className="rounded-xl border border-white/10 overflow-x-auto">
+              <div className="rounded-xl border border-blue-300/15 overflow-x-auto">
                 <table className="w-full text-sm">
-                  <thead className="bg-slate-900 text-slate-400">
+                  <thead className="bg-[#0F1E3F] text-slate-400">
                     <tr>
                       <th className="text-left font-medium px-4 py-3">Contatto</th>
                       <th className="text-left font-medium px-4 py-3 hidden md:table-cell">Categoria</th>
@@ -252,7 +252,7 @@ export default function Dashboard() {
                   <tbody>
                     {filtered.map((l) => (
                       <tr key={l.id} data-testid={`lead-row-${l.id}`} onClick={() => setSelected(l.id)}
-                        className="border-t border-white/5 hover:bg-slate-900/60 cursor-pointer">
+                        className="border-t border-blue-300/10 hover:bg-[#0F1E3F]/60 cursor-pointer">
                         <td className="px-4 py-3">
                           <div className="font-medium text-white flex items-center gap-2">{l.contatto?.nome || "—"}<TierBadge tier={l.tier} testid={`list-tier-${l.id}`} /></div>
                           <div className="text-xs text-slate-500">{l.contatto?.email}</div>
@@ -291,9 +291,9 @@ export default function Dashboard() {
                   <Download className="h-4 w-4" /> Esporta CSV
                 </Button>
               </div>
-              <div className="rounded-xl border border-white/10 overflow-x-auto">
+              <div className="rounded-xl border border-blue-300/15 overflow-x-auto">
                 <table className="w-full text-sm">
-                  <thead className="bg-slate-900 text-slate-400">
+                  <thead className="bg-[#0F1E3F] text-slate-400">
                     <tr>
                       <th className="text-left font-medium px-4 py-3">Interessato</th>
                       <th className="text-left font-medium px-4 py-3 hidden sm:table-cell">Data/ora</th>
@@ -304,7 +304,7 @@ export default function Dashboard() {
                   </thead>
                   <tbody>
                     {consents.map((c) => (
-                      <tr key={c.id} data-testid={`consent-row-${c.id}`} className="border-t border-white/5">
+                      <tr key={c.id} data-testid={`consent-row-${c.id}`} className="border-t border-blue-300/10">
                         <td className="px-4 py-3">
                           <div className="font-medium text-white">{c.nome || "—"}</div>
                           <div className="text-xs text-slate-500">{c.email}</div>
@@ -351,7 +351,7 @@ const Kpi = ({ icon: Icon, label, value, color, testid, hint }) => (
     <div className="absolute -right-6 -top-6 h-20 w-20 rounded-full blur-2xl opacity-30" style={{ background: color }} />
     <div className="flex items-center justify-between gap-2">
       <span className="text-[10px] sm:text-[11px] font-mono uppercase tracking-[0.18em] text-slate-400 leading-tight">{label}</span>
-      <span className="h-8 w-8 rounded-lg flex items-center justify-center bg-white/5 border border-white/10 shrink-0"><Icon className="h-4 w-4" style={{ color }} /></span>
+      <span className="h-8 w-8 rounded-lg flex items-center justify-center bg-white/5 border border-blue-300/15 shrink-0"><Icon className="h-4 w-4" style={{ color }} /></span>
     </div>
     <div className="font-mono font-bold text-xl sm:text-3xl text-white mt-2 sm:mt-3 truncate tracking-tight">{value}</div>
     {hint && <div className="text-[11px] text-slate-500 mt-1 hidden sm:block">{hint}</div>}

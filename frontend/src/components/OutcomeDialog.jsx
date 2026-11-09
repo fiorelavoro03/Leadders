@@ -22,7 +22,7 @@ export default function OutcomeDialog({ stage, leadName, onConfirm, onCancel }) 
 
   return (
     <Dialog open onOpenChange={(o) => !o && onCancel()}>
-      <DialogContent data-testid="outcome-dialog" className="bg-slate-950 border-white/10 text-slate-100 sm:max-w-md">
+      <DialogContent data-testid="outcome-dialog" className="bg-[#0A1736] border-blue-300/15 text-slate-100 sm:max-w-md">
         <DialogHeader>
           <DialogTitle className="font-display flex items-center gap-2">
             {erogato ? <Trophy className="h-5 w-5 text-amber-400" /> : <XCircle className="h-5 w-5 text-rose-400" />}
@@ -35,18 +35,18 @@ export default function OutcomeDialog({ stage, leadName, onConfirm, onCancel }) 
         <div className="space-y-3">
           {erogato ? (
             <>
-              <Input data-testid="outcome-importo" type="number" min="0" placeholder="Importo erogato (€)" value={importo} onChange={(e) => setImporto(e.target.value)} className="bg-slate-900 border-white/10" />
-              <Input data-testid="outcome-banca" placeholder="Banca / istituto" value={banca} onChange={(e) => setBanca(e.target.value)} className="bg-slate-900 border-white/10" />
+              <Input data-testid="outcome-importo" type="number" min="0" placeholder="Importo erogato (€)" value={importo} onChange={(e) => setImporto(e.target.value)} className="bg-[#0F1E3F] border-blue-300/15" />
+              <Input data-testid="outcome-banca" placeholder="Banca / istituto" value={banca} onChange={(e) => setBanca(e.target.value)} className="bg-[#0F1E3F] border-blue-300/15" />
             </>
           ) : (
             <div className="flex flex-wrap gap-2">
               {MOTIVI.map((m) => (
                 <button key={m} type="button" data-testid={`outcome-motivo-${m.toLowerCase().replace(/\s+/g, "-")}`} onClick={() => setMotivo(m)}
-                  className={`text-xs px-3 py-1.5 rounded-full border transition-colors ${motivo === m ? "bg-rose-500/20 border-rose-400 text-rose-200" : "border-white/10 text-slate-300 hover:bg-white/5"}`}>{m}</button>
+                  className={`text-xs px-3 py-1.5 rounded-full border transition-colors ${motivo === m ? "bg-rose-500/20 border-rose-400 text-rose-200" : "border-blue-300/15 text-slate-300 hover:bg-white/5"}`}>{m}</button>
               ))}
             </div>
           )}
-          <Textarea data-testid="outcome-note" placeholder="Note (facoltative)" value={note} onChange={(e) => setNote(e.target.value)} className="bg-slate-900 border-white/10 min-h-[70px]" />
+          <Textarea data-testid="outcome-note" placeholder="Note (facoltative)" value={note} onChange={(e) => setNote(e.target.value)} className="bg-[#0F1E3F] border-blue-300/15 min-h-[70px]" />
         </div>
         <div className="flex justify-end gap-2 pt-2">
           <Button variant="ghost" onClick={onCancel} data-testid="outcome-cancel">Annulla</Button>

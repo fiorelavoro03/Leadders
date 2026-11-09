@@ -43,13 +43,13 @@ function CredentialsStep({ onNext }) {
         <Label>Nome e cognome</Label>
         <Input data-testid="login-identifier" required value={identifier} autoComplete="username"
           onChange={(e) => setIdentifier(e.target.value)} placeholder="Nome Cognome"
-          className="mt-1 bg-slate-950 border-white/10 text-white" />
+          className="mt-1 bg-[#0A1736] border-blue-300/15 text-white" />
       </div>
       <div>
         <Label>Password</Label>
         <Input data-testid="login-password" type="password" required value={password} autoComplete="current-password"
           onChange={(e) => setPassword(e.target.value)} placeholder="••••••••"
-          className="mt-1 bg-slate-950 border-white/10 text-white" />
+          className="mt-1 bg-[#0A1736] border-blue-300/15 text-white" />
       </div>
       <Button data-testid="login-submit" type="submit" disabled={loading}
         className="w-full h-11 bg-blue-600 hover:bg-blue-500 text-white font-semibold gap-2">
@@ -109,7 +109,7 @@ function CodeStep({ step, onBack }) {
         <Label>Codice Authenticator</Label>
         <Input ref={inputRef} data-testid="login-totp-code" inputMode="numeric" autoComplete="one-time-code" required
           value={code} maxLength={7} onChange={(e) => setCode(e.target.value.replace(/[^\d ]/g, ""))} placeholder="000 000"
-          className="mt-1 bg-slate-950 border-white/10 text-white text-center text-2xl tracking-[0.4em] font-mono h-14" />
+          className="mt-1 bg-[#0A1736] border-blue-300/15 text-white text-center text-2xl tracking-[0.4em] font-mono h-14" />
       </div>
       <Button data-testid="login-totp-submit" type="submit" disabled={loading || code.replace(/\s/g, "").length !== 6}
         className="w-full h-11 bg-blue-600 hover:bg-blue-500 text-white font-semibold gap-2">
@@ -133,7 +133,7 @@ export default function Login() {
   }, [ready, user, navigate]);
 
   return (
-    <div className="min-h-screen ld-obsidian flex items-center justify-center p-4 relative overflow-hidden">
+    <div className="min-h-screen bg-[#0A1736] flex items-center justify-center p-4 relative overflow-hidden">
       <div className="absolute inset-0 ld-grid" />
       <div className="absolute -top-32 left-1/2 -translate-x-1/2 h-[420px] w-[700px] rounded-full bg-blue-600/25 blur-[130px]" />
       <motion.div {...CARD_MOTION}

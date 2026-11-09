@@ -65,17 +65,17 @@ const Field = ({ section, k, label, multi, type, value, onChange }) => (
     {multi ? (
       <Textarea data-testid={`setting-${section}-${k}`} value={value ?? ""} rows={3}
         onChange={(e) => onChange(section, k, e.target.value)}
-        className="mt-1 bg-slate-950 border-white/10 text-white" />
+        className="mt-1 bg-[#0A1736] border-blue-300/15 text-white" />
     ) : (
       <Input data-testid={`setting-${section}-${k}`} value={value ?? ""} type={type || "text"} step="any" autoComplete="off"
         onChange={(e) => onChange(section, k, type === "number" ? Number(e.target.value) : e.target.value)}
-        className="mt-1 bg-slate-950 border-white/10 text-white" />
+        className="mt-1 bg-[#0A1736] border-blue-300/15 text-white" />
     )}
   </div>
 );
 
 const Section = ({ icon: Icon, title, desc, children, action }) => (
-  <div className="rounded-xl bg-slate-900 border border-white/10 p-4 sm:p-6 space-y-4 min-w-0 overflow-hidden break-words">
+  <div className="rounded-xl bg-[#0F1E3F] border border-blue-300/15 p-4 sm:p-6 space-y-4 min-w-0 overflow-hidden break-words">
     <div className="flex items-start justify-between gap-3">
       <div className="flex items-center gap-2">
         <Icon className="h-5 w-5 text-accent" />
@@ -92,7 +92,7 @@ const Section = ({ icon: Icon, title, desc, children, action }) => (
 
 const TestButton = ({ testid, label, icon: Icon, onClick, busy }) => (
   <Button data-testid={testid} size="sm" variant="outline" disabled={busy} onClick={onClick}
-    className="gap-2 border-white/10 text-slate-200 hover:bg-slate-800 shrink-0">
+    className="gap-2 border-blue-300/15 text-slate-200 hover:bg-[#15275A] shrink-0">
     {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Icon className="h-4 w-4" />} {label}
   </Button>
 );
@@ -188,11 +188,11 @@ export default function SettingsPanel({ isAdmin }) {
               </label>
             ))}
           </div>
-          <div className="pt-2 border-t border-white/10">
+          <div className="pt-2 border-t border-blue-300/15">
             <p className="text-xs text-slate-400 mb-3">Credenziali Twilio (console.twilio.com). Il token resta mascherato dopo il salvataggio.</p>
             <div className="grid sm:grid-cols-3 gap-4">{render("notifiche", TWILIO_FIELDS)}</div>
           </div>
-          <div className="pt-3 border-t border-white/10 space-y-3">
+          <div className="pt-3 border-t border-blue-300/15 space-y-3">
             <div className="flex items-start justify-between gap-3">
               <div>
                 <div className="text-sm font-semibold text-white flex items-center gap-2"><MessageCircle className="h-4 w-4 text-emerald-400" /> WhatsApp al cliente a fine intervista</div>
@@ -213,7 +213,7 @@ export default function SettingsPanel({ isAdmin }) {
           {usage && (
             <div className="grid grid-cols-3 gap-3 text-center" data-testid="chat-usage">
               {[["Verifiche oggi", usage.sessioni], ["Messaggi oggi", usage.messaggi], ["IP attivi", usage.ip_attivi]].map(([l, v]) => (
-                <div key={l} className="rounded-lg bg-slate-800/60 p-3"><div className="font-mono text-2xl font-bold text-white">{v}</div><div className="text-xs text-slate-400">{l}</div></div>
+                <div key={l} className="rounded-lg bg-[#15275A] p-3"><div className="font-mono text-2xl font-bold text-white">{v}</div><div className="text-xs text-slate-400">{l}</div></div>
               ))}
             </div>
           )}
@@ -227,7 +227,7 @@ export default function SettingsPanel({ isAdmin }) {
           )}>
           {render("integrazioni", [["openapi_token", "Token Openapi.it", false, "password"], ["openapi_base_url", "Endpoint API"]])}
           <p className="text-xs text-slate-500">Fonte attiva: <span className="text-slate-300">{data.integrazioni.openapi_token ? "InfoCamere / Registro Imprese" : "Stima AI indicativa (fallback)"}</span></p>
-          <div className="pt-3 border-t border-white/10 space-y-3">
+          <div className="pt-3 border-t border-blue-300/15 space-y-3">
             <div className="flex items-start justify-between gap-3">
               <div>
                 <div className="text-sm font-semibold text-white flex items-center gap-2"><Newspaper className="h-4 w-4 text-accent" /> Ricerca web e notizie (Tavily)</div>

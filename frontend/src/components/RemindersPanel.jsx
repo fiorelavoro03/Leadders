@@ -5,7 +5,7 @@ import { listReminders, syncReminders, sendReminderNow, runDueReminders } from "
 import { toast } from "sonner";
 
 const STATUS = {
-  pending: { label: "Programmato", cls: "bg-slate-800 text-slate-300 border-white/10", Icon: Clock },
+  pending: { label: "Programmato", cls: "bg-[#15275A] text-slate-300 border-blue-300/15", Icon: Clock },
   sent: { label: "Inviato", cls: "bg-emerald-100 text-emerald-800 border-emerald-300", Icon: CheckCircle2 },
   failed: { label: "Fallito", cls: "bg-rose-100 text-rose-800 border-rose-300", Icon: XCircle },
 };
@@ -42,7 +42,7 @@ export default function RemindersPanel({ isAdmin }) {
         <div className="flex gap-2">
           <Button data-testid="reminders-sync-button" size="sm" variant="outline" disabled={busy !== null}
             onClick={() => run("sync", syncReminders, (r) => `${r.created} richiami creati dai lead esistenti`)}
-            className="gap-2 border-white/10 text-slate-200 hover:bg-slate-800">
+            className="gap-2 border-blue-300/15 text-slate-200 hover:bg-[#15275A]">
             {busy === "sync" ? <Loader2 className="h-4 w-4 animate-spin" /> : <RefreshCw className="h-4 w-4" />} Sincronizza lead
           </Button>
           {isAdmin && (
@@ -55,9 +55,9 @@ export default function RemindersPanel({ isAdmin }) {
         </div>
       </div>
 
-      <div className="rounded-xl border border-white/10 overflow-x-auto">
+      <div className="rounded-xl border border-blue-300/15 overflow-x-auto">
         <table className="w-full text-sm">
-          <thead className="bg-slate-900 text-slate-400">
+          <thead className="bg-[#0F1E3F] text-slate-400">
             <tr>
               <th className="text-left font-medium px-4 py-3">Cliente</th>
               <th className="text-left font-medium px-4 py-3 hidden md:table-cell">Finanziamento</th>
@@ -72,7 +72,7 @@ export default function RemindersPanel({ isAdmin }) {
               const s = STATUS[r.status] || STATUS.pending;
               const lastErr = (r.log || []).find((l) => !l.ok)?.errore;
               return (
-                <tr key={r.id} data-testid={`reminder-row-${r.id}`} className="border-t border-white/5">
+                <tr key={r.id} data-testid={`reminder-row-${r.id}`} className="border-t border-blue-300/10">
                   <td className="px-4 py-3">
                     <div className="font-medium text-white">{r.nome || "—"}</div>
                     <div className="text-xs text-slate-500">{r.telefono} {r.email && `· ${r.email}`}</div>

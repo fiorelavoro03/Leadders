@@ -68,7 +68,7 @@ export default function Acchiappo() {
               <Timer className="h-4 w-4" /> {A.badge}
             </span>
             <h1 className="font-b2c text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-white leading-[1.05] mt-6" data-testid="acchiappo-title">
-              {A.titolo} <span className="font-serif-accent italic font-normal text-[#E58A2B]">{A.titolo_evidenziato}</span>
+              {A.titolo} <span className="font-extrabold text-[#E58A2B]">{A.titolo_evidenziato}</span>
             </h1>
             <p className="text-lg sm:text-xl text-stone-300 mt-6 max-w-xl leading-relaxed">{A.sottotitolo}</p>
             <div className="flex flex-col sm:flex-row sm:items-center gap-4 mt-8">

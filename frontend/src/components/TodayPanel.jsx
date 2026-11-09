@@ -8,10 +8,10 @@ import { toast } from "sonner";
 const fmtEur = (n) => n ? new Intl.NumberFormat("it-IT", { style: "currency", currency: "EUR", maximumFractionDigits: 0 }).format(n) : "—";
 
 const Section = ({ icon: Icon, title, count, tone, children, testid }) => (
-  <div data-testid={testid} className="rounded-xl bg-slate-900 border border-white/10 overflow-hidden">
-    <div className="flex items-center justify-between px-4 py-3 border-b border-white/10">
+  <div data-testid={testid} className="rounded-xl bg-[#0F1E3F] border border-blue-300/15 overflow-hidden">
+    <div className="flex items-center justify-between px-4 py-3 border-b border-blue-300/15">
       <div className="flex items-center gap-2 font-display font-semibold text-white"><Icon className={`h-4 w-4 ${tone}`} /> {title}</div>
-      <span className={`text-xs font-bold px-2 py-0.5 rounded-full border ${count ? "bg-white/5 text-white border-white/20" : "text-slate-500 border-white/10"}`}>{count}</span>
+      <span className={`text-xs font-bold px-2 py-0.5 rounded-full border ${count ? "bg-white/5 text-white border-white/20" : "text-slate-500 border-blue-300/15"}`}>{count}</span>
     </div>
     <div className="divide-y divide-white/5">{children}</div>
   </div>
@@ -56,7 +56,7 @@ export default function TodayPanel({ onOpenLead }) {
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
         {[["Lead caldi da chiamare", counts.hot, Flame, "text-orange-400"], ["Follow-up in ritardo", counts.overdue, AlertTriangle, "text-rose-400"],
           ["Da fare oggi", counts.today, CalendarDays, "text-sky-400"], ["Rinnovi del mese", counts.renewals, BellRing, "text-accent"]].map(([t, n, I, c]) => (
-          <div key={t} className="rounded-xl bg-slate-900 border border-white/10 p-4">
+          <div key={t} className="rounded-xl bg-[#0F1E3F] border border-blue-300/15 p-4">
             <div className="flex items-center gap-2 text-xs text-slate-400"><I className={`h-4 w-4 ${c}`} /> {t}</div>
             <div className="font-display text-3xl font-bold text-white mt-1">{n}</div>
           </div>

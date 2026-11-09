@@ -40,13 +40,13 @@ export default function LeadDetail({ leadId, onClose, onUpdated, stages }) {
 
   return (
     <Sheet open onOpenChange={(o) => !o && onClose()}>
-      <SheetContent data-testid="lead-detail-drawer" className="w-full sm:max-w-lg overflow-y-auto overflow-x-hidden bg-slate-950 border-white/10 text-slate-100 p-0">
+      <SheetContent data-testid="lead-detail-drawer" className="w-full sm:max-w-lg overflow-y-auto overflow-x-hidden bg-[#0A1736] border-blue-300/15 text-slate-100 p-0">
         <SheetTitle className="sr-only">Dettaglio lead</SheetTitle>
         {!lead ? (
           <div className="p-6 text-slate-400">Caricamento...</div>
         ) : (
           <div>
-            <div className="sticky top-0 bg-slate-950 border-b border-white/10 px-6 py-4 flex items-center justify-between z-10">
+            <div className="sticky top-0 bg-[#0A1736] border-b border-blue-300/15 px-6 py-4 flex items-center justify-between z-10">
               <div>
                 <h3 className="font-display font-bold text-lg text-white flex items-center gap-2 flex-wrap">{lead.contatto?.nome || "Senza nome"}
                   <TierBadge tier={lead.tier} testid="lead-tier-badge" />
@@ -82,12 +82,12 @@ export default function LeadDetail({ leadId, onClose, onUpdated, stages }) {
 
               {/* Scores */}
               <div className="grid grid-cols-2 gap-3">
-                <div data-testid="detail-score-cat" className="rounded-lg bg-slate-900 border border-white/10 p-4">
+                <div data-testid="detail-score-cat" className="rounded-lg bg-[#0F1E3F] border border-blue-300/15 p-4">
                   <div className="text-xs font-bold uppercase text-slate-400">Score categoriale</div>
                   <div className="font-mono font-bold text-3xl text-accent mt-1">{lead.score_categoriale}/10</div>
                   <div className="text-xs text-slate-500 mt-1">{lead.score_categoriale_label}</div>
                 </div>
-                <div data-testid="detail-score-ins" className="rounded-lg bg-slate-900 border border-white/10 p-4">
+                <div data-testid="detail-score-ins" className="rounded-lg bg-[#0F1E3F] border border-blue-300/15 p-4">
                   <div className="text-xs font-bold uppercase text-slate-400">Score assicurativo</div>
                   <div className="font-mono font-bold text-3xl text-emerald-400 mt-1">{lead.score_assicurativo}</div>
                   <div className="text-xs text-slate-500 mt-1 uppercase">{lead.esito_assicurativo}</div>
@@ -95,7 +95,7 @@ export default function LeadDetail({ leadId, onClose, onUpdated, stages }) {
               </div>
 
               {/* Rata */}
-              <div className="rounded-lg bg-slate-900 border border-white/10 p-4 grid grid-cols-4 gap-2 text-center">
+              <div className="rounded-lg bg-[#0F1E3F] border border-blue-300/15 p-4 grid grid-cols-4 gap-2 text-center">
                 <div>
                   <div className={`font-mono font-bold text-base ${lead.eta > 75 ? "text-rose-400" : "text-white"}`} data-testid="lead-eta">{lead.eta ?? "—"}</div>
                   <div className="text-[10px] text-slate-500 uppercase">Età</div>
@@ -120,7 +120,7 @@ export default function LeadDetail({ leadId, onClose, onUpdated, stages }) {
                   <div className="text-xs font-bold uppercase text-slate-400 mb-2">Detrazioni assicurative</div>
                   <div className="space-y-1">
                     {lead.detrazioni_assicurative.map((d) => (
-                      <div key={d.label} className="flex justify-between text-sm text-slate-300 bg-slate-900 rounded px-3 py-1.5">
+                      <div key={d.label} className="flex justify-between text-sm text-slate-300 bg-[#0F1E3F] rounded px-3 py-1.5">
                         <span>{d.label}</span><span className="font-mono text-rose-400">-{d.pct}%</span>
                       </div>
                     ))}
@@ -144,13 +144,13 @@ export default function LeadDetail({ leadId, onClose, onUpdated, stages }) {
                   <div className="text-xs font-bold uppercase text-slate-400 mb-2">Finanziamenti in corso & rinnovi</div>
                   <div className="space-y-2">
                     {lead.rinnovi.map((f, i) => (
-                      <div key={`${f.tipo}-${f.inizio || i}-${f.con_chi || ""}`} className="rounded-lg bg-slate-900 border border-white/10 p-3 text-sm">
+                      <div key={`${f.tipo}-${f.inizio || i}-${f.con_chi || ""}`} className="rounded-lg bg-[#0F1E3F] border border-blue-300/15 p-3 text-sm">
                         <div className="flex items-center justify-between">
                           <span className="font-semibold text-white">{f.tipo} · {f.con_chi || "n.d."}</span>
                           {f.rinnovabile ? (
                             <span className="text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-emerald-950/60 text-emerald-300 border border-emerald-800">Rinnovabile</span>
                           ) : (
-                            <span className="text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-slate-800 text-slate-400">Non ancora</span>
+                            <span className="text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-[#15275A] text-slate-400">Non ancora</span>
                           )}
                         </div>
                         <div className="text-xs text-slate-400 mt-1 grid grid-cols-2 gap-x-3 gap-y-0.5">
@@ -168,7 +168,7 @@ export default function LeadDetail({ leadId, onClose, onUpdated, stages }) {
 
               {/* Analisi azienda */}
               {lead.azienda_analysis && (
-                <div className="rounded-lg bg-slate-900 border border-white/10 p-4">
+                <div className="rounded-lg bg-[#0F1E3F] border border-blue-300/15 p-4">
                   <div className="text-xs font-bold uppercase text-slate-400 mb-2">Analisi azienda · {lead.azienda_analysis.fonte?.includes("InfoCamere") ? "Registro Imprese" : "stima AI"}</div>
                   {(lead.criticita_azienda?.length > 0) && (
                     <div data-testid="lead-criticita-azienda" className="mb-3 rounded-md border border-amber-400/40 bg-amber-400/10 px-3 py-2 text-xs text-amber-200">
@@ -222,7 +222,7 @@ export default function LeadDetail({ leadId, onClose, onUpdated, stages }) {
                 <div className="text-xs font-bold uppercase text-slate-400 mb-2">Tag automatici</div>
                 <div className="flex flex-wrap gap-1.5">
                   {lead.tags?.map((t) => (
-                    <Badge key={t} variant="secondary" className="bg-slate-800 text-slate-300 font-mono text-[10px]">{t}</Badge>
+                    <Badge key={t} variant="secondary" className="bg-[#15275A] text-slate-300 font-mono text-[10px]">{t}</Badge>
                   ))}
                 </div>
               </div>
@@ -231,7 +231,7 @@ export default function LeadDetail({ leadId, onClose, onUpdated, stages }) {
               <div>
                 <div className="text-xs font-bold uppercase text-slate-400 mb-2">Sposta in pipeline</div>
                 <Select value={lead.pipeline_stage} onValueChange={changeStage}>
-                  <SelectTrigger data-testid="detail-stage-select" className="bg-slate-900 border-white/10 text-white">
+                  <SelectTrigger data-testid="detail-stage-select" className="bg-[#0F1E3F] border-blue-300/15 text-white">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -259,7 +259,7 @@ export default function LeadDetail({ leadId, onClose, onUpdated, stages }) {
                   <p className="text-[11px] text-slate-400 mt-2 italic leading-snug">{lead.gdpr_consent.testo}</p>
                 </div>
               ) : (
-                <div className="rounded-lg bg-slate-900 border border-white/10 p-3 text-xs text-slate-500">
+                <div className="rounded-lg bg-[#0F1E3F] border border-blue-300/15 p-3 text-xs text-slate-500">
                   Nessun consenso GDPR registrato per questo lead.
                 </div>
               )}
@@ -271,7 +271,7 @@ export default function LeadDetail({ leadId, onClose, onUpdated, stages }) {
               <div>
                 <div className="text-xs font-bold uppercase text-slate-400 mb-2">Note consulente</div>
                 <Textarea data-testid="detail-note-input" value={note} onChange={(e) => setNote(e.target.value)}
-                  placeholder="Aggiungi note interne..." className="bg-slate-900 border-white/10 text-white min-h-24" />
+                  placeholder="Aggiungi note interne..." className="bg-[#0F1E3F] border-blue-300/15 text-white min-h-24" />
                 <Button data-testid="detail-note-save" onClick={saveNote} size="sm" className="mt-2 gap-2 bg-accent hover:bg-accent/90 text-white">
                   <Save className="h-4 w-4" /> Salva nota
                 </Button>

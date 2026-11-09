@@ -55,18 +55,18 @@ export default function UsersPanel() {
 
   return (
     <div data-testid="users-panel" className="grid lg:grid-cols-3 gap-6">
-      <form onSubmit={add} className="rounded-xl bg-slate-900 border border-white/10 p-6 space-y-4">
+      <form onSubmit={add} className="rounded-xl bg-[#0F1E3F] border border-blue-300/15 p-6 space-y-4">
         <div className="flex items-center gap-2">
           <UserPlus className="h-5 w-5 text-accent" />
           <h3 className="font-display font-semibold text-white">Autorizza consulente</h3>
         </div>
         <p className="text-xs text-slate-400">Il consulente accede con <b className="text-slate-200">nome e cognome</b> + password; al primo accesso attiva Google Authenticator inquadrando un QR.</p>
         <Input data-testid="user-email-input" type="email" required placeholder="email@esempio.it" value={form.email}
-          onChange={(e) => setForm({ ...form, email: e.target.value })} className="bg-slate-950 border-white/10 text-white" />
+          onChange={(e) => setForm({ ...form, email: e.target.value })} className="bg-[#0A1736] border-blue-300/15 text-white" />
         <Input data-testid="user-name-input" required placeholder="Nome e cognome (usato per il login)" value={form.name}
-          onChange={(e) => setForm({ ...form, name: e.target.value })} className="bg-slate-950 border-white/10 text-white" />
+          onChange={(e) => setForm({ ...form, name: e.target.value })} className="bg-[#0A1736] border-blue-300/15 text-white" />
         <Select value={form.role} onValueChange={(v) => setForm({ ...form, role: v })}>
-          <SelectTrigger data-testid="user-role-select" className="bg-slate-950 border-white/10 text-white"><SelectValue /></SelectTrigger>
+          <SelectTrigger data-testid="user-role-select" className="bg-[#0A1736] border-blue-300/15 text-white"><SelectValue /></SelectTrigger>
           <SelectContent>
             <SelectItem value="consulente">Consulente</SelectItem>
             <SelectItem value="admin">Amministratore</SelectItem>
@@ -74,15 +74,15 @@ export default function UsersPanel() {
         </Select>
         <Input data-testid="user-password-input" type="password" required placeholder="Password (min 8 caratteri)" value={form.password}
           minLength={8}
-          onChange={(e) => setForm({ ...form, password: e.target.value })} className="bg-slate-950 border-white/10 text-white" />
+          onChange={(e) => setForm({ ...form, password: e.target.value })} className="bg-[#0A1736] border-blue-300/15 text-white" />
         <Button data-testid="user-create-button" type="submit" disabled={busy} className="w-full gap-2 bg-accent hover:bg-accent/90 text-white">
           {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <UserPlus className="h-4 w-4" />} Autorizza
         </Button>
       </form>
 
-      <div className="lg:col-span-2 rounded-xl border border-white/10 overflow-x-auto">
+      <div className="lg:col-span-2 rounded-xl border border-blue-300/15 overflow-x-auto">
         <table className="w-full text-sm">
-          <thead className="bg-slate-900 text-slate-400">
+          <thead className="bg-[#0F1E3F] text-slate-400">
             <tr>
               <th className="text-left font-medium px-4 py-3">Utente</th>
               <th className="text-left font-medium px-4 py-3">Ruolo</th>
@@ -92,13 +92,13 @@ export default function UsersPanel() {
           </thead>
           <tbody>
             {users.map((u) => (
-              <tr key={u.email} data-testid={`user-row-${u.email}`} className="border-t border-white/5">
+              <tr key={u.email} data-testid={`user-row-${u.email}`} className="border-t border-blue-300/10">
                 <td className="px-4 py-3">
                   <div className="font-medium text-white">{u.name || "—"}</div>
                   <div className="text-xs text-slate-500">{u.email}</div>
                 </td>
                 <td className="px-4 py-3">
-                  <span className={`text-[10px] font-bold uppercase px-2 py-1 rounded border ${u.role === "admin" ? "bg-amber-100 text-amber-800 border-amber-300" : "bg-slate-800 text-slate-300 border-white/10"}`}>
+                  <span className={`text-[10px] font-bold uppercase px-2 py-1 rounded border ${u.role === "admin" ? "bg-amber-100 text-amber-800 border-amber-300" : "bg-[#15275A] text-slate-300 border-blue-300/15"}`}>
                     {u.role}
                   </span>
                 </td>

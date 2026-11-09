@@ -44,16 +44,16 @@ export default function LeadActivities({ leadId, onChanged }) {
   return (
     <div data-testid="lead-activities">
       <div className="text-xs font-bold uppercase text-slate-400 mb-2 flex items-center gap-1"><Phone className="h-3.5 w-3.5" /> Attività e follow-up</div>
-      <form onSubmit={add} className="rounded-lg bg-slate-900 border border-white/10 p-3 space-y-2">
+      <form onSubmit={add} className="rounded-lg bg-[#0F1E3F] border border-blue-300/15 p-3 space-y-2">
         <div className="grid grid-cols-2 gap-2">
           <Select value={form.tipo} onValueChange={(v) => setForm({ ...form, tipo: v })}>
-            <SelectTrigger data-testid="activity-tipo" className="bg-slate-950 border-white/10 text-white h-9"><SelectValue /></SelectTrigger>
+            <SelectTrigger data-testid="activity-tipo" className="bg-[#0A1736] border-blue-300/15 text-white h-9"><SelectValue /></SelectTrigger>
             <SelectContent>{TIPI.map(([v, l]) => <SelectItem key={v} value={v}>{l}</SelectItem>)}</SelectContent>
           </Select>
           <Input data-testid="activity-data" type="datetime-local" value={form.data} onChange={(e) => setForm({ ...form, data: e.target.value })}
-            className="bg-slate-950 border-white/10 text-white h-9" />
+            className="bg-[#0A1736] border-blue-300/15 text-white h-9" />
           <Select value={form.esito || "-"} onValueChange={(v) => setForm({ ...form, esito: v })}>
-            <SelectTrigger data-testid="activity-esito" className="bg-slate-950 border-white/10 text-white h-9"><SelectValue placeholder="Esito" /></SelectTrigger>
+            <SelectTrigger data-testid="activity-esito" className="bg-[#0A1736] border-blue-300/15 text-white h-9"><SelectValue placeholder="Esito" /></SelectTrigger>
             <SelectContent><SelectItem value="-">Nessun esito</SelectItem>{ESITI.map((v) => <SelectItem key={v} value={v}>{v}</SelectItem>)}</SelectContent>
           </Select>
           <label className="flex items-center gap-2 text-xs text-slate-300 px-1">
@@ -62,7 +62,7 @@ export default function LeadActivities({ leadId, onChanged }) {
           </label>
         </div>
         <Textarea data-testid="activity-note" value={form.note} onChange={(e) => setForm({ ...form, note: e.target.value })} placeholder="Note sulla chiamata / appuntamento..."
-          className="bg-slate-950 border-white/10 text-white min-h-16" />
+          className="bg-[#0A1736] border-blue-300/15 text-white min-h-16" />
         <Button data-testid="activity-save" type="submit" size="sm" disabled={busy} className="gap-2 bg-accent hover:bg-accent/90 text-white">
           {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Plus className="h-4 w-4" />} Registra
         </Button>
@@ -73,12 +73,12 @@ export default function LeadActivities({ leadId, onChanged }) {
           const Icon = ICON[a.tipo] || ClipboardList;
           const overdue = !a.done && new Date(a.data) < new Date();
           return (
-            <li key={a.id} data-testid={`activity-row-${a.id}`} className={`flex items-start gap-2 rounded-lg border px-3 py-2 text-sm ${overdue ? "border-rose-400/40 bg-rose-400/5" : "border-white/10 bg-slate-900"}`}>
+            <li key={a.id} data-testid={`activity-row-${a.id}`} className={`flex items-start gap-2 rounded-lg border px-3 py-2 text-sm ${overdue ? "border-rose-400/40 bg-rose-400/5" : "border-blue-300/15 bg-[#0F1E3F]"}`}>
               <button data-testid={`activity-toggle-${a.id}`} onClick={() => toggle(a)} title={a.done ? "Segna da fare" : "Segna come fatta"}
                 className={`mt-0.5 ${a.done ? "text-emerald-400" : "text-slate-500 hover:text-emerald-400"}`}><CheckCircle2 className="h-4 w-4" /></button>
               <div className="flex-1 min-w-0">
                 <div className="flex items-center gap-2 text-white"><Icon className="h-3.5 w-3.5 text-accent" /> {a.titolo}
-                  {a.esito && <span className="text-[10px] uppercase font-bold px-1.5 py-0.5 rounded bg-slate-800 text-slate-300 border border-white/10">{a.esito}</span>}
+                  {a.esito && <span className="text-[10px] uppercase font-bold px-1.5 py-0.5 rounded bg-[#15275A] text-slate-300 border border-blue-300/15">{a.esito}</span>}
                 </div>
                 <div className={`text-xs ${overdue ? "text-rose-400" : "text-slate-500"}`}>{fmtDt(a.data)} {overdue && "· in ritardo"} {a.done && "· fatta"}</div>
                 {a.note && <div className="text-xs text-slate-400 mt-1 whitespace-pre-wrap">{a.note}</div>}

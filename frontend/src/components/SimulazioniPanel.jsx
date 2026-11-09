@@ -43,7 +43,7 @@ export default function SimulazioniPanel({ isAdmin, onChanged }) {
   const pct = st?.totale ? Math.round(((st.completate + st.errori) / st.totale) * 100) : 0;
 
   return (
-    <div className="rounded-xl bg-slate-900 border border-white/10 p-4 sm:p-6 space-y-4 min-w-0" data-testid="simulazioni-panel">
+    <div className="rounded-xl bg-[#0F1E3F] border border-blue-300/15 p-4 sm:p-6 space-y-4 min-w-0" data-testid="simulazioni-panel">
       <div className="flex items-start gap-3">
         <div className="h-10 w-10 rounded-lg bg-violet-500/15 text-violet-300 flex items-center justify-center shrink-0"><FlaskConical className="h-5 w-5" /></div>
         <div>
@@ -60,7 +60,7 @@ export default function SimulazioniPanel({ isAdmin, onChanged }) {
       </div>
       {isAdmin && (
         <div className="flex flex-wrap items-center gap-2">
-          <Input data-testid="simulazioni-n" type="number" min={1} max={150} value={n} onChange={(e) => setN(e.target.value)} className="w-24 bg-slate-800 border-white/10 text-white" disabled={busy || st?.running} />
+          <Input data-testid="simulazioni-n" type="number" min={1} max={150} value={n} onChange={(e) => setN(e.target.value)} className="w-24 bg-[#15275A] border-blue-300/15 text-white" disabled={busy || st?.running} />
           <Button data-testid="simulazioni-avvia" onClick={start} disabled={busy || st?.running} className="bg-violet-600 hover:bg-violet-700 text-white gap-2"><Play className="h-4 w-4" /> Genera simulazioni</Button>
           <Button data-testid="simulazioni-elimina" onClick={remove} disabled={busy || st?.running || !st?.presenti} variant="outline" className="border-rose-500/40 text-rose-300 hover:bg-rose-500/10 gap-2"><Trash2 className="h-4 w-4" /> Elimina simulazioni</Button>
         </div>

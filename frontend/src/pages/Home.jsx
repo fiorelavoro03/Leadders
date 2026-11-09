@@ -57,7 +57,7 @@ export default function Home() {
   return (
     <div className="min-h-screen ld-paper text-slate-900">
       {/* Nav */}
-      <header className="sticky top-0 z-50 ld-glass-light border-b border-slate-200/70">
+      <header className="sticky top-0 z-50 bg-white/85 backdrop-blur-xl border-b border-blue-200/60">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
           <div className="flex items-center gap-3">
             <img src={LOGO} alt="Leadders" className="h-8 w-auto" data-testid="nav-logo" />
@@ -98,7 +98,7 @@ export default function Home() {
               <span className="text-xs font-semibold tracking-wide text-blue-800" data-testid="hero-badge">{L.badge}</span>
             </motion.div>
             <motion.h1 variants={REVEAL} data-testid="hero-title" className="font-display text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-slate-900 leading-[1.04]">
-              {L.titolo} <span className="relative inline-block font-serif-accent italic font-normal text-blue-gradient">
+              {L.titolo} <span className="relative inline-block font-extrabold text-blue-gradient">
                 {L.titolo_evidenziato}
                 <motion.svg viewBox="0 0 200 12" className="absolute -bottom-1 left-0 w-full h-3 text-sky-400" fill="none">
                   <motion.path d="M2 9 C 50 2, 150 2, 198 8" stroke="currentColor" strokeWidth="3" strokeLinecap="round"
@@ -135,8 +135,9 @@ export default function Home() {
       </section>
 
       {/* Trust bar */}
-      <section className="border-y border-slate-200 bg-white">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 grid grid-cols-2 lg:grid-cols-4 gap-6">
+      <section className="bg-blue-700 text-white relative overflow-hidden">
+        <div className="absolute inset-0 ld-grid opacity-60" />
+        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 grid grid-cols-2 lg:grid-cols-4 gap-6">
           {[
             { icon: Zap, t: "Risposta < 30s", d: "Speed-to-lead imbattibile" },
             { icon: Fingerprint, t: "Consenso GDPR", d: "Separato e tracciato" },
@@ -144,10 +145,10 @@ export default function Home() {
             { icon: TrendingUp, t: "Scoring trasparente", d: "Ogni decisione spiegabile" },
           ].map((f, i) => (
             <motion.div key={f.t} {...fade(i * 0.07)} className="flex items-start gap-3">
-              <div className="h-9 w-9 rounded-lg bg-blue-50 border border-blue-200 text-blue-700 flex items-center justify-center shrink-0"><f.icon className="h-4.5 w-4.5 h-[18px] w-[18px]" /></div>
+              <div className="h-9 w-9 rounded-lg bg-white/15 border border-white/20 text-white flex items-center justify-center shrink-0"><f.icon className="h-[18px] w-[18px]" /></div>
               <div>
-                <div className="font-display font-semibold text-slate-900 text-sm sm:text-base">{f.t}</div>
-                <div className="text-xs sm:text-sm text-slate-500">{f.d}</div>
+                <div className="font-display font-semibold text-white text-sm sm:text-base">{f.t}</div>
+                <div className="text-xs sm:text-sm text-blue-100">{f.d}</div>
               </div>
             </motion.div>
           ))}
@@ -155,18 +156,21 @@ export default function Home() {
       </section>
 
       {/* Steps */}
-      <section className="py-16 sm:py-24">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid lg:grid-cols-12 gap-10 items-start">
+      <section className="py-16 sm:py-24 bg-[#0A1F4E] text-white relative overflow-hidden">
+        <div className="absolute -left-40 top-10 h-[400px] w-[400px] rounded-full bg-blue-500/30 blur-[120px]" />
+        <div className="absolute right-0 bottom-0 h-[300px] w-[500px] rounded-full bg-sky-400/20 blur-[120px]" />
+        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid lg:grid-cols-12 gap-10 items-start">
           <motion.div {...fade()} className="lg:col-span-4">
-            <span className="text-xs font-mono uppercase tracking-[0.2em] text-blue-700">Come funziona</span>
-            <h2 className="font-display text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight text-slate-900 mt-3 leading-snug">Tre passaggi. <span className="font-serif-accent italic font-normal text-blue-700">Zero attese.</span></h2>
-            <p className="text-slate-600 mt-4 leading-relaxed">Ogni domanda ha un motivo e ogni esito una spiegazione. È così che si costruisce fiducia nel credito.</p>
+            <span className="text-xs font-mono uppercase tracking-[0.2em] text-sky-300">Come funziona</span>
+            <h2 className="font-display text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight text-white mt-3 leading-snug">Tre passaggi. <span className="font-extrabold text-sky-300">Zero attese.</span></h2>
+            <p className="text-blue-100/80 mt-4 leading-relaxed">Ogni domanda ha un motivo e ogni esito una spiegazione. È così che si costruisce fiducia nel credito.</p>
           </motion.div>
           <div className="lg:col-span-8 grid sm:grid-cols-3 gap-4">
             {STEPS.map((s, i) => (
-              <motion.div key={s.n} {...fade(i * 0.1)} className="ld-card-light rounded-2xl p-6">
-                <div className="font-mono text-blue-700 text-sm">{s.n}</div>
-                <h3 className="font-display text-lg font-semibold text-slate-900 mt-4">{s.t}</h3>
+              <motion.div key={s.n} {...fade(i * 0.1)} whileHover={{ y: -4 }} className="rounded-2xl p-6 bg-white text-slate-900 shadow-[0_24px_60px_-30px_rgba(0,0,0,.6)] relative overflow-hidden">
+                <div className="absolute top-0 inset-x-0 h-1 bg-gradient-to-r from-blue-700 to-sky-400" />
+                <div className="font-display font-extrabold text-blue-700 text-3xl">{s.n}</div>
+                <h3 className="font-display text-lg font-semibold text-slate-900 mt-3">{s.t}</h3>
                 <p className="text-sm text-slate-600 mt-2 leading-relaxed">{s.d}</p>
               </motion.div>
             ))}
@@ -177,7 +181,7 @@ export default function Home() {
       <Testimonials reviews={reviews} />
 
       {/* Quiz section */}
-      <section ref={quizRef} className="relative py-16 sm:py-24 scroll-mt-16 overflow-hidden bg-[#0B1220] text-white">
+      <section ref={quizRef} className="relative py-16 sm:py-24 scroll-mt-16 overflow-hidden bg-[#0A1F4E] text-white">
         <div className="absolute inset-0 ld-grid" />
         <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 h-[600px] w-[900px] rounded-full bg-blue-600/20 blur-[140px]" />
         <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -191,11 +195,11 @@ export default function Home() {
       </section>
 
       {/* Vision */}
-      <section className="py-16 sm:py-24 relative">
+      <section className="py-16 sm:py-24 relative bg-gradient-to-b from-[#DCE8FB] to-[#C9DBF7]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid lg:grid-cols-12 gap-8 items-stretch">
           <motion.div {...fade()} className="lg:col-span-5 relative rounded-3xl overflow-hidden min-h-[320px] ld-ring-blue ld-shadow-blue">
             <img src={MEETING} alt="" className="absolute inset-0 w-full h-full object-cover" />
-            <div className="absolute inset-0 bg-gradient-to-t from-[#0B1220] via-[#0B1220]/55 to-transparent" />
+            <div className="absolute inset-0 bg-gradient-to-t from-[#0A1F4E] via-[#0A1F4E]/60 to-transparent" />
             <div className="absolute bottom-0 p-7">
               <span className="text-xs font-mono uppercase tracking-[0.2em] text-sky-300">La visione</span>
               <h2 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-white mt-2 leading-snug">{L.visione_titolo}</h2>
@@ -220,21 +224,21 @@ export default function Home() {
       </section>
 
       {/* Footer */}
-      <footer className="border-t border-slate-200 py-10 bg-white">
+      <footer className="py-10 bg-[#0A1F4E] text-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4">
           <div className="flex flex-col items-center sm:items-start gap-2">
             <div className="flex items-center gap-2">
-              <Lock className="h-4 w-4 text-blue-700" />
-              <span className="font-display font-bold text-slate-900">Leadders</span>
+              <Lock className="h-4 w-4 text-sky-300" />
+              <span className="font-display font-bold text-white">Leadders</span>
             </div>
             {(L.contatto_email || L.contatto_telefono) && (
-              <div className="flex flex-wrap gap-4 text-xs text-slate-500" data-testid="footer-contacts">
-                {L.contatto_email && <a href={`mailto:${L.contatto_email}`} className="inline-flex items-center gap-1 hover:text-blue-700"><Mail className="h-3.5 w-3.5" />{L.contatto_email}</a>}
-                {L.contatto_telefono && <a href={`tel:${L.contatto_telefono}`} className="inline-flex items-center gap-1 hover:text-blue-700"><Phone className="h-3.5 w-3.5" />{L.contatto_telefono}</a>}
+              <div className="flex flex-wrap gap-4 text-xs text-blue-100/80" data-testid="footer-contacts">
+                {L.contatto_email && <a href={`mailto:${L.contatto_email}`} className="inline-flex items-center gap-1 hover:text-white"><Mail className="h-3.5 w-3.5" />{L.contatto_email}</a>}
+                {L.contatto_telefono && <a href={`tel:${L.contatto_telefono}`} className="inline-flex items-center gap-1 hover:text-white"><Phone className="h-3.5 w-3.5" />{L.contatto_telefono}</a>}
               </div>
             )}
           </div>
-          <p className="text-xs text-slate-500 text-center sm:text-right max-w-xl leading-relaxed">{L.footer_testo} <Link to="/cookie-policy" className="underline hover:text-blue-700" data-testid="footer-cookie-link">Cookie Policy</Link></p>
+          <p className="text-xs text-blue-100/70 text-center sm:text-right max-w-xl leading-relaxed">{L.footer_testo} <Link to="/cookie-policy" className="underline hover:text-white" data-testid="footer-cookie-link">Cookie Policy</Link></p>
         </div>
       </footer>
     </div>

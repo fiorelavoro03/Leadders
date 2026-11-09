@@ -32,7 +32,7 @@ function Card({ c, consulenti, isAdmin, me, onOpen, onChanged }) {
   };
 
   return (
-    <div data-testid={`criticita-card-${c.id}`} className="rounded-xl bg-slate-900 border border-white/10 p-4 space-y-3">
+    <div data-testid={`criticita-card-${c.id}`} className="rounded-xl bg-[#0F1E3F] border border-blue-300/15 p-4 space-y-3">
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <div className="flex items-center gap-2 flex-wrap">
@@ -59,8 +59,8 @@ function Card({ c, consulenti, isAdmin, me, onOpen, onChanged }) {
           <div className="flex items-center gap-2 text-xs text-slate-400"><UserCheck className="h-4 w-4" />
             {isAdmin ? (
               <Select value={v.assegnato_a || "none"} onValueChange={(val) => act({ assegnato_a: val === "none" ? "" : val }, val === "none" ? "Assegnazione rimossa" : "Consulente assegnato")} disabled={busy || closed}>
-                <SelectTrigger data-testid={`criticita-assegna-${c.id}`} className="h-8 w-full sm:w-64 bg-slate-800 border-white/10 text-slate-200 text-xs"><SelectValue placeholder="Assegna consulente" /></SelectTrigger>
-                <SelectContent className="bg-slate-900 border-white/10 text-slate-100">
+                <SelectTrigger data-testid={`criticita-assegna-${c.id}`} className="h-8 w-full sm:w-64 bg-[#15275A] border-blue-300/15 text-slate-200 text-xs"><SelectValue placeholder="Assegna consulente" /></SelectTrigger>
+                <SelectContent className="bg-[#0F1E3F] border-blue-300/15 text-slate-100">
                   <SelectItem value="none">Nessun consulente</SelectItem>
                   {consulenti.map((u) => <SelectItem key={u.email} value={u.email}>{u.name || u.email}</SelectItem>)}
                 </SelectContent>
@@ -68,7 +68,7 @@ function Card({ c, consulenti, isAdmin, me, onOpen, onChanged }) {
             ) : <span>Assegnata a: <span className="text-slate-200">{v.assegnato_nome || "—"}</span></span>}
           </div>
           <div className="flex gap-2">
-            <Textarea data-testid={`criticita-note-${c.id}`} value={note} onChange={(e) => setNote(e.target.value)} placeholder="Esito della verifica con l'azienda / il cliente…" className="bg-slate-800 border-white/10 text-sm min-h-[60px]" disabled={busy} />
+            <Textarea data-testid={`criticita-note-${c.id}`} value={note} onChange={(e) => setNote(e.target.value)} placeholder="Esito della verifica con l'azienda / il cliente…" className="bg-[#15275A] border-blue-300/15 text-sm min-h-[60px]" disabled={busy} />
             <Button data-testid={`criticita-salva-note-${c.id}`} size="icon" variant="ghost" onClick={() => act({ note }, "Note salvate")} disabled={busy || note === (v.note || "")} className="text-slate-300 shrink-0"><Save className="h-4 w-4" /></Button>
           </div>
           {closed && <div className="text-[11px] text-slate-500">Decisa da {v.decisa_da} · {v.decisa_il?.slice(0, 10)}</div>}

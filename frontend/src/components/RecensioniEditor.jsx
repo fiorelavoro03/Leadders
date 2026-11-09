@@ -23,7 +23,7 @@ export default function RecensioniEditor({ value, onChange }) {
         <Switch checked={value?.attive !== false} onCheckedChange={(v) => onChange({ ...value, attive: v })} data-testid="setting-recensioni-attive" />
       </label>
       {lista.map((r, i) => (
-        <div key={i} className="rounded-lg bg-slate-950 border border-white/10 p-3 space-y-2" data-testid={`recensione-${i}`}>
+        <div key={i} className="rounded-lg bg-[#0A1736] border border-blue-300/15 p-3 space-y-2" data-testid={`recensione-${i}`}>
           <div className="flex items-center gap-2">
             <span className="font-mono text-xs text-slate-500 w-6">#{i + 1}</span>
             <div className="flex gap-0.5" data-testid={`recensione-${i}-stelle`}>
@@ -40,13 +40,13 @@ export default function RecensioniEditor({ value, onChange }) {
             </div>
           </div>
           <div className="grid sm:grid-cols-2 gap-2">
-            <Input value={r.nome} placeholder="Nome (es. Marco R.)" onChange={(e) => upd(i, "nome", e.target.value)} className="bg-slate-900 border-white/10 text-white" data-testid={`recensione-${i}-nome`} />
-            <Input value={r.ruolo} placeholder="Ruolo · città" onChange={(e) => upd(i, "ruolo", e.target.value)} className="bg-slate-900 border-white/10 text-white" data-testid={`recensione-${i}-ruolo`} />
+            <Input value={r.nome} placeholder="Nome (es. Marco R.)" onChange={(e) => upd(i, "nome", e.target.value)} className="bg-[#0F1E3F] border-blue-300/15 text-white" data-testid={`recensione-${i}-nome`} />
+            <Input value={r.ruolo} placeholder="Ruolo · città" onChange={(e) => upd(i, "ruolo", e.target.value)} className="bg-[#0F1E3F] border-blue-300/15 text-white" data-testid={`recensione-${i}-ruolo`} />
           </div>
-          <Textarea value={r.testo} rows={2} placeholder="Testo della recensione" onChange={(e) => upd(i, "testo", e.target.value)} className="bg-slate-900 border-white/10 text-white" data-testid={`recensione-${i}-testo`} />
+          <Textarea value={r.testo} rows={2} placeholder="Testo della recensione" onChange={(e) => upd(i, "testo", e.target.value)} className="bg-[#0F1E3F] border-blue-300/15 text-white" data-testid={`recensione-${i}-testo`} />
         </div>
       ))}
-      <Button type="button" variant="outline" size="sm" className="gap-2 border-white/10 text-slate-200 hover:bg-slate-800" disabled={lista.length >= 30}
+      <Button type="button" variant="outline" size="sm" className="gap-2 border-blue-300/15 text-slate-200 hover:bg-[#15275A]" disabled={lista.length >= 30}
         onClick={() => set([...lista, { ...EMPTY }])} data-testid="recensione-add">
         <Plus className="h-4 w-4" /> Aggiungi recensione
       </Button>

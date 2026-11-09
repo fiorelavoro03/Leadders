@@ -14,7 +14,7 @@ const Val = ({ v, bad }) => {
 };
 
 const Row = ({ n, label, children }) => (
-  <div className="grid grid-cols-[1.6rem_1fr_1.2fr] gap-2 py-1.5 border-b border-white/5 last:border-0 text-sm items-start">
+  <div className="grid grid-cols-[1.6rem_1fr_1.2fr] gap-2 py-1.5 border-b border-blue-300/10 last:border-0 text-sm items-start">
     <span className="text-slate-600 font-mono text-xs pt-0.5">{n})</span>
     <span className="text-slate-400">{label}</span>
     <span className="text-right">{children}</span>
@@ -40,7 +40,7 @@ export default function SchedaCliente({ lead }) {
   let n = 0; const next = () => ++n;
 
   return (
-    <div data-testid="scheda-cliente" className="rounded-lg bg-slate-900 border border-accent/30 p-4">
+    <div data-testid="scheda-cliente" className="rounded-lg bg-[#0F1E3F] border border-accent/30 p-4">
       <div className="flex items-center justify-between mb-2">
         <div className="text-xs font-bold uppercase text-accent flex items-center gap-1"><ClipboardCheck className="h-3.5 w-3.5" /> Scheda cliente · {titolo}</div>
         <div className="text-xs text-slate-400">{s.eta ? `${s.eta} anni` : ""} {s.reddito_nucleo_familiare ? `· nucleo ${eur(s.reddito_nucleo_familiare)}` : ""}</div>

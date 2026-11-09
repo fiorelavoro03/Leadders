@@ -6,7 +6,7 @@ export default function ProtectedRoute({ children }) {
   const { user, ready } = useAuth();
   if (!ready || user === null) {
     return (
-      <div className="min-h-screen bg-slate-950 flex items-center justify-center">
+      <div className="min-h-screen bg-[#0A1736] flex items-center justify-center">
         <Loader2 className="h-8 w-8 text-accent animate-spin" />
       </div>
     );

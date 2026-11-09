@@ -3,8 +3,8 @@ import { ShieldCheck, ArrowRight, CheckCircle2, Bot, Eye } from "lucide-react";
 export default function LandingPreview({ landing, chatbot }) {
   const L = landing || {};
   return (
-    <div data-testid="landing-preview" className="rounded-xl border border-white/10 overflow-hidden bg-slate-900">
-      <div className="px-4 py-2 border-b border-white/10 flex items-center gap-2 text-xs text-slate-400">
+    <div data-testid="landing-preview" className="rounded-xl border border-blue-300/15 overflow-hidden bg-[#0F1E3F]">
+      <div className="px-4 py-2 border-b border-blue-300/15 flex items-center gap-2 text-xs text-slate-400">
         <Eye className="h-3.5 w-3.5" /> Anteprima live della landing
       </div>
       <div className="bg-[#0b1220] p-6 relative overflow-hidden">
@@ -45,7 +45,7 @@ export default function LandingPreview({ landing, chatbot }) {
           </div>
         </div>
       </div>
-      <div className="bg-slate-950 px-6 py-3 text-[10px] text-slate-400">{L.footer_testo}</div>
+      <div className="bg-[#0A1736] px-6 py-3 text-[10px] text-slate-400">{L.footer_testo}</div>
     </div>
   );
 }
