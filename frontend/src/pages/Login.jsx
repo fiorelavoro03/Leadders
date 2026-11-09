@@ -52,7 +52,7 @@ function CredentialsStep({ onNext }) {
           className="mt-1 bg-slate-950 border-white/10 text-white" />
       </div>
       <Button data-testid="login-submit" type="submit" disabled={loading}
-        className="w-full h-11 bg-accent hover:bg-accent/90 text-white gap-2">
+        className="w-full h-11 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold gap-2">
         {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <ShieldCheck className="h-4 w-4" />} Continua
       </Button>
     </form>
@@ -112,7 +112,7 @@ function CodeStep({ step, onBack }) {
           className="mt-1 bg-slate-950 border-white/10 text-white text-center text-2xl tracking-[0.4em] font-mono h-14" />
       </div>
       <Button data-testid="login-totp-submit" type="submit" disabled={loading || code.replace(/\s/g, "").length !== 6}
-        className="w-full h-11 bg-accent hover:bg-accent/90 text-white gap-2">
+        className="w-full h-11 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold gap-2">
         {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Smartphone className="h-4 w-4" />} {isSetup ? "Attiva e accedi" : "Accedi"}
       </Button>
       <button type="button" data-testid="login-totp-back" onClick={onBack}
@@ -133,15 +133,17 @@ export default function Login() {
   }, [ready, user, navigate]);
 
   return (
-    <div className="min-h-screen bg-slate-950 flex items-center justify-center p-4 grain">
+    <div className="min-h-screen ld-obsidian flex items-center justify-center p-4 relative overflow-hidden">
+      <div className="absolute inset-0 ld-grid" />
+      <div className="absolute -top-32 left-1/2 -translate-x-1/2 h-[420px] w-[700px] rounded-full bg-emerald-500/15 blur-[130px]" />
       <motion.div {...CARD_MOTION}
-        className="w-full max-w-md">
+        className="w-full max-w-md relative">
         <div className="flex justify-center mb-8">
           <img src={LOGO} alt="Leadders" className="h-10 w-auto brightness-0 invert" />
         </div>
-        <div className="bg-slate-900 border border-white/10 rounded-2xl p-8 shadow-2xl">
+        <div className="ld-glass ld-ring ld-shadow rounded-3xl p-8">
           <div className="flex items-center gap-2 mb-1">
-            <Lock className="h-5 w-5 text-accent" />
+            <span className="h-8 w-8 rounded-lg bg-emerald-500/15 border border-emerald-400/25 text-emerald-300 flex items-center justify-center"><Lock className="h-4 w-4" /></span>
             <h1 className="font-display text-xl font-bold text-white">Area Consulente</h1>
           </div>
           <p className="text-sm text-slate-400 mb-6">
@@ -149,7 +151,7 @@ export default function Login() {
           </p>
           {step ? <CodeStep step={step} onBack={() => setStep(null)} /> : <CredentialsStep onNext={setStep} />}
         </div>
-        <p className="text-center text-xs text-slate-600 mt-6">
+        <p className="text-center text-[11px] font-mono uppercase tracking-[0.18em] text-slate-600 mt-6">
           Leadders · CRM protetto con autenticazione a due fattori · GDPR UE 2016/679
         </p>
       </motion.div>

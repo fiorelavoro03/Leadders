@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Outfit:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800;1,600&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300..800;1,9..40,300..800&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;700&family=Outfit:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap');
 
 @tailwind base;
 @tailwind components;
@@ -6,7 +6,7 @@
 
 body {
     margin: 0;
-    font-family: 'Outfit', sans-serif;
+    font-family: 'DM Sans', 'Outfit', sans-serif;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
 }
@@ -18,6 +18,36 @@ code, .font-mono {
 h1, h2, h3, h4, h5, .font-display {
     font-family: 'Plus Jakarta Sans', sans-serif;
 }
+.font-serif-accent { font-family: 'Instrument Serif', serif; font-weight: 400; }
+.font-b2c { font-family: 'Outfit', sans-serif; }
+
+/* Leadders design system */
+.ld-obsidian { background-color: #0A0D14; }
+.ld-grid {
+    background-image: linear-gradient(rgba(255,255,255,0.035) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.035) 1px, transparent 1px);
+    background-size: 56px 56px;
+    mask-image: radial-gradient(ellipse 80% 70% at 50% 0%, #000 40%, transparent 100%);
+}
+.ld-glow-emerald { box-shadow: 0 0 0 1px rgba(16,185,129,.25), 0 20px 60px -20px rgba(16,185,129,.45); }
+.ld-glass { background: rgba(18,24,36,.72); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); border: 1px solid rgba(255,255,255,.08); }
+.ld-card-dark { background: linear-gradient(160deg, rgba(255,255,255,.05), rgba(255,255,255,.015)); border: 1px solid rgba(255,255,255,.08); }
+.ld-card-dark:hover { border-color: rgba(16,185,129,.35); }
+.ld-ring { position: relative; }
+.ld-ring::before { content:""; position:absolute; inset:-1px; border-radius:inherit; padding:1px;
+    background: linear-gradient(135deg, rgba(16,185,129,.6), rgba(245,158,11,.15) 45%, rgba(16,185,129,.05));
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; pointer-events:none; }
+.ld-shadow { box-shadow: 0 1px 1px rgba(0,0,0,.05), 0 4px 6px rgba(0,0,0,.1), 0 24px 68px rgba(0,0,0,.3); }
+.crm-canvas { background-color: #07090E; }
+.crm-surface { background-color: #0F141C; border: 1px solid #1E293B; }
+.crm-surface-2 { background-color: #161D2A; }
+.crm-kpi { background: linear-gradient(135deg, rgba(16,185,129,.10) 0%, rgba(15,20,28,.9) 60%); border: 1px solid #1E293B; transition: border-color .25s, transform .25s; }
+.crm-kpi:hover { border-color: rgba(52,211,153,.35); transform: translateY(-2px); }
+.text-emerald-gradient { background: linear-gradient(92deg, #34D399, #10B981 50%, #FCD34D); -webkit-background-clip: text; background-clip: text; color: transparent; }
+@keyframes ld-float { 0%,100% { transform: translateY(0) } 50% { transform: translateY(-8px) } }
+.ld-float { animation: ld-float 6s ease-in-out infinite; }
+@keyframes ld-shimmer { 0% { background-position: -200% 0 } 100% { background-position: 200% 0 } }
+.ld-shimmer { background: linear-gradient(90deg, rgba(255,255,255,0) 0%, rgba(255,255,255,.08) 50%, rgba(255,255,255,0) 100%); background-size: 200% 100%; animation: ld-shimmer 2.4s linear infinite; }
+::selection { background: rgba(16,185,129,.35); color: #fff; }
 
 @layer base {
     :root {

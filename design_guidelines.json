@@ -1,230 +1,132 @@
 {
-  "project_name": "Leadders",
-  "tagline": "Noi non vendiamo lead. Noi costruiamo il primo sistema in cui ogni contatto tra un cittadino e il credito avviene con consenso esplicito, valutazione trasparente e tutela garantita.",
-  "language": "Italian (it-IT)",
-  "design_archetype": "Institutional Fintech & Swiss Regulatory Precision",
-  "theme_strategy": {
-    "default_mode": "light",
-    "support_toggle": true,
-    "description": "Public quiz and landing use a warm, institutional light mode with deep navy and antique gold accents. Internal CRM dashboard uses a high-density, crisp obsidian/slate mode with subtle glassmorphism and clear status indicators."
+  "brand_identity": {
+    "name": "Leadders & QuintoSubito",
+    "positioning": "High-Trust Italian Financial Technology Platform for Cessione del Quinto (CQS/CQPP) Lead Intelligence & Qualification",
+    "emotional_archetype": "Swiss & High-Contrast Financial Precision with Italian Warmth & Institutional Authority",
+    "design_goals": [
+      "Eliminate template/AI-generated appearance through asymmetric Swiss-inspired layouts and custom tactile depth",
+      "Deliver a hyper-personalized, conversational AI qualification flow that feels like talking to a top-tier Italian private banker",
+      "Transform the CRM into a high-density, dark-mode financial command center with glassmorphism and real-time kinetic visual states",
+      "Build distinct brand identities for Leadders B2B/B2C hub (Emerald / Gold / Obsidian) and QuintoSubito B2C landing (Warm Terracotta / Sand / Dark Amber)"
+    ]
   },
   "typography": {
-    "heading_font": "Plus Jakarta Sans, sans-serif",
-    "body_font": "Outfit, sans-serif",
+    "heading_font_b2b": "Plus Jakarta Sans, sans-serif",
+    "heading_font_b2c": "Outfit, sans-serif",
+    "serif_font": "Instrument Serif, serif",
+    "body_font": "DM Sans, sans-serif",
     "mono_font": "JetBrains Mono, monospace",
-    "font_family_imports": "@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Outfit:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800;1,600&display=swap');",
+    "font_imports": "@import url('https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,100..1000;1,9..40,100..1000&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:ital,wght@0,100..800;1,100..800&family=Outfit:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:ital,wght@0,300..800;1,300..800&display=swap');",
     "scale_rules": {
-      "h1": "text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight leading-tight",
-      "h2": "text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight",
-      "h3": "text-xl sm:text-2xl font-semibold tracking-normal",
-      "h4": "text-lg sm:text-xl font-semibold",
-      "body": "text-base leading-relaxed text-slate-700 dark:text-slate-300",
-      "subtitle": "text-lg sm:text-xl text-slate-600 dark:text-slate-400 font-normal",
-      "label": "text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400",
-      "metric": "font-mono font-bold text-3xl sm:text-4xl tracking-tight"
+      "h1_hero": "text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight leading-[1.08]",
+      "h2_section": "text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight leading-snug",
+      "h3_card": "text-xl sm:text-2xl font-semibold tracking-tight",
+      "subtle_label": "text-xs font-mono uppercase tracking-[0.2em] text-slate-400",
+      "body_lg": "text-lg text-slate-300 leading-relaxed font-normal",
+      "mono_metric": "font-mono font-bold tracking-tight text-emerald-400"
     }
   },
   "colors": {
-    "palette": {
-      "primary_navy": "#0A192F",
-      "institutional_blue": "#1E3A8A",
-      "emerald_qualified": "#059669",
-      "amber_conditioned": "#D97706",
-      "rose_ko": "#DC2626",
-      "gold_accent": "#D97706",
-      "slate_bg_light": "#F8FAFC",
-      "slate_surface_light": "#FFFFFF",
-      "slate_border_light": "#E2E8F0",
-      "slate_bg_dark": "#090D16",
-      "slate_surface_dark": "#111827",
-      "slate_border_dark": "#1F2937"
+    "theme_b2b_landing": {
+      "bg_primary": "#0A0D14",
+      "bg_secondary": "#121824",
+      "card_bg": "rgba(18, 24, 36, 0.7)",
+      "card_border": "rgba(255, 255, 255, 0.08)",
+      "accent_emerald": "#10B981",
+      "accent_emerald_glow": "rgba(16, 185, 129, 0.25)",
+      "accent_gold": "#F59E0B",
+      "accent_gold_glow": "rgba(245, 158, 11, 0.2)",
+      "text_main": "#F8FAFC",
+      "text_muted": "#94A3B8"
     },
-    "outcome_badge_colors": {
-      "QUALIFICATO": {
-        "bg": "bg-emerald-100 dark:bg-emerald-950/60",
-        "text": "text-emerald-800 dark:text-emerald-300",
-        "border": "border-emerald-300 dark:border-emerald-800",
-        "icon_color": "#059669"
-      },
-      "CONDIZIONATO": {
-        "bg": "bg-amber-100 dark:bg-amber-950/60",
-        "text": "text-amber-800 dark:text-amber-300",
-        "border": "border-amber-300 dark:border-amber-800",
-        "icon_color": "#D97706"
-      },
-      "QUASI_KO": {
-        "bg": "bg-orange-100 dark:bg-orange-950/60",
-        "text": "text-orange-800 dark:text-orange-300",
-        "border": "border-orange-300 dark:border-orange-800",
-        "icon_color": "#EA580C"
-      },
-      "KO_ASSICURATIVO": {
-        "bg": "bg-rose-100 dark:bg-rose-950/60",
-        "text": "text-rose-800 dark:text-rose-300",
-        "border": "border-rose-300 dark:border-rose-800",
-        "icon_color": "#DC2626"
-      }
+    "theme_crm_dashboard": {
+      "bg_canvas": "#07090E",
+      "bg_surface_1": "#0F141C",
+      "bg_surface_2": "#161D2A",
+      "border_subtle": "#1E293B",
+      "border_active": "rgba(52, 211, 153, 0.3)",
+      "kpi_bg": "linear-gradient(135deg, rgba(16, 185, 129, 0.08) 0%, rgba(15, 20, 28, 0.8) 100%)",
+      "status_gold": { "bg": "#451A03", "text": "#FCD34D", "border": "#78350F" },
+      "status_silver": { "bg": "#1E293B", "text": "#E2E8F0", "border": "#475569" },
+      "status_bronze": { "bg": "#291E1A", "text": "#FDBA74", "border": "#7C2D12" },
+      "status_ko": { "bg": "#450A0A", "text": "#FCA5A5", "border": "#991B1B" }
+    },
+    "theme_quinto_subito_b2c": {
+      "bg_page": "#FAF8F5",
+      "bg_card": "#FFFFFF",
+      "brand_terracotta": "#C94A29",
+      "brand_terracotta_hover": "#A83A1F",
+      "brand_warm_amber": "#E58A2B",
+      "brand_deep_navy": "#0E1B2E",
+      "text_dark": "#1C1917",
+      "text_muted": "#78716C",
+      "accent_light_sage": "#F0F5F1"
     }
   },
-  "layout_and_spacing": {
-    "container_padding": "px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto",
-    "section_gap": "py-16 sm:py-24",
-    "bento_grid": "grid grid-cols-1 md:grid-cols-12 gap-6",
-    "card_padding": "p-6 sm:p-8"
+  "visual_enhancers": {
+    "glassmorphism": "backdrop-blur-xl bg-slate-900/70 border border-white/10 shadow-[0_8px_32px_0_rgba(0,0,0,0.36)]",
+    "glow_border": "relative before:absolute before:-inset-[1px] before:bg-gradient-to-r before:from-emerald-500/40 before:via-teal-500/20 before:to-amber-500/40 before:rounded-2xl before:-z-10",
+    "grain_overlay": "background-image: url(\"data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.03'/%3E%3C/svg%3E\");",
+    "tactile_shadow": "shadow-[0_1px_1px_rgba(0,0,0,0.05),0_4px_6px_rgba(0,0,0,0.1),0_24px_68px_rgba(0,0,0,0.3)]"
+  },
+  "surfaces_and_layouts": {
+    "public_landing": {
+      "hero_layout": "Bento Grid asymmetrical 12-col. Hero text left col-span-7, live interactive preview right col-span-5.",
+      "header": "Sticky glassmorphism header with crisp border-b border-white/10, logo with illuminated green dot, nav links, and CTA button.",
+      "trust_badges": "OAM Compliance badge + Bank partner logos + 100% Secure SSL indicator."
+    },
+    "chatbot_widget": {
+      "container": "Rounded-3xl shadow-2xl bg-slate-900 border border-slate-700/60 overflow-hidden flex flex-col",
+      "header": "Gradient header (Emerald to Teal) with avatar bot icon, status 'Online - Consulente AI CQS', and quick reset button.",
+      "user_bubble": "bg-emerald-600 text-white rounded-2xl rounded-tr-xs px-4 py-3 shadow-sm self-end max-w-[85%]",
+      "assistant_bubble": "bg-slate-800 text-slate-100 rounded-2xl rounded-tl-xs px-4 py-3 border border-slate-700/60 shadow-sm self-start max-w-[88%]",
+      "quick_chips": "flex flex-wrap gap-2 mt-3. Chips have hover:scale-[1.02] hover:bg-emerald-500/20 active:scale-95 transition-all text-xs font-medium py-2 px-3 rounded-xl bg-slate-800/80 border border-slate-700 text-slate-200 cursor-pointer",
+      "progress_bar": "h-1.5 w-full bg-slate-800 relative overflow-hidden. Inner bar: bg-gradient-to-r from-emerald-500 to-amber-400 transition-all duration-500 ease-out",
+      "result_screen": "Card with animated summary of instalment (simulazione rata max 1/5 stipendio), net payout estimate, pre-qualification badge, and primary WhatsApp CTA button."
+    },
+    "crm_dashboard": {
+      "theme": "Tactical Dark Command Center (#07090E)",
+      "navigation": "Top dark header with search, real-time lead counter badge, active notifications, and user dropdown menu.",
+      "tab_bar": "Pill-style dark navigation tab list (Oggi, Pipeline, Criticità, Lead, GDPR, Richiami, Impostazioni, Utenti) with active indicator indicator line.",
+      "kpi_cards": "High density grid. Custom SVG micro-charts, trend indicators (+12% vs ieri), gradient illuminated borders on hover.",
+      "kanban_pipeline": "Smooth drag-and-drop columns (Nuovo, Contattato, In delibera, Erogato, Perso, Valutazione Manuale, KO) with tier badges (Gold/Silver/Bronze) and financial metric chips.",
+      "lead_drawer": "Slide-over detail sheet with tabbed 'Scheda Cliente', financial analysis, document verification checklist, and activity logs."
+    },
+    "quinto_subito_b2c": {
+      "brand_vibe": "Warm Italian consumer credit portal (/prestito) - Terracotta & Deep Amber.",
+      "hero": "Warm stone background with large serif heading 'Calcola la tua Rata di Cessione del Quinto in 30 secondi'",
+      "simulator_card": "Interactive slider for Loan Amount (€5.000 - €50.000) and Duration (24 - 120 mesi) with instant calculation."
+    }
   },
   "image_urls": {
-    "hero_finance": "https://images.unsplash.com/photo-1583855604333-8981393dfde5?crop=entropy&cs=srgb&fm=jpg&q=85",
-    "milan_architecture": "https://images.unsplash.com/photo-1578731397127-52e569dcb46d?crop=entropy&cs=srgb&fm=jpg&q=85",
-    "consultant_male": "https://images.unsplash.com/photo-1560250097-0b93528c311a?crop=entropy&cs=srgb&fm=jpg&q=85",
-    "consultant_female": "https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?crop=entropy&cs=srgb&fm=jpg&q=85",
-    "consultation_meeting": "https://images.unsplash.com/photo-1714974528703-e5ad41abc259?crop=entropy&cs=srgb&fm=jpg&q=85",
-    "legal_document_signing": "https://images.unsplash.com/photo-1562564055-71e051d33c19?crop=entropy&cs=srgb&fm=jpg&q=85"
+    "hero_office": "https://images.unsplash.com/photo-1562706579-099c60e28636?crop=entropy&cs=srgb&fm=jpg&q=85",
+    "consultant_meeting": "https://images.unsplash.com/photo-1551135049-8a33b5883817?crop=entropy&cs=srgb&fm=jpg&q=85",
+    "architecture_glass": "https://images.unsplash.com/photo-1515703944563-dbcfbf121b3d?crop=entropy&cs=srgb&fm=jpg&q=85",
+    "team_collaboration": "https://images.unsplash.com/photo-1758518731706-be5d5230e5a5?crop=entropy&cs=srgb&fm=jpg&q=85"
   },
-  "cialdini_quiz_funnel": {
-    "total_questions": 7,
-    "principles_applied": [
-      {
-        "step": 1,
-        "principle": "Sympathy & Warm Welcome",
-        "title": "Tipologia di Impiego e Stabilità",
-        "question": "Qual è la tua attuale occupazione lavorativa?",
-        "options": [
-          "Dipendente Pubblico / Statale",
-          "Militare / Forze dell'Ordine",
-          "Pensionato INPS / Ex-INPDAP",
-          "Dipendente Privato (Azienda S.p.A. / S.r.l.)",
-          "Libero Professionista / Altro"
-        ]
-      },
-      {
-        "step": 2,
-        "principle": "Commitment & Consistency",
-        "title": "Valutazione del Reddito Netto Mensile",
-        "question": "A quanto ammonta il tuo stipendio o pensione netta mensile?",
-        "options": [
-          "Meno di 700 €",
-          "Tra 700 € e 1.200 €",
-          "Tra 1.200 € e 1.800 €",
-          "Oltre 1.800 €"
-        ]
-      },
-      {
-        "step": 3,
-        "principle": "Authority & Institutional Guarantee",
-        "title": "Dimensione Aziendale e Settore",
-        "question": "Quanti dipendenti ha la tua azienda o ente di appartenenza?",
-        "options": [
-          "Ente Pubblico / Ministero / Forze Armate",
-          "Azienda Privata con più di 100 dipendenti",
-          "Azienda Privata con 16-100 dipendenti",
-          "Micro-azienda o Cooperativa (meno di 15 dipendenti)",
-          "Edilizia / Cassa Edile / Stagionale"
-        ]
-      },
-      {
-        "step": 4,
-        "principle": "Reciprocity & Transparency",
-        "title": "Impegni Finanziari e Trattenute Esistenti",
-        "question": "Hai già una Cessione del Quinto o Delegazione di Pagamento attiva in busta paga?",
-        "options": [
-          "Nessuna trattenuta attiva",
-          "1 Cessione del Quinto attiva",
-          "Cessione + Delega (2 trattenute attive)",
-          "3 o più pignoramenti / trattenute sulla busta paga"
-        ]
-      },
-      {
-        "step": 5,
-        "principle": "Social Proof & Protection",
-        "title": "Residenza Regionale ed Anzianità",
-        "question": "In quale macro-area d'Italia risiedi e da quanti anni sei assunto?",
-        "options": [
-          "Nord / Centro - Anzianità > 2 anni",
-          "Nord / Centro - Anzianità < 2 anni",
-          "Sud / Isole - Anzianità > 3 anni",
-          "Sud / Isole - Anzianità < 3 anni"
-        ]
-      },
-      {
-        "step": 6,
-        "principle": "Scarcity & Regulatory Thresholds",
-        "title": "Verifica Requisiti Assicurativi e Salute",
-        "question": "Rientri in una delle seguenti condizioni medico-assicurative?",
-        "options": [
-          "Nessuna patologia grave o azione disciplinare",
-          "Invalidità civile parziale (< 67%)",
-          "Invalidità INPS civile gravata o pensione di invalidità KO",
-          "Procedimento per oblio oncologico (oltre 10 anni da guarigione)",
-          "Provvedimento disciplinare sospeso"
-        ]
-      },
-      {
-        "step": 7,
-        "principle": "Unity & Consent",
-        "title": "Trasparenza GDPR e Simulazione Immediata",
-        "question": "Inserisci i tuoi dati per generare la valutazione algoritmica certificata e l'esito formale:",
-        "form_fields": ["Nome e Cognome", "Codice Fiscale / Anno di Nascita", "Telefono cellulare", "Email"],
-        "gdpr_checkboxes": [
-          "Accetto l'informativa Privacy GDPR UE 2016/679 per il calcolo della fattibilità creditizia.",
-          "Consento la trasmissione trasparente dei soli dati qualificati al consulente finanziario iscritto OAM."
-        ]
-      }
-    ]
-  },
-  "simulation_engine": {
-    "qualification_rules": {
-      "min_net_income": 700,
-      "min_vital_residue": 611.87,
-      "max_loan_ratio": 0.20,
-      "auto_ko_triggers": [
-        "Stipendio/Pensione netta < 700 €",
-        "Azienda micro con meno di 5 dipendenti o Cassa Edile",
-        "Pensione di invalidità civile non cedibile",
-        "Terzo prestito in busta paga (già 2 trattenute al massimo limite)",
-        "Invalidità grave > 67% con diniego copertura assicurativa"
-      ]
-    },
-    "scoring_matrix": {
-      "categorical_scores": {
-        "Militare / Forze dell'Ordine": "10/10 (Fast-Track Certificato)",
-        "Dipendente Pubblico / Statale": "9.5/10",
-        "Pensionato INPS": "9.0/10",
-        "Privato S.p.A. Nord/Centro >100 dip": "8.5/10",
-        "Privato S.r.l. Sud <15 dip": "5.0/10 (Condizionato)",
-        "Cassa Edile / Stagionale": "KO Automativo"
-      },
-      "insurance_scores": "Calcolato da 0 a 100 sulla base di età, anzianità lavorativa, assenza di contestazioni e sblocco per oblio oncologico."
-    }
-  },
-  "crm_dashboard_architecture": {
-    "sections": [
-      "KPI Header Overview (Lead totali, Tasso di Qualificazione %, Valore potenziale accordato, Tempo medio lavorazione)",
-      "10-Stage Pipeline Kanban View (1. Nuovo Lead, 2. Verificato GDPR, 3. Analisi Documentale, 4. Busta Paga Caricata, 5. Verifica Quinto Cedibile, 6. Delibera Assicurativa, 7. Benestare Datore Lavoro, 8. Contratto Firmato, 9. Erogato, 10. Archiviato/KO)",
-      "Lead List Table with sorting & multi-filter (Filtra per Esito: QUALIFICATO, CONDIZIONATO, QUASI KO, KO ASSICURATIVO)",
-      "Detail Drawer / Sheet for individual Lead (Visualizzazione punteggio categoriale 0-10, punteggio assicurativo 0-100, calcolo residuo vitale, note consulente, storico azioni loggato)"
-    ]
-  },
-  "testing_attributes": {
-    "rule": "Every button, link, form input, metric card, modal, tab, and outcome badge MUST contain data-testid in kebab-case format.",
-    "examples": [
-      "data-testid=\"quiz-step-1-option-0\"",
-      "data-testid=\"quiz-next-button\"",
-      "data-testid=\"simulation-outcome-badge\"",
-      "data-testid=\"crm-pipeline-stage-1\"",
-      "data-testid=\"lead-score-categorical\"",
-      "data-testid=\"lead-score-insurance\"",
-      "data-testid=\"gdpr-consent-checkbox-1\""
+  "testing_and_data_ids": {
+    "critical_rule": "MUST preserve all existing data-testid attributes across auth, landing, chat, and crm components to maintain 100% test suite compatibility.",
+    "key_test_ids": [
+      "crm-tab-pipeline",
+      "crm-tab-oggi",
+      "crm-tab-criticita",
+      "crm-tab-lead",
+      "crm-tab-gdpr",
+      "crm-tab-richiami",
+      "crm-tab-settings",
+      "crm-tab-users",
+      "kanban-column-nuovo",
+      "kanban-lead-card",
+      "chat-input-field",
+      "chat-send-button",
+      "chat-result-screen",
+      "simulazione-rata-result"
     ]
   },
   "instructions_to_main_agent": [
-    "Build both the public marketing/quiz interface AND the consultant dashboard in React.js.",
-    "Use high-contrast financial typography with Plus Jakarta Sans for headings and Outfit for body.",
-    "Ensure all Cialdini quiz step transitions feel smooth and responsive using Framer Motion.",
-    "Implement the exact scoring algorithm so that quiz selections produce real, deterministic outcome states (QUALIFICATO, CONDIZIONATO, QUASI KO, KO ASSICURATIVO).",
-    "Add interactive simulation slidetracks for Net Salary, Vital Residue, and Maximum Installment (20% limit).",
-    "For CRM Pipeline, create a clear 10-stage drag-and-drop or column-select Kanban flow.",
-    "Maintain high regulatory trust: display GDPR consent timestamps, OAM registration notice, and transparency seals.",
-    "Do NOT use transparent dropdown menus or missing focus rings."
-  ],
-  "UNIVERSAL GUIDELINES FOR MAIN AGENT": "Follow generous spacing scale (p-6 to p-12). Maintain accessible contrast ratios. Ensure all interactive components have proper data-testid attributes."
+    "Apply non-generic Google fonts (Plus Jakarta Sans, Outfit, Instrument Serif, JetBrains Mono) via index.html or index.css.",
+    "Ensure dark mode CRM is deeply immersive (#07090E canvas) with rich emerald and amber visual accents.",
+    "Maintain all API routes, state handlers, and data-testid tags completely intact while transforming visual surfaces.",
+    "Add micro-animations via Framer Motion for chat bubbles, tab switching, drawer opening, and KPI counter displays."
+  ]
 }

@@ -41,7 +41,7 @@ export default function Acchiappo() {
   const punti = (A.punti || "").split("|").map((p) => p.trim()).filter(Boolean);
 
   return (
-    <div className="min-h-screen bg-[#fff8f1] text-stone-900" data-testid="acchiappo-page">
+    <div className="min-h-screen bg-[#FAF8F5] text-stone-900 font-b2c" data-testid="acchiappo-page">
       <header className="sticky top-0 z-50 bg-[#fff8f1]/90 backdrop-blur border-b border-orange-200/60">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
           <div className="flex items-center gap-2 font-display font-extrabold text-xl tracking-tight" data-testid="acchiappo-brand">
@@ -53,26 +53,26 @@ export default function Acchiappo() {
                 <Phone className="h-4 w-4" />{A.contatto_telefono}
               </a>
             )}
-            <Button size="sm" onClick={go} className="bg-orange-600 hover:bg-orange-700 text-white rounded-full px-5" data-testid="acchiappo-nav-cta">Verifica gratis</Button>
+            <Button size="sm" onClick={go} className="bg-[#C94A29] hover:bg-[#A83A1F] text-white rounded-full px-5" data-testid="acchiappo-nav-cta">Verifica gratis</Button>
           </div>
         </div>
       </header>
 
       <section className="relative overflow-hidden">
-        <div className="absolute inset-0 bg-stone-950" />
+        <div className="absolute inset-0 bg-[#0E1B2E]" />
         <img src={HERO} alt="" className="absolute inset-0 w-full h-full object-cover opacity-30" />
-        <div className="absolute inset-0 bg-gradient-to-r from-stone-950 via-stone-950/85 to-stone-950/40" />
+        <div className="absolute inset-0 bg-gradient-to-r from-[#0E1B2E] via-[#0E1B2E]/85 to-[#0E1B2E]/40" />
         <div className="relative max-w-6xl mx-auto px-4 sm:px-6 py-20 sm:py-28 grid lg:grid-cols-5 gap-10 items-center">
           <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6 }} className="lg:col-span-3">
             <span className="inline-flex items-center gap-2 rounded-full bg-orange-500/15 border border-orange-400/30 text-orange-300 text-sm font-semibold px-4 py-1.5" data-testid="acchiappo-badge">
               <Timer className="h-4 w-4" /> {A.badge}
             </span>
-            <h1 className="font-display text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-white leading-[1.05] mt-6" data-testid="acchiappo-title">
-              {A.titolo} <span className="text-orange-400">{A.titolo_evidenziato}</span>
+            <h1 className="font-b2c text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-white leading-[1.05] mt-6" data-testid="acchiappo-title">
+              {A.titolo} <span className="font-serif-accent italic font-normal text-[#E58A2B]">{A.titolo_evidenziato}</span>
             </h1>
             <p className="text-lg sm:text-xl text-stone-300 mt-6 max-w-xl leading-relaxed">{A.sottotitolo}</p>
             <div className="flex flex-col sm:flex-row sm:items-center gap-4 mt-8">
-              <Button size="lg" onClick={go} className="bg-orange-500 hover:bg-orange-600 text-white text-base h-14 px-8 rounded-full gap-2 font-bold shadow-lg shadow-orange-500/30" data-testid="acchiappo-hero-cta">
+              <Button size="lg" onClick={go} className="bg-[#C94A29] hover:bg-[#A83A1F] text-white text-base h-14 px-8 rounded-full gap-2 font-bold shadow-[0_14px_40px_-12px_rgba(201,74,41,.8)] transition-transform hover:-translate-y-0.5" data-testid="acchiappo-hero-cta">
                 {A.cta} <ArrowRight className="h-5 w-5" />
               </Button>
               <span className="text-sm text-stone-300 inline-flex items-center gap-2"><CheckCircle2 className="h-5 w-5 text-emerald-400" />{A.cta_nota}</span>
@@ -114,7 +114,7 @@ export default function Acchiappo() {
         ))}
       </section>
 
-      <footer className="bg-stone-950 text-stone-400 py-10">
+      <footer className="bg-[#0E1B2E] text-stone-400 py-10">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row gap-4 justify-between items-start">
           <div className="flex items-center gap-2 text-white font-display font-bold"><ShieldCheck className="h-5 w-5 text-orange-400" />{A.nome_brand}</div>
           <p className="text-xs max-w-xl leading-relaxed">{A.footer_testo} <Link to="/cookie-policy" className="underline">Cookie Policy</Link></p>

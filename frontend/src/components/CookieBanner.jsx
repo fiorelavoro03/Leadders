@@ -66,9 +66,9 @@ export default function CookieBanner() {
           <Button variant="outline" className="border-white/20 bg-transparent text-white hover:bg-white/10"
             onClick={() => done({ analytics: false, marketing: false })} data-testid="cookie-reject-button">Rifiuta</Button>
           {custom ? (
-            <Button className="bg-accent hover:bg-accent/90 text-white" onClick={() => done({ analytics, marketing })} data-testid="cookie-save-button">Salva preferenze</Button>
+            <Button className="bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold" onClick={() => done({ analytics, marketing })} data-testid="cookie-save-button">Salva preferenze</Button>
           ) : (
-            <Button className="bg-accent hover:bg-accent/90 text-white" onClick={() => done({ analytics: true, marketing: true })} data-testid="cookie-accept-button">Accetta tutti</Button>
+            <Button className="bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold" onClick={() => done({ analytics: true, marketing: true })} data-testid="cookie-accept-button">Accetta tutti</Button>
           )}
         </div>
       </div>

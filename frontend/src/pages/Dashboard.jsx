@@ -107,16 +107,22 @@ export default function Dashboard() {
 
   return (
     <div className="min-h-screen bg-background dark">
-      <div className="bg-slate-950 min-h-screen text-slate-100">
+      <div className="crm-canvas min-h-screen text-slate-100 relative">
+        <div className="pointer-events-none absolute inset-x-0 top-0 h-[420px] bg-[radial-gradient(ellipse_60%_50%_at_50%_-10%,rgba(16,185,129,.14),transparent)]" />
         {/* Header */}
-        <header className="sticky top-0 z-40 backdrop-blur-md bg-slate-950/80 border-b border-white/10">
+        <header className="sticky top-0 z-40 ld-glass border-b border-white/[0.06]">
           <div className="max-w-[1600px] mx-auto px-3 sm:px-6 lg:px-8 h-14 sm:h-16 flex items-center justify-between gap-2">
             <div className="flex items-center gap-3 min-w-0">
               <img src={LOGO} alt="Leadders" className="h-7 sm:h-8 w-auto brightness-0 invert" />
-              <span className="hidden md:inline text-slate-400 text-sm border-l border-white/20 pl-3 whitespace-nowrap">CRM Consulente</span>
+              <span className="hidden md:flex items-center gap-2 text-[11px] font-mono uppercase tracking-[0.2em] text-slate-400 border-l border-white/10 pl-3 whitespace-nowrap">
+                <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 shadow-[0_0_10px_2px_rgba(52,211,153,.6)]" /> Command center
+              </span>
             </div>
             <div className="flex items-center gap-0.5 sm:gap-2 shrink-0">
-              <span className="hidden lg:inline text-sm text-slate-400 mr-1">{user?.name || user?.email}</span>
+              <span className="hidden lg:inline-flex items-center gap-2 text-sm text-slate-300 mr-2 px-3 py-1 rounded-full bg-white/5 border border-white/10">
+                <span className="h-6 w-6 rounded-full bg-gradient-to-br from-emerald-400 to-teal-600 text-slate-950 text-[11px] font-bold flex items-center justify-center">{(user?.name || user?.email || "?").slice(0, 1).toUpperCase()}</span>
+                {user?.name || user?.email}
+              </span>
               <ChangePasswordDialog />
               <Button data-testid="back-home-link" asChild variant="ghost" size="sm" className="gap-2 text-slate-300 hover:text-white px-2 sm:px-3">
                 <Link to="/"><ArrowLeft className="h-4 w-4" /><span className="hidden sm:inline">Landing</span></Link>
@@ -129,18 +135,25 @@ export default function Dashboard() {
           </div>
         </header>
 
-        <main className="max-w-[1600px] mx-auto px-3 sm:px-6 lg:px-8 py-5 sm:py-8">
+        <main className="relative max-w-[1600px] mx-auto px-3 sm:px-6 lg:px-8 py-5 sm:py-8">
+          <div className="mb-5 sm:mb-7 flex items-end justify-between gap-3 flex-wrap">
+            <div>
+              <div className="text-[11px] font-mono uppercase tracking-[0.2em] text-slate-500">{new Date().toLocaleDateString("it-IT", { weekday: "long", day: "numeric", month: "long" })}</div>
+              <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-white mt-1">Buongiorno{user?.name ? `, ${user.name.split(" ")[0]}` : ""}<span className="text-emerald-400">.</span></h1>
+            </div>
+            {stats?.criticita_aperte > 0 && <span className="text-xs text-amber-200 bg-amber-400/10 border border-amber-400/25 rounded-full px-3 py-1">{stats.criticita_aperte} criticità aziendali da verificare</span>}
+          </div>
           {/* KPI */}
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mb-6 sm:mb-8">
-            <Kpi testid="kpi-total" icon={Users} label="Lead totali" value={stats?.total ?? "—"} color="#60A5FA" />
-            <Kpi testid="kpi-rate" icon={Target} label="Tasso qualifica" value={stats ? `${stats.tasso_qualifica}%` : "—"} color="#34D399" />
-            <Kpi testid="kpi-value" icon={Wallet} label="Valore potenziale" value={stats ? fmt(stats.valore_potenziale) : "—"} color="#FBBF24" />
-            <Kpi testid="kpi-qualified" icon={Clock} label="Qualificati" value={stats?.qualificati ?? "—"} color="#A78BFA" />
+            <Kpi testid="kpi-total" icon={Users} label="Lead totali" value={stats?.total ?? "—"} color="#34D399" hint="in pipeline" />
+            <Kpi testid="kpi-rate" icon={Target} label="Tasso qualifica" value={stats ? `${stats.tasso_qualifica}%` : "—"} color="#FCD34D" hint="qualificati / totali" />
+            <Kpi testid="kpi-value" icon={Wallet} label="Valore potenziale" value={stats ? fmt(stats.valore_potenziale) : "—"} color="#34D399" hint="importi richiesti" />
+            <Kpi testid="kpi-qualified" icon={Clock} label="Qualificati" value={stats?.qualificati ?? "—"} color="#FCD34D" hint="pronti per il contatto" />
           </div>
 
           <Tabs defaultValue="today">
             <div className="-mx-3 px-3 sm:mx-0 sm:px-0 overflow-x-auto no-scrollbar">
-              <TabsList data-testid="dashboard-tabs" className="bg-slate-900 border border-white/10 w-max min-w-full sm:min-w-0 sm:w-auto justify-start h-10">
+              <TabsList data-testid="dashboard-tabs" className="crm-surface rounded-full p-1 w-max min-w-full sm:min-w-0 sm:w-auto justify-start h-11 gap-0.5 [&>button]:rounded-full [&>button]:px-4 [&>button]:text-slate-400 [&>button[data-state=active]]:bg-emerald-500 [&>button[data-state=active]]:text-slate-950 [&>button[data-state=active]]:font-semibold [&>button[data-state=active]]:shadow-[0_6px_18px_-8px_rgba(16,185,129,.9)]">
                 <TabsTrigger data-testid="tab-today" value="today">Oggi</TabsTrigger>
                 <TabsTrigger data-testid="tab-pipeline" value="pipeline">Pipeline</TabsTrigger>
                 <TabsTrigger data-testid="tab-criticita" value="criticita" className="gap-1.5">Criticità{stats?.criticita_aperte > 0 && <span data-testid="tab-criticita-count" className="text-[10px] font-bold px-1.5 rounded-full bg-amber-400 text-slate-900">{stats.criticita_aperte}</span>}</TabsTrigger>
@@ -166,7 +179,7 @@ export default function Dashboard() {
                     onDragOver={(e) => { e.preventDefault(); if (dragOver !== stage) setDragOver(stage); }}
                     onDragLeave={() => setDragOver(null)}
                     onDrop={(e) => onDrop(e, stage)}
-                    className={`shrink-0 w-[85vw] max-w-[320px] sm:w-72 snap-center bg-slate-900 rounded-xl border transition-colors ${dragOver === stage ? "border-accent ring-2 ring-accent/40" : "border-white/10"}`}>
+                    className={`shrink-0 w-[85vw] max-w-[320px] sm:w-72 snap-center crm-surface rounded-2xl transition-colors ${dragOver === stage ? "!border-emerald-400/60 ring-2 ring-emerald-400/30" : ""}`}>
                     <div className="px-4 py-3 border-b border-white/10 flex items-center justify-between">
                       <span className="font-display font-semibold text-sm text-white">{stage}</span>
                       <Badge variant="secondary" className="bg-slate-800 text-slate-300">{board?.[stage]?.length || 0}</Badge>
@@ -176,7 +189,7 @@ export default function Dashboard() {
                         <button key={l.id} data-testid={`pipeline-card-${l.id}`} onClick={() => setSelected(l.id)}
                           draggable
                           onDragStart={(e) => { e.dataTransfer.setData("text/lead-id", l.id); e.dataTransfer.setData("text/lead-stage", stage); e.dataTransfer.effectAllowed = "move"; }}
-                          className="w-full text-left p-3 rounded-lg bg-slate-800/60 hover:bg-slate-800 border border-white/5 transition-colors cursor-grab active:cursor-grabbing">
+                          className="w-full text-left p-3 rounded-xl bg-[#161D2A] hover:bg-[#1B2434] border border-white/5 hover:border-emerald-400/30 transition-all duration-200 cursor-grab active:cursor-grabbing hover:-translate-y-0.5">
                           <div className="flex items-center justify-between gap-2">
                             <span className="flex items-center gap-1.5 min-w-0"><GripVertical className="h-3.5 w-3.5 text-slate-600 shrink-0" /><span className="font-medium text-sm text-white truncate">{l.contatto?.nome || "Senza nome"}</span></span>
                             <TierBadge tier={l.tier} testid={`pipeline-tier-${l.id}`} className="shrink-0" />
@@ -333,12 +346,14 @@ export default function Dashboard() {
   );
 }
 
-const Kpi = ({ icon: Icon, label, value, color, testid }) => (
-  <div data-testid={testid} className="rounded-xl bg-slate-900 border border-white/10 p-3.5 sm:p-5">
+const Kpi = ({ icon: Icon, label, value, color, testid, hint }) => (
+  <div data-testid={testid} className="crm-kpi rounded-2xl p-3.5 sm:p-5 relative overflow-hidden">
+    <div className="absolute -right-6 -top-6 h-20 w-20 rounded-full blur-2xl opacity-30" style={{ background: color }} />
     <div className="flex items-center justify-between gap-2">
-      <span className="text-[10px] sm:text-xs font-bold uppercase tracking-wider text-slate-400 leading-tight">{label}</span>
-      <Icon className="h-4 w-4 sm:h-5 sm:w-5 shrink-0" style={{ color }} />
+      <span className="text-[10px] sm:text-[11px] font-mono uppercase tracking-[0.18em] text-slate-400 leading-tight">{label}</span>
+      <span className="h-8 w-8 rounded-lg flex items-center justify-center bg-white/5 border border-white/10 shrink-0"><Icon className="h-4 w-4" style={{ color }} /></span>
     </div>
-    <div className="font-mono font-bold text-xl sm:text-3xl text-white mt-1.5 sm:mt-2 truncate">{value}</div>
+    <div className="font-mono font-bold text-xl sm:text-3xl text-white mt-2 sm:mt-3 truncate tracking-tight">{value}</div>
+    {hint && <div className="text-[11px] text-slate-500 mt-1 hidden sm:block">{hint}</div>}
   </div>
 );
