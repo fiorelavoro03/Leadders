@@ -192,7 +192,7 @@ export default function LeadDetail({ leadId, onClose, onUpdated, stages }) {
                       ))}
                     </ul>
                   )}
-                  {lead.azienda_analysis.note && <p className="text-xs text-slate-400 mt-2 italic">{lead.azienda_analysis.note}</p>}
+                  {lead.azienda_analysis.note && <p className="text-xs text-slate-400 mt-2">{lead.azienda_analysis.note}</p>}
                   <p className="text-[10px] text-slate-600 mt-1">{lead.azienda_analysis.fonte}</p>
                 </div>
               )}
@@ -245,7 +245,7 @@ export default function LeadDetail({ leadId, onClose, onUpdated, stages }) {
               </div>
 
               {/* GDPR consenso */}
-              {lead.gdpr_consent ? (
+              {(lead.gdpr_consent && typeof lead.gdpr_consent === "object") ? (
                 <div data-testid="detail-gdpr" className="rounded-lg bg-emerald-950/30 border border-emerald-900 p-4">
                   <div className="flex items-center gap-2 mb-2">
                     <ShieldCheck className="h-4 w-4 text-emerald-400" />
@@ -256,7 +256,7 @@ export default function LeadDetail({ leadId, onClose, onUpdated, stages }) {
                     <span className="text-slate-500">Versione</span><span>v{lead.gdpr_consent.versione}</span>
                     <span className="text-slate-500">IP</span><span className="font-mono">{lead.gdpr_consent.ip || "n.d."}</span>
                   </div>
-                  <p className="text-[11px] text-slate-400 mt-2 italic leading-snug">{lead.gdpr_consent.testo}</p>
+                  <p className="text-[11px] text-slate-400 mt-2 leading-snug">{lead.gdpr_consent.testo}</p>
                 </div>
               ) : (
                 <div className="rounded-lg bg-[#0F1E3F] border border-blue-300/15 p-3 text-xs text-slate-500">

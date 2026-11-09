@@ -191,7 +191,7 @@ export default function Dashboard() {
                           onDragStart={(e) => { e.dataTransfer.setData("text/lead-id", l.id); e.dataTransfer.setData("text/lead-stage", stage); e.dataTransfer.effectAllowed = "move"; }}
                           className="w-full text-left p-3 rounded-xl bg-[#15275A] hover:bg-[#1B3170] border border-blue-300/10 hover:border-blue-400/40 transition-all duration-200 cursor-grab active:cursor-grabbing hover:-translate-y-0.5">
                           <div className="flex items-center justify-between gap-2">
-                            <span className="flex items-center gap-1.5 min-w-0"><GripVertical className="h-3.5 w-3.5 text-slate-600 shrink-0" /><span className="font-medium text-sm text-white truncate">{l.contatto?.nome || "Senza nome"}</span></span>
+                            <span className="flex items-center gap-1.5 min-w-0"><GripVertical className="h-3.5 w-3.5 text-blue-200/40 shrink-0" /><span className="font-medium text-sm text-white truncate">{l.contatto?.nome || "Senza nome"}</span></span>
                             <TierBadge tier={l.tier} testid={`pipeline-tier-${l.id}`} className="shrink-0" />
                             {l.source === "acchiappo" && <span className="text-[10px] font-bold uppercase px-1.5 py-0.5 rounded bg-orange-500/20 text-orange-300 shrink-0" data-testid={`pipeline-source-${l.id}`}>Acchiappo</span>}
                             <span className="font-mono text-xs text-accent font-bold shrink-0">{l.score_categoriale}/10</span>
@@ -205,7 +205,7 @@ export default function Dashboard() {
                         </button>
                       ))}
                       {(!board?.[stage] || board[stage].length === 0) && (
-                        <div className="text-center py-6 text-slate-600 text-xs">Vuoto</div>
+                        <div className="text-center py-6 text-blue-200/50 text-xs">Vuoto</div>
                       )}
                     </div>
                   </div>

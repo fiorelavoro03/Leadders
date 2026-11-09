@@ -1,0 +1,39 @@
+{
+  "summary": "FRONTEND-only visual and functional regression of the blue restyle. Covered: Home, /prestito, /cookie-policy and /login at 1920x800 and 390x844, the cookie banner, the 3-tap hero simulator, the full CRM login (password + TOTP) and every Dashboard tab (Oggi, Pipeline, Criticita, Lead, GDPR, Richiami, Impostazioni, Utenti) on desktop and on mobile 390, plus the lead-detail-drawer. The functional result is 100%: no console or page errors on any tab, no horizontal overflow on any page or viewport, and the simulator works (profilo>importo>durata>rata>CTA, then scrolls to the chat). The cookie banner shows, Personalizza and Solo necessari work, and the cookie-policy page renders. There are 0 .font-serif-accent elements and no italic or serif headings on public pages. The landing now has blue sections: trust bar blue-700, steps #0A1F4E, testimonials blue gradient, chat navy, vision light blue, footer navy. Login is navy. A few minor contrast and palette leftovers remain (listed below).",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "LeadDetail GDPR box", "issue": "For lead Luca Verdi (gdpr_consent stored as bool True) the box shows 'Data/ora: Invalid Date' and 'Versione: v'. This is a data-shape issue already known from iteration_25.", "selector": "[data-testid=lead-detail-drawer]", "priority": "LOW"}
+    ],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "CRM primary action buttons (bg-accent = hsl(205 95% 55%) #1F9EF9 with white text)", "issues": ["Contrast is 2.87:1, below WCAG AA 4.5:1. Affected: 'Esporta CSV' (GDPR), 'Invia scaduti ora' (Richiami), 'Salva' (Impostazioni), 'Autorizza' (Utenti). Darken the .dark --accent (e.g. 205 90% 45%) or use bg-blue-600."]},
+      {"screen": "Pipeline", "issues": ["The 'Vuoto' placeholder (text-slate-600 on #0F1E3F) has 2.17:1 contrast and is barely legible. The GripVertical icon is also text-slate-600. Use text-blue-200/40 or slate-400."]},
+      {"screen": "Login footer", "issues": ["'Leadders · CRM protetto con autenticazione...' uses rgb(71,85,105) slate-600 on #0A1736, 2.33:1, nearly unreadable."]},
+      {"screen": "CRM canvas / KPI cards (index.css)", "issues": ["Slate leftovers: .crm-canvas is still #070C18 (near-black, not navy), so the page bottom and the table bodies look black next to the navy header. .crm-kpi still uses border #1E2A44 and rgba(14,22,38,.95), the old slate tones. Suggest using #0A1736 for the canvas and #1F3566 for the KPI border."]},
+      {"screen": "LeadDetail drawer", "issues": ["Italic is still used at LeadDetail.jsx:195 (azienda_analysis.note, e.g. 'Piano di ristrutturazione annunciato.') and line 259 (GDPR consent text). The user asked for no italic, so remove the 'italic' class."]},
+      {"screen": "index.css", "issues": ["The unused .font-serif-accent class (Instrument Serif) is still defined at line 21, and the font is probably still loaded in index.html. Dead code, harmless."]},
+      {"screen": "/cookie-policy", "issues": ["Still fully white/slate-50 (body bg rgb(248,250,252)) with no blue sections, which goes against the user's 'troppo bianco' request. Optional: add a navy header band or a light-blue background."]},
+      {"screen": "Home sticky header on scroll", "issues": ["The translucent white header over navy sections turns greyish (looks like slate grey). Consider a light-blue or navy tint when scrolled."]},
+      {"screen": "Richiami mobile 390", "issues": ["The Stato column and the error text are cut at the right edge inside the table scroll container. It works via horizontal scroll but is not obvious."]}
+    ]
+  },
+  "test_report_links": [],
+  "action_items": [
+    "Darken the CRM accent button colour (#1F9EF9 with white text is 2.87:1) for Esporta CSV / Invia scaduti ora / Salva / Autorizza",
+    "Raise contrast of the text-slate-600 items on navy: Pipeline 'Vuoto', grip icon, Login footer text",
+    "Change .crm-canvas #070C18 to navy and the .crm-kpi slate border/bg to the navy palette",
+    "Remove the 'italic' classes in LeadDetail.jsx lines 195 and 259",
+    "Optional: blue styling for /cookie-policy; remove the unused .font-serif-accent and the Instrument Serif font import"
+  ],
+  "critical_code_review_comments": [
+    "index.css .crm-canvas/.crm-kpi still carry the old slate hex values, which is inconsistent with the 'navy' claim",
+    "120 slate-* text classes remain in the CRM files. Most (slate-300/400) are fine on navy, but the slate-500/600 ones are low-contrast"
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "N/A", "frontend": "100% functional; ~85% visual (minor contrast issues)"},
+  "seed_data_creation": "None. As requested, db.login_attempts was cleared (0 docs) and db.usage_daily was cleared (2 docs) because the chat returned 429 'numero massimo di verifiche'.",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "UI login: Gabriele Fiore / Mantide3, TOTP secret in db.users.totp_secret (pyotp works inside the browser_automation script). If the chat shows 'numero massimo di verifiche', clear db.usage_daily. The contrast-check JS (WCAG ratio per text node vs nearest opaque bg) was effective for finding low-contrast items."
+}

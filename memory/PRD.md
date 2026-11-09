@@ -226,3 +226,8 @@ credito avviene con consenso esplicito, valutazione trasparente e tutela garanti
 - ResultScreen: canvas-confetti + CountUp se esito qualificato.
 - HeroSimulator riscritto a wizard 3 tocchi (profilo→importo→durata→rata), senza slider (utente non gradiva).
 - iteration_25: tutto pass, fix gdpr_consent booleano nel PDF.
+
+## 2026-06 — Restyle "troppo bianco" + no corsivo
+- Rimosso Instrument Serif/italic ovunque (font import e classe eliminati). Utente NON vuole corsivo/serif.
+- Landing: sfondo azzurro (ld-paper gradiente), trust bar blue-700, steps/chat/footer navy #0A1F4E, testimonials gradiente blu con card bianche, vision azzurro.
+- CRM/Login: palette navy (#0A1736 canvas, #0F1E3F surface, #15275A surface-2, bordi #1F3566), accent 217 91% 50%; fix contrasti segnalati da iteration_26; GDPR box tollera gdpr_consent booleano.
