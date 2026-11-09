@@ -242,3 +242,9 @@ credito avviene con consenso esplicito, valutazione trasparente e tutela garanti
 - Raggio uniforme 12px (rounded-xl) su tutti i box/input/bottoni pubblici e login.
 - Steps e Vision come card glass separate (gap 5/6), sezioni py-28/40, gerarchia tipografica marcata (numero 01/02/03, titoli 2xl).
 - Chat: transizioni bolle 140ms, chip 48px con padding generoso.
+
+## 2026-06 — Security audit #3 (fix applicati)
+- SEC-001: scheda_pdf.py escape HTML di tutti i valori lead prima di Paragraph (reportlab markup injection/SSRF).
+- SEC-003: DELETE /api/leads/{id} ora require_admin.
+- Hardening: header HSTS, X-Frame-Options DENY, nosniff, Referrer-Policy, Permissions-Policy nel middleware.
+- Non fatto (accettato/low): cf-connecting-ip fidato (ingress Cloudflare); enrollment TOTP al primo login.

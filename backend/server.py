@@ -922,7 +922,7 @@ async def update_note(lead_id: str, payload: NoteUpdate, current=Depends(get_cur
 
 
 @api_router.delete("/leads/{lead_id}")
-async def delete_lead(lead_id: str, current=Depends(get_current_user)):
+async def delete_lead(lead_id: str, current=Depends(require_admin)):
     res = await db.leads.delete_one({"id": lead_id})
     if res.deleted_count == 0:
         raise HTTPException(status_code=404, detail="Lead non trovato")
@@ -1017,7 +1017,13 @@ async def csrf_guard(request: Request, call_next):
             and not request.headers.get("authorization") \
             and request.headers.get("x-requested-with", "").lower() != "xmlhttprequest":
         return JSONResponse(status_code=403, content={"detail": "Richiesta non consentita (CSRF)"})
-    return await call_next(request)
+    response = await call_next(request)
+    response.headers.setdefault("X-Content-Type-Options", "nosniff")
+    response.headers.setdefault("X-Frame-Options", "DENY")
+    response.headers.setdefault("Referrer-Policy", "strict-origin-when-cross-origin")
+    response.headers.setdefault("Permissions-Policy", "camera=(), microphone=(), geolocation=()")
+    response.headers.setdefault("Strict-Transport-Security", "max-age=31536000; includeSubDomains")
+    return response
 
 
 app.add_middleware(

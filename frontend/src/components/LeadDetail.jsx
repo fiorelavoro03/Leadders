@@ -35,7 +35,12 @@ export default function LeadDetail({ leadId, onClose, onUpdated, stages }) {
     await updateNote(leadId, note); toast.success("Nota salvata"); onUpdated();
   };
   const remove = async () => {
-    await deleteLead(leadId); toast.success("Lead eliminato"); onUpdated(); onClose();
+    if (!window.confirm("Eliminare definitivamente questo lead?")) return;
+    try {
+      await deleteLead(leadId); toast.success("Lead eliminato"); onUpdated(); onClose();
+    } catch (e) {
+      toast.error(e?.response?.status === 403 ? "Solo un amministratore può eliminare i lead" : "Eliminazione non riuscita");
+    }
   };
 
   return (

@@ -1,5 +1,6 @@
 """Scheda Cliente in PDF (A4) per il fascicolo banca."""
 from io import BytesIO
+import html
 from datetime import datetime, timezone
 from reportlab.lib.pagesizes import A4
 from reportlab.lib import colors
@@ -31,11 +32,11 @@ def _yn(v):
 
 
 def _nd(v):
-    return "n.d." if v in (None, "", []) else str(v)
+    return "n.d." if v in (None, "", []) else html.escape(str(v), quote=False)
 
 
 def _table(rows):
-    data = [[Paragraph(k, CELL_B), Paragraph(_nd(v), CELL)] for k, v in rows]
+    data = [[Paragraph(html.escape(str(k), quote=False), CELL_B), Paragraph(_nd(v), CELL)] for k, v in rows]
     t = Table(data, colWidths=[62 * mm, 108 * mm])
     t.setStyle(TableStyle([
         ("ROWBACKGROUNDS", (0, 0), (-1, -1), [colors.white, LIGHT]),
@@ -68,8 +69,8 @@ def build(lead: dict) -> bytes:
                    Paragraph(f"Scheda Cliente · generata il {datetime.now(timezone.utc).strftime('%d/%m/%Y')}", SMALL)]],
                  colWidths=[60 * mm, 110 * mm])
     head.setStyle(TableStyle([("ALIGN", (1, 0), (1, 0), "RIGHT"), ("VALIGN", (0, 0), (-1, -1), "MIDDLE")]))
-    el += [head, Spacer(1, 6), Paragraph(ct.get("nome") or "Senza nome", H1)]
-    badge = f"{lead.get('pipeline_stage', '')} · Tier {str(lead.get('tier', '')).upper()} · {lead.get('esito_titolo', '')}"
+    el += [head, Spacer(1, 6), Paragraph(html.escape(ct.get("nome") or "Senza nome", quote=False), H1)]
+    badge = html.escape(f"{lead.get('pipeline_stage', '')} · Tier {str(lead.get('tier', '')).upper()} · {lead.get('esito_titolo', '')}", quote=False)
     el += [Paragraph(badge, SMALL), Spacer(1, 8)]
 
     el.append(Paragraph("Anagrafica e contatti", H2))
