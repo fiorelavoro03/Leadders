@@ -43,16 +43,16 @@ function CredentialsStep({ onNext }) {
         <Label>Nome e cognome</Label>
         <Input data-testid="login-identifier" required value={identifier} autoComplete="username"
           onChange={(e) => setIdentifier(e.target.value)} placeholder="Nome Cognome"
-          className="mt-1 h-11 rounded-lg bg-white border-slate-200 text-slate-900 focus-visible:ring-1 focus-visible:ring-blue-700 focus-visible:ring-offset-0" />
+          className="mt-1 h-11 rounded-xl bg-white border-slate-200 text-slate-900 focus-visible:ring-1 focus-visible:ring-blue-700 focus-visible:ring-offset-0" />
       </div>
       <div>
         <Label>Password</Label>
         <Input data-testid="login-password" type="password" required value={password} autoComplete="current-password"
           onChange={(e) => setPassword(e.target.value)} placeholder="••••••••"
-          className="mt-1 h-11 rounded-lg bg-white border-slate-200 text-slate-900 focus-visible:ring-1 focus-visible:ring-blue-700 focus-visible:ring-offset-0" />
+          className="mt-1 h-11 rounded-xl bg-white border-slate-200 text-slate-900 focus-visible:ring-1 focus-visible:ring-blue-700 focus-visible:ring-offset-0" />
       </div>
       <Button data-testid="login-submit" type="submit" disabled={loading}
-        className="w-full h-11 rounded-lg nb-btn text-white font-medium gap-2">
+        className="w-full h-11 rounded-xl nb-btn text-white font-medium gap-2">
         {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <ShieldCheck className="h-4 w-4" />} Continua
       </Button>
     </form>
@@ -94,7 +94,7 @@ function CodeStep({ step, onBack }) {
             tocca <span className="text-slate-900 font-medium">+</span> e inquadra il QR. Comparirà la voce <span className="text-slate-900 font-medium">"Leadders CRM: {step.user?.name}"</span>.
           </p>
           <div className="flex justify-center">
-            <img src={step.qr} alt="QR Google Authenticator" data-testid="totp-qr" className="rounded-lg bg-white p-2 w-44 h-44" />
+            <img src={step.qr} alt="QR Google Authenticator" data-testid="totp-qr" className="rounded-xl bg-white p-2 w-44 h-44" />
           </div>
           <button type="button" data-testid="totp-copy-secret"
             onClick={() => { navigator.clipboard?.writeText(step.secret); toast.success("Chiave copiata"); }}
@@ -109,10 +109,10 @@ function CodeStep({ step, onBack }) {
         <Label>Codice Authenticator</Label>
         <Input ref={inputRef} data-testid="login-totp-code" inputMode="numeric" autoComplete="one-time-code" required
           value={code} maxLength={7} onChange={(e) => setCode(e.target.value.replace(/[^\d ]/g, ""))} placeholder="000 000"
-          className="mt-1 rounded-lg bg-white border-slate-200 text-slate-900 text-center text-2xl tracking-[0.4em] font-mono h-14 focus-visible:ring-1 focus-visible:ring-blue-700 focus-visible:ring-offset-0" />
+          className="mt-1 rounded-xl bg-white border-slate-200 text-slate-900 text-center text-2xl tracking-[0.4em] font-mono h-14 focus-visible:ring-1 focus-visible:ring-blue-700 focus-visible:ring-offset-0" />
       </div>
       <Button data-testid="login-totp-submit" type="submit" disabled={loading || code.replace(/\s/g, "").length !== 6}
-        className="w-full h-11 rounded-lg nb-btn text-white font-medium gap-2">
+        className="w-full h-11 rounded-xl nb-btn text-white font-medium gap-2">
         {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Smartphone className="h-4 w-4" />} {isSetup ? "Attiva e accedi" : "Accedi"}
       </Button>
       <button type="button" data-testid="login-totp-back" onClick={onBack}
@@ -141,7 +141,7 @@ export default function Login() {
         </div>
         <div className="nb-glass rounded-xl p-8">
           <div className="flex items-center gap-2 mb-1">
-            <span className="h-8 w-8 rounded-md border border-slate-200 text-blue-700 flex items-center justify-center"><Lock className="h-4 w-4" /></span>
+            <span className="h-8 w-8 rounded-xl border border-slate-200 text-blue-700 flex items-center justify-center"><Lock className="h-4 w-4" /></span>
             <h1 className="font-display text-xl font-semibold text-slate-900 tracking-tight">Area Consulente</h1>
           </div>
           <p className="text-sm text-slate-500 font-light mb-6">

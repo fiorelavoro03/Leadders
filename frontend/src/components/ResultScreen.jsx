@@ -55,12 +55,12 @@ export default function ResultScreen({ result, onRestart }) {
       <div className="rounded-xl nb-glass overflow-hidden" data-testid="simulation-result">
         <div className={`${cfg.bg} p-8 text-center ring-1 ${cfg.ring}`}>
           <motion.div {...ICON_MOTION}
-            className="inline-flex items-center justify-center h-16 w-16 rounded-lg bg-white border border-slate-200 mb-4">
+            className="inline-flex items-center justify-center h-16 w-16 rounded-xl bg-white border border-slate-200 mb-4">
             <Icon className="h-10 w-10" style={{ color: cfg.color }} strokeWidth={2} />
           </motion.div>
           <div className="flex justify-center mb-3">
             <span data-testid="simulation-outcome-badge"
-              className={`inline-block text-[11px] font-medium uppercase tracking-[0.18em] px-2.5 py-1 rounded-md border ${cfg.badgeClass}`}>
+              className={`inline-block text-[11px] font-medium uppercase tracking-[0.18em] px-2.5 py-1 rounded-xl border ${cfg.badgeClass}`}>
               {cfg.badge}
             </span>
           </div>
@@ -79,7 +79,7 @@ export default function ResultScreen({ result, onRestart }) {
 
           {/* Rata */}
           {result.esito_algoritmo !== "ko" && (
-            <div className="rounded-lg border border-slate-200 p-5 bg-white" data-testid="result-simulazione">
+            <div className="rounded-xl border border-slate-200 p-5 bg-white" data-testid="result-simulazione">
               <p className="text-[11px] font-medium uppercase tracking-[0.18em] text-slate-500 mb-3">La tua simulazione indicativa</p>
               {result.simulazione?.consigliato ? (
                 <div className="text-center mb-4" data-testid="result-rata-stimata">
@@ -133,18 +133,18 @@ export default function ResultScreen({ result, onRestart }) {
           </div>
 
           {result.esito_algoritmo !== "ko" && (
-            <div className="rounded-lg border border-slate-200 bg-slate-50 p-4 text-sm text-slate-800" data-testid="result-callback-info">
+            <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 text-sm text-slate-800" data-testid="result-callback-info">
               <strong>{wa?.nome_consulente ? `${wa.nome_consulente}, il tuo consulente,` : "Un consulente dedicato"}</strong> ti richiamerà {wa?.fascia_richiamo || "a breve"}.
               {waHref && (
                 <a href={waHref} target="_blank" rel="noreferrer" data-testid="result-whatsapp-button"
-                  className="mt-3 flex items-center justify-center gap-2 rounded-lg bg-[#25D366] hover:bg-[#1ebe5d] text-white font-medium py-3 transition-colors">
+                  className="mt-3 flex items-center justify-center gap-2 rounded-xl bg-[#25D366] hover:bg-[#1ebe5d] text-white font-medium py-3 transition-colors">
                   <MessageCircle className="h-5 w-5" /> Scrivici su WhatsApp
                 </a>
               )}
             </div>
           )}
 
-          <Button data-testid="result-restart-button" variant="outline" onClick={onRestart} className="w-full gap-2 border-slate-200 text-slate-700 hover:bg-slate-50 rounded-lg h-11">
+          <Button data-testid="result-restart-button" variant="outline" onClick={onRestart} className="w-full gap-2 border-slate-200 text-slate-700 hover:bg-slate-50 rounded-xl h-11">
             <RotateCcw className="h-4 w-4" /> Nuova simulazione
           </Button>
         </div>
@@ -154,7 +154,7 @@ export default function ResultScreen({ result, onRestart }) {
 }
 
 const ScoreCard = ({ label, value, sub, testid }) => (
-  <div data-testid={testid} className="rounded-lg border border-slate-200 p-4 bg-white">
+  <div data-testid={testid} className="rounded-xl border border-slate-200 p-4 bg-white">
     <p className="text-[11px] font-medium uppercase tracking-[0.18em] text-slate-500">{label}</p>
     <div className="font-display font-semibold text-3xl tracking-tight text-slate-900 mt-1 tabular-nums">{value}</div>
     <p className="text-xs text-slate-500 mt-1 truncate">{sub}</p>

@@ -236,3 +236,9 @@ credito avviene con consenso esplicito, valutazione trasparente e tutela garanti
 - Base bianca/neutra, bordi sottili, angoli micro-arrotondati (rounded-lg/xl), tipografia light per i body, titoli bold lineari. Nessun serif, nessun fondo colorato pesante.
 - Poi aggiunti (su richiesta): mesh gradient soffusi (.nb-mesh/.nb-mesh-soft), glassmorphism (.nb-glass con bordo gradiente), glow dietro widget (.nb-glow), bottoni gradiente (.nb-btn), opzioni con bordo gradiente attivo (.nb-opt). Tutto in index.css.
 - Applicato a Home, HeroSimulator, Chat, ResultScreen, Testimonials, CookieBanner, Login. CRM dashboard resta navy (non toccato in questo pass).
+
+## 2026-06 — Profondità/Rhythm pass
+- nb-glass: bordo 1px gradiente ad alto contrasto (#1D4ED8→#38BDF8→#CBD5E1) + ombra/glow; nb-opt bordo gradiente netto, feedback :active scale .975 (tap nativo).
+- Raggio uniforme 12px (rounded-xl) su tutti i box/input/bottoni pubblici e login.
+- Steps e Vision come card glass separate (gap 5/6), sezioni py-28/40, gerarchia tipografica marcata (numero 01/02/03, titoli 2xl).
+- Chat: transizioni bolle 140ms, chip 48px con padding generoso.

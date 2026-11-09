@@ -36,8 +36,8 @@ export default function Testimonials({ reviews = [] }) {
             <div className="pb-1.5"><Stars n={5} /><div className="text-xs text-slate-500 mt-1">{len} recensioni verificate</div></div>
           </div>
           <div className="mt-8 flex gap-2">
-            <button onClick={() => go(-1)} data-testid="testimonial-prev" aria-label="Precedente" className="h-9 w-9 rounded-md border border-slate-200 text-slate-600 hover:border-slate-400 hover:text-slate-900 flex items-center justify-center transition-colors"><ChevronLeft className="h-4 w-4" /></button>
-            <button onClick={() => go(1)} data-testid="testimonial-next" aria-label="Successiva" className="h-9 w-9 rounded-md border border-slate-200 text-slate-600 hover:border-slate-400 hover:text-slate-900 flex items-center justify-center transition-colors"><ChevronRight className="h-4 w-4" /></button>
+            <button onClick={() => go(-1)} data-testid="testimonial-prev" aria-label="Precedente" className="h-9 w-9 rounded-xl border border-slate-200 text-slate-600 hover:border-slate-400 hover:text-slate-900 flex items-center justify-center transition-colors"><ChevronLeft className="h-4 w-4" /></button>
+            <button onClick={() => go(1)} data-testid="testimonial-next" aria-label="Successiva" className="h-9 w-9 rounded-xl border border-slate-200 text-slate-600 hover:border-slate-400 hover:text-slate-900 flex items-center justify-center transition-colors"><ChevronRight className="h-4 w-4" /></button>
           </div>
         </div>
         <div className="lg:col-span-8 nb-glow">
@@ -50,7 +50,7 @@ export default function Testimonials({ reviews = [] }) {
                 <blockquote className="font-display text-xl sm:text-2xl leading-snug tracking-[-0.01em] text-slate-900 font-medium">“{r.t}”</blockquote>
                 <figcaption className="mt-8 flex items-center justify-between gap-4 flex-wrap border-t border-slate-200 pt-5">
                   <div className="flex items-center gap-3">
-                    <div className="h-9 w-9 rounded-md bg-slate-100 text-slate-700 flex items-center justify-center font-display font-semibold text-sm">{r.n[0]}</div>
+                    <div className="h-9 w-9 rounded-xl bg-slate-100 text-slate-700 flex items-center justify-center font-display font-semibold text-sm">{r.n[0]}</div>
                     <div><div className="text-sm font-medium text-slate-900">{r.n}</div><div className="text-xs text-slate-500">{r.r}</div></div>
                   </div>
                   <Stars n={r.s} />

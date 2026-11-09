@@ -39,7 +39,7 @@ export default function CookieBanner() {
         className="max-w-3xl mx-auto rounded-xl nb-glass !bg-white/95 text-slate-900">
         <div className="p-5 sm:p-6">
           <div className="flex items-start gap-4">
-            <div className="h-10 w-10 rounded-lg border border-slate-200 text-blue-700 flex items-center justify-center shrink-0">
+            <div className="h-10 w-10 rounded-xl border border-slate-200 text-blue-700 flex items-center justify-center shrink-0">
               <Cookie className="h-5 w-5" strokeWidth={1.75} />
             </div>
             <div className="flex-1 text-sm leading-relaxed">
@@ -55,7 +55,7 @@ export default function CookieBanner() {
                     ["Statistici", "Capire come viene usato il sito.", analytics, setAnalytics],
                     ["Marketing", "Misurare le campagne.", marketing, setMarketing],
                   ].map(([t, d, v, set]) => (
-                    <div key={t} className={`rounded-lg border px-3 py-2.5 transition-colors ${v ? "border-blue-700" : "border-slate-200"}`}>
+                    <div key={t} className={`rounded-xl border px-3 py-2.5 transition-colors ${v ? "border-blue-700" : "border-slate-200"}`}>
                       <div className="flex items-center justify-between gap-2">
                         <div className="font-medium text-slate-900 text-sm">{t}</div>
                         <Switch checked={v} disabled={!set} onCheckedChange={set || undefined} data-testid={`cookie-switch-${t.toLowerCase()}`} />
@@ -69,14 +69,14 @@ export default function CookieBanner() {
           </div>
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-end gap-2 mt-5">
             {!custom && (
-              <Button variant="ghost" className="rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-100" onClick={() => setCustom(true)} data-testid="cookie-customize-button">Personalizza</Button>
+              <Button variant="ghost" className="rounded-xl text-slate-600 hover:text-slate-900 hover:bg-slate-100" onClick={() => setCustom(true)} data-testid="cookie-customize-button">Personalizza</Button>
             )}
-            <Button variant="outline" className="rounded-lg border-slate-200 text-slate-700 hover:bg-slate-50"
+            <Button variant="outline" className="rounded-xl border-slate-200 text-slate-700 hover:bg-slate-50"
               onClick={() => done({ analytics: false, marketing: false })} data-testid="cookie-reject-button">Solo necessari</Button>
             {custom ? (
-              <Button className="rounded-lg nb-btn text-white font-medium px-6" onClick={() => done({ analytics, marketing })} data-testid="cookie-save-button">Salva preferenze</Button>
+              <Button className="rounded-xl nb-btn text-white font-medium px-6" onClick={() => done({ analytics, marketing })} data-testid="cookie-save-button">Salva preferenze</Button>
             ) : (
-              <Button className="rounded-lg nb-btn text-white font-medium px-6" onClick={() => done({ analytics: true, marketing: true })} data-testid="cookie-accept-button">Accetta tutti</Button>
+              <Button className="rounded-xl nb-btn text-white font-medium px-6" onClick={() => done({ analytics: true, marketing: true })} data-testid="cookie-accept-button">Accetta tutti</Button>
             )}
           </div>
         </div>

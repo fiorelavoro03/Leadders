@@ -10,7 +10,7 @@ import DOMPurify from "dompurify";
 import ResultScreen from "@/components/ResultScreen";
 
 const Avatar = ({ typing = false }) => (
-  <motion.div className="shrink-0 h-8 w-8 rounded-md border border-slate-200 bg-white overflow-hidden" data-testid="chat-avatar"
+  <motion.div className="shrink-0 h-8 w-8 rounded-xl border border-slate-200 bg-white overflow-hidden" data-testid="chat-avatar"
     animate={typing ? { rotate: [0, -4, 3, -2, 0] } : { rotate: 0 }}
     transition={typing ? { duration: 1.4, repeat: Infinity, ease: "easeInOut" } : { duration: 0.3 }}>
     <motion.img src={MASCOT} alt="" className="h-full w-full object-cover origin-center"
@@ -26,7 +26,7 @@ const formatMd = (t) =>
     { ALLOWED_TAGS: ["strong"], ALLOWED_ATTR: [] }
   );
 
-const BUBBLE_MOTION = { initial: { opacity: 0, y: 8 }, animate: { opacity: 1, y: 0 }, transition: { duration: 0.25 } };
+const BUBBLE_MOTION = { initial: { opacity: 0, y: 6, scale: 0.98 }, animate: { opacity: 1, y: 0, scale: 1 }, transition: { duration: 0.14, ease: "easeOut" } };
 
 const Bubble = ({ role, children }) => {
   const isUser = role === "user";
@@ -35,10 +35,10 @@ const Bubble = ({ role, children }) => {
       className={`flex ${isUser ? "justify-end" : "justify-start"}`}>
       {!isUser && <div className="mr-2 mt-0.5"><Avatar /></div>}
       <div data-testid={`chat-bubble-${role}`}
-        className={`max-w-[85%] rounded-lg px-4 py-3 text-[15px] leading-relaxed whitespace-pre-wrap
+        className={`max-w-[85%] rounded-xl px-4 py-3 text-[15px] leading-relaxed whitespace-pre-wrap
           ${isUser
-            ? "nb-btn text-white rounded-tr-sm"
-            : "bg-white border border-slate-200 text-slate-800 rounded-tl-sm"}`}
+            ? "nb-btn text-white rounded-tr-md"
+            : "bg-white border border-slate-200 text-slate-800 rounded-tl-md"}`}
         dangerouslySetInnerHTML={{ __html: formatMd(children) }} /> {/* formatMd = DOMPurify.sanitize(markdown) */}
     </motion.div>
   );
@@ -121,7 +121,7 @@ export default function Chat({ assistantName = "Assistente Leadders", source = "
               <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" /> Online · Consulente AI · Cessione del quinto
             </div>
           </div>
-          <div className="hidden sm:flex items-center gap-1.5 text-[11px] font-medium text-slate-500 border border-slate-200 rounded-md px-2 py-1"><ShieldCheck className="h-3.5 w-3.5 text-blue-700" /> Cifrato</div>
+          <div className="hidden sm:flex items-center gap-1.5 text-[11px] font-medium text-slate-500 border border-slate-200 rounded-xl px-2 py-1"><ShieldCheck className="h-3.5 w-3.5 text-blue-700" /> Cifrato</div>
         </div>
         {/* progress */}
         <div className="px-5 py-2 bg-white/60 border-b border-slate-200/80 flex items-center gap-3" data-testid="chat-progress">
@@ -141,7 +141,7 @@ export default function Chat({ assistantName = "Assistente Leadders", source = "
           {loading && (
             <div className="flex justify-start">
               <div className="mr-2"><Avatar typing /></div>
-              <div className="bg-white border border-slate-200 rounded-lg rounded-tl-sm px-4 py-3 flex gap-1">
+              <div className="bg-white border border-slate-200 rounded-xl rounded-tl-md px-4 py-3 flex gap-1">
                 <span className="h-1.5 w-1.5 bg-slate-400 rounded-full animate-bounce" style={{ animationDelay: "0ms" }} />
                 <span className="h-1.5 w-1.5 bg-slate-400 rounded-full animate-bounce" style={{ animationDelay: "150ms" }} />
                 <span className="h-1.5 w-1.5 bg-slate-400 rounded-full animate-bounce" style={{ animationDelay: "300ms" }} />
@@ -151,11 +151,11 @@ export default function Chat({ assistantName = "Assistente Leadders", source = "
 
           {/* quick-reply chips */}
           {!loading && options.length > 0 && (
-            <motion.div initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }}
-              className="flex flex-wrap gap-2 pt-1 pl-0 sm:pl-10">
+            <motion.div initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.15 }}
+              className="flex flex-wrap gap-2.5 pt-1 pl-0 sm:pl-10">
               {options.map((o, i) => (
                 <button key={o} data-testid={`chat-option-${i}`} onClick={() => send(o)}
-                  className="px-4 py-2.5 min-h-[44px] rounded-lg text-sm font-medium text-slate-800 nb-opt hover:text-blue-700 active:scale-[.98]">
+                  className="px-5 py-3 min-h-[48px] rounded-xl text-[15px] font-medium text-slate-900 nb-opt hover:text-blue-700 select-none">
                   {o}
                 </button>
               ))}
@@ -169,9 +169,9 @@ export default function Chat({ assistantName = "Assistente Leadders", source = "
             <Input data-testid="chat-input" value={input} onChange={(e) => setInput(e.target.value)}
               onKeyDown={(e) => e.key === "Enter" && send()}
               placeholder={options.length ? "Oppure scrivi qui..." : "Scrivi la tua risposta..."} disabled={loading || !sessionId}
-              className="flex-1 h-11 text-base bg-white border-slate-200 rounded-lg text-slate-900 placeholder:text-slate-400 focus-visible:ring-1 focus-visible:ring-blue-700 focus-visible:ring-offset-0" />
+              className="flex-1 h-11 text-base bg-white border-slate-200 rounded-xl text-slate-900 placeholder:text-slate-400 focus-visible:ring-1 focus-visible:ring-blue-700 focus-visible:ring-offset-0" />
             <Button data-testid="chat-send-button" onClick={() => send()} disabled={loading || !input.trim()}
-              size="icon" className="h-11 w-11 rounded-lg nb-btn text-white shrink-0">
+              size="icon" className="h-11 w-11 rounded-xl nb-btn text-white shrink-0">
               {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
             </Button>
           </div>

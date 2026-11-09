@@ -69,10 +69,10 @@ export default function Home() {
             </span>
           </div>
           <nav className="flex items-center gap-2">
-            <Button data-testid="nav-dashboard-link" asChild variant="ghost" size="sm" className="gap-2 text-slate-600 hover:text-slate-900 hover:bg-slate-100 rounded-lg">
+            <Button data-testid="nav-dashboard-link" asChild variant="ghost" size="sm" className="gap-2 text-slate-600 hover:text-slate-900 hover:bg-slate-100 rounded-xl">
               <Link to="/dashboard"><LayoutDashboard className="h-4 w-4" /><span className="hidden sm:inline">Area consulenti</span></Link>
             </Button>
-            <Button data-testid="nav-quiz-button" size="sm" onClick={scrollToQuiz} className="rounded-lg nb-btn text-white font-medium px-4">Verifica gratuita</Button>
+            <Button data-testid="nav-quiz-button" size="sm" onClick={scrollToQuiz} className="rounded-xl nb-btn text-white font-medium px-4">Verifica gratuita</Button>
           </nav>
         </div>
       </header>
@@ -88,14 +88,14 @@ export default function Home() {
             <motion.p variants={REVEAL} data-testid="hero-subtitle" className="text-base sm:text-lg text-slate-500 font-light mt-7 max-w-lg leading-relaxed">{L.sottotitolo}</motion.p>
             <motion.div variants={REVEAL} className="flex flex-col sm:flex-row sm:items-center gap-4 mt-10">
               <Button data-testid="hero-cta-button" size="lg" onClick={scrollToQuiz}
-                className="rounded-lg nb-btn text-white text-[15px] px-7 h-12 gap-2 font-medium">
+                className="rounded-xl nb-btn text-white text-[15px] px-7 h-12 gap-2 font-medium">
                 {L.cta} <ArrowRight className="h-4 w-4" />
               </Button>
               <span className="text-sm text-slate-500">{L.cta_nota}</span>
             </motion.div>
-            <motion.dl variants={REVEAL} className="mt-14 grid grid-cols-3 divide-x divide-slate-200 border-y border-slate-200">
+            <motion.dl variants={REVEAL} className="mt-16 grid grid-cols-3 gap-8 border-t border-slate-200 pt-8">
               {[["20%", "Rata massima sul netto"], ["120", "Mesi di durata"], ["< 24h", "Richiamo consulente"]].map(([v, l]) => (
-                <div key={l} className="py-5 pl-5 first:pl-0">
+                <div key={l}>
                   <dt className="text-[11px] uppercase tracking-wider text-slate-500 font-medium">{l}</dt>
                   <dd className="font-display font-semibold text-2xl sm:text-3xl tracking-tight text-slate-900 mt-1 tabular-nums">{v}</dd>
                 </div>
@@ -130,19 +130,19 @@ export default function Home() {
       </section>
 
       {/* Steps */}
-      <section className="py-24 sm:py-32">
-        <div className="max-w-6xl mx-auto px-5 sm:px-8 grid lg:grid-cols-12 gap-12 items-start">
+      <section className="py-28 sm:py-40">
+        <div className="max-w-6xl mx-auto px-5 sm:px-8 grid lg:grid-cols-12 gap-16 items-start">
           <motion.div {...fade()} className="lg:col-span-4">
             <Eyebrow>Come funziona</Eyebrow>
             <h2 className="font-display text-3xl sm:text-4xl font-bold tracking-[-0.02em] text-slate-900 mt-5 leading-tight">Tre passaggi. Zero attese.</h2>
             <p className="text-slate-500 font-light mt-5 leading-relaxed">Ogni domanda ha un motivo e ogni esito una spiegazione. È così che si costruisce fiducia nel credito.</p>
           </motion.div>
-          <div className="lg:col-span-8 grid sm:grid-cols-3 gap-px bg-slate-200 rounded-xl overflow-hidden nb-glass">
+          <div className="lg:col-span-8 grid sm:grid-cols-3 gap-5">
             {STEPS.map((s, i) => (
-              <motion.div key={s.n} {...fade(i * 0.08)} className="bg-white/80 p-7 hover:bg-white transition-colors">
-                <div className="text-[11px] font-medium text-blue-700 tracking-wider tabular-nums">{s.n}</div>
-                <h3 className="font-display text-lg font-semibold text-slate-900 mt-5 leading-snug">{s.t}</h3>
-                <p className="text-sm text-slate-500 font-light mt-3 leading-relaxed">{s.d}</p>
+              <motion.div key={s.n} {...fade(i * 0.08)} className="nb-glass rounded-xl p-7 sm:p-8">
+                <div className="text-[11px] font-medium text-blue-700 tracking-[0.18em] tabular-nums">{s.n}</div>
+                <h3 className="font-display text-xl font-semibold tracking-[-0.01em] text-slate-900 mt-8 leading-snug">{s.t}</h3>
+                <p className="text-sm text-slate-500 font-light mt-4 leading-relaxed">{s.d}</p>
               </motion.div>
             ))}
           </div>
@@ -164,7 +164,7 @@ export default function Home() {
       </section>
 
       {/* Vision */}
-      <section className="py-24 sm:py-32 nb-mesh-soft">
+      <section className="py-28 sm:py-40 nb-mesh-soft">
         <div className="max-w-6xl mx-auto px-5 sm:px-8 grid lg:grid-cols-12 gap-12">
           <motion.div {...fade()} className="lg:col-span-5">
             <Eyebrow>La visione</Eyebrow>
@@ -175,17 +175,18 @@ export default function Home() {
               ))}
             </div>
           </motion.div>
-          <div className="lg:col-span-7 grid gap-px bg-slate-200 rounded-xl overflow-hidden nb-glass">
+          <div className="lg:col-span-7 grid gap-6 lg:pt-10">
             {[
               { icon: Users2, t: "Il cittadino", d: "Da bersaglio a soggetto tutelato: consenso tracciato, percorso chiaro, nessuno viene abbandonato." },
               { icon: Building2, t: "Il consulente", d: "Da zona grigia a operatore regolamentato: CRM, scoring, pipeline e follow-up automatici." },
               { icon: Scale, t: "Il sistema Paese", d: "Banche con pratiche conformi, mercato tracciabile, AI usata per proteggere, non discriminare." },
             ].map((c, i) => (
-              <motion.div key={c.t} {...fade(i * 0.08)} className="bg-white/80 p-7 flex gap-5 items-start hover:bg-white transition-colors">
-                <div className="h-10 w-10 rounded-lg border border-slate-200 text-blue-700 flex items-center justify-center shrink-0"><c.icon className="h-5 w-5" strokeWidth={1.75} /></div>
+              <motion.div key={c.t} {...fade(i * 0.08)} className="nb-glass rounded-xl p-8 sm:p-9 grid sm:grid-cols-[auto_1fr] gap-6 items-start">
+                <div className="flex items-center gap-4 sm:block"><div className="h-11 w-11 rounded-xl border border-slate-200 bg-white text-blue-700 flex items-center justify-center shrink-0"><c.icon className="h-5 w-5" strokeWidth={1.75} /></div><span className="sm:hidden text-[11px] uppercase tracking-[0.18em] text-blue-700 font-medium">0{i + 1}</span></div>
                 <div>
-                  <h3 className="font-display text-lg font-semibold text-slate-900">{c.t}</h3>
-                  <p className="text-sm text-slate-500 font-light mt-2 leading-relaxed">{c.d}</p>
+                  <div className="hidden sm:block text-[11px] uppercase tracking-[0.18em] text-blue-700 font-medium">0{i + 1}</div>
+                  <h3 className="font-display text-2xl font-semibold tracking-[-0.02em] text-slate-900 sm:mt-2">{c.t}</h3>
+                  <p className="text-[15px] text-slate-500 font-light mt-3 leading-relaxed max-w-prose">{c.d}</p>
                 </div>
               </motion.div>
             ))}

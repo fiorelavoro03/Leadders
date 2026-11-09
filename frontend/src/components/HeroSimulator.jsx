@@ -36,7 +36,7 @@ const slide = { initial: { opacity: 0, x: 16 }, animate: { opacity: 1, x: 0 }, e
 
 const Opt = ({ onClick, testid, children, className = "" }) => (
   <button onClick={onClick} data-testid={testid}
-    className={`group w-full text-left rounded-lg nb-opt active:scale-[.995] ${className}`}>
+    className={`group w-full text-left rounded-xl nb-opt active:scale-[.995] ${className}`}>
     {children}
   </button>
 );
@@ -67,7 +67,7 @@ export default function HeroSimulator({ onStart }) {
         </div>
         <div className="mt-5 flex items-center gap-3 min-h-[32px]">
           {step > 0 && step < 3 && (
-            <button onClick={back} data-testid="hero-sim-back" aria-label="Indietro" className="h-8 w-8 rounded-md border border-slate-200 text-slate-500 hover:text-slate-900 hover:border-slate-400 flex items-center justify-center transition-colors"><ChevronLeft className="h-4 w-4" /></button>
+            <button onClick={back} data-testid="hero-sim-back" aria-label="Indietro" className="h-8 w-8 rounded-xl border border-slate-200 text-slate-500 hover:text-slate-900 hover:border-slate-400 flex items-center justify-center transition-colors"><ChevronLeft className="h-4 w-4" /></button>
           )}
           <h3 className="font-display font-semibold text-xl text-slate-900 tracking-tight" data-testid="hero-sim-title">{STEP_TITLE[step]}</h3>
           <span className="ml-auto text-xs text-slate-500 tabular-nums">{step < 3 ? `${step + 1} / 3` : ""}</span>
@@ -96,7 +96,7 @@ export default function HeroSimulator({ onStart }) {
                     <span className="font-display font-semibold text-lg text-slate-900 tabular-nums">{v.toLocaleString("it-IT")} €</span>
                   </Opt>
                 ))}
-                <div className="rounded-lg border border-dashed border-slate-200 py-4 px-3 text-center text-xs text-slate-500 font-light flex items-center justify-center">Fino a 75.000 € in base al reddito</div>
+                <div className="rounded-xl border border-dashed border-slate-200 py-4 px-3 text-center text-xs text-slate-500 font-light flex items-center justify-center">Fino a 75.000 € in base al reddito</div>
               </div>
             </motion.div>
           )}
@@ -115,7 +115,7 @@ export default function HeroSimulator({ onStart }) {
           )}
           {step === 3 && (
             <motion.div key="s3" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3 }}>
-              <div className="rounded-lg nb-border bg-white/70 p-5">
+              <div className="rounded-xl nb-border bg-white/70 p-5">
                 <div className="text-xs text-slate-500">{profilo} · {importo.toLocaleString("it-IT")} € · {mesi} mesi</div>
                 <div className="font-display font-semibold text-5xl tracking-[-0.03em] text-slate-900 mt-2 tabular-nums" data-testid="hero-sim-rata">
                   <Counter value={r} /><span className="text-lg text-slate-500 font-normal tracking-normal"> €/mese</span>
@@ -127,7 +127,7 @@ export default function HeroSimulator({ onStart }) {
                 </ul>
               </div>
               <button onClick={() => onStart({ importo, durata_mesi: mesi, profilo })} data-testid="hero-sim-cta"
-                className="mt-4 w-full h-12 rounded-lg nb-btn text-white font-medium text-[15px]">
+                className="mt-4 w-full h-12 rounded-xl nb-btn text-white font-medium text-[15px]">
                 Verifica la fattibilità in 60 secondi
               </button>
               <div className="mt-3 flex items-center justify-between">
