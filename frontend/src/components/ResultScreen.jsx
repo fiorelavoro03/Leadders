@@ -52,7 +52,7 @@ export default function ResultScreen({ result, onRestart }) {
 
   return (
     <motion.div {...CARD_MOTION} className="w-full max-w-2xl mx-auto">
-      <div className="rounded-xl border border-slate-200 bg-white shadow-[0_1px_2px_rgba(15,23,42,.04),0_16px_48px_-24px_rgba(15,23,42,.18)] overflow-hidden" data-testid="simulation-result">
+      <div className="rounded-xl nb-glass overflow-hidden" data-testid="simulation-result">
         <div className={`${cfg.bg} p-8 text-center ring-1 ${cfg.ring}`}>
           <motion.div {...ICON_MOTION}
             className="inline-flex items-center justify-center h-16 w-16 rounded-lg bg-white border border-slate-200 mb-4">

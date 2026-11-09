@@ -52,7 +52,7 @@ function CredentialsStep({ onNext }) {
           className="mt-1 h-11 rounded-lg bg-white border-slate-200 text-slate-900 focus-visible:ring-1 focus-visible:ring-blue-700 focus-visible:ring-offset-0" />
       </div>
       <Button data-testid="login-submit" type="submit" disabled={loading}
-        className="w-full h-11 rounded-lg bg-blue-700 hover:bg-blue-800 text-white font-medium gap-2">
+        className="w-full h-11 rounded-lg nb-btn text-white font-medium gap-2">
         {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <ShieldCheck className="h-4 w-4" />} Continua
       </Button>
     </form>
@@ -112,7 +112,7 @@ function CodeStep({ step, onBack }) {
           className="mt-1 rounded-lg bg-white border-slate-200 text-slate-900 text-center text-2xl tracking-[0.4em] font-mono h-14 focus-visible:ring-1 focus-visible:ring-blue-700 focus-visible:ring-offset-0" />
       </div>
       <Button data-testid="login-totp-submit" type="submit" disabled={loading || code.replace(/\s/g, "").length !== 6}
-        className="w-full h-11 rounded-lg bg-blue-700 hover:bg-blue-800 text-white font-medium gap-2">
+        className="w-full h-11 rounded-lg nb-btn text-white font-medium gap-2">
         {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Smartphone className="h-4 w-4" />} {isSetup ? "Attiva e accedi" : "Accedi"}
       </Button>
       <button type="button" data-testid="login-totp-back" onClick={onBack}
@@ -133,13 +133,13 @@ export default function Login() {
   }, [ready, user, navigate]);
 
   return (
-    <div className="min-h-screen bg-slate-50 flex items-center justify-center p-4">
+    <div className="min-h-screen bg-slate-50 nb-mesh flex items-center justify-center p-4">
       <motion.div {...CARD_MOTION}
-        className="w-full max-w-md relative">
+        className="w-full max-w-md relative nb-glow">
         <div className="flex justify-center mb-8">
           <img src={LOGO} alt="Leadders" className="h-8 w-auto" />
         </div>
-        <div className="bg-white border border-slate-200 rounded-xl p-8 shadow-[0_1px_2px_rgba(15,23,42,.04),0_16px_48px_-24px_rgba(15,23,42,.18)]">
+        <div className="nb-glass rounded-xl p-8">
           <div className="flex items-center gap-2 mb-1">
             <span className="h-8 w-8 rounded-md border border-slate-200 text-blue-700 flex items-center justify-center"><Lock className="h-4 w-4" /></span>
             <h1 className="font-display text-xl font-semibold text-slate-900 tracking-tight">Area Consulente</h1>

@@ -36,7 +36,7 @@ const slide = { initial: { opacity: 0, x: 16 }, animate: { opacity: 1, x: 0 }, e
 
 const Opt = ({ onClick, testid, children, className = "" }) => (
   <button onClick={onClick} data-testid={testid}
-    className={`group w-full text-left rounded-lg border border-slate-200 bg-white hover:border-blue-700 hover:bg-blue-50/40 active:bg-blue-50 transition-colors ${className}`}>
+    className={`group w-full text-left rounded-lg nb-opt active:scale-[.995] ${className}`}>
     {children}
   </button>
 );
@@ -51,7 +51,7 @@ export default function HeroSimulator({ onStart }) {
   const reset = () => { setStep(0); setProfilo(null); setImporto(null); setMesi(null); };
 
   return (
-    <div className="rounded-xl border border-slate-200 bg-white shadow-[0_1px_2px_rgba(15,23,42,.04),0_16px_48px_-24px_rgba(15,23,42,.18)]" data-testid="hero-simulator">
+    <div className="rounded-xl nb-glass" data-testid="hero-simulator">
       <div className="flex items-center justify-between px-6 py-4 border-b border-slate-200">
         <div className="text-[11px] font-medium uppercase tracking-[0.18em] text-slate-500">Simulatore rata</div>
         <div className="flex items-center gap-1.5 text-[11px] font-medium text-slate-500"><ShieldCheck className="h-3.5 w-3.5 text-blue-700" /> Gratis · Senza impegno</div>
@@ -61,7 +61,7 @@ export default function HeroSimulator({ onStart }) {
         <div className="flex gap-1" data-testid="hero-sim-steps">
           {[0, 1, 2].map((i) => (
             <div key={i} className="h-0.5 flex-1 bg-slate-200 overflow-hidden">
-              <motion.div className="h-full bg-blue-700" initial={false} animate={{ width: step > i ? "100%" : step === i ? "50%" : "0%" }} transition={{ duration: 0.35 }} />
+              <motion.div className="h-full bg-gradient-to-r from-blue-700 to-sky-400" initial={false} animate={{ width: step > i ? "100%" : step === i ? "50%" : "0%" }} transition={{ duration: 0.35 }} />
             </div>
           ))}
         </div>
@@ -115,7 +115,7 @@ export default function HeroSimulator({ onStart }) {
           )}
           {step === 3 && (
             <motion.div key="s3" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3 }}>
-              <div className="rounded-lg border border-slate-200 p-5">
+              <div className="rounded-lg nb-border bg-white/70 p-5">
                 <div className="text-xs text-slate-500">{profilo} · {importo.toLocaleString("it-IT")} € · {mesi} mesi</div>
                 <div className="font-display font-semibold text-5xl tracking-[-0.03em] text-slate-900 mt-2 tabular-nums" data-testid="hero-sim-rata">
                   <Counter value={r} /><span className="text-lg text-slate-500 font-normal tracking-normal"> €/mese</span>
@@ -127,7 +127,7 @@ export default function HeroSimulator({ onStart }) {
                 </ul>
               </div>
               <button onClick={() => onStart({ importo, durata_mesi: mesi, profilo })} data-testid="hero-sim-cta"
-                className="mt-4 w-full h-12 rounded-lg bg-blue-700 hover:bg-blue-800 text-white font-medium text-[15px] transition-colors">
+                className="mt-4 w-full h-12 rounded-lg nb-btn text-white font-medium text-[15px]">
                 Verifica la fattibilità in 60 secondi
               </button>
               <div className="mt-3 flex items-center justify-between">

@@ -26,7 +26,7 @@ export default function Testimonials({ reviews = [] }) {
   const media = (REVIEWS.reduce((a, b) => a + b.s, 0) / len).toFixed(1);
 
   return (
-    <section className="py-24 sm:py-32 border-t border-slate-200" data-testid="testimonials-section">
+    <section className="py-24 sm:py-32 border-t border-slate-200 nb-mesh-soft" data-testid="testimonials-section">
       <div className="max-w-6xl mx-auto px-5 sm:px-8 grid lg:grid-cols-12 gap-12 items-start">
         <div className="lg:col-span-4">
           <span className="inline-flex items-center gap-2 text-[11px] font-medium uppercase tracking-[0.18em] text-blue-700"><span className="h-px w-6 bg-blue-700" /> Dicono di noi</span>
@@ -40,13 +40,13 @@ export default function Testimonials({ reviews = [] }) {
             <button onClick={() => go(1)} data-testid="testimonial-next" aria-label="Successiva" className="h-9 w-9 rounded-md border border-slate-200 text-slate-600 hover:border-slate-400 hover:text-slate-900 flex items-center justify-center transition-colors"><ChevronRight className="h-4 w-4" /></button>
           </div>
         </div>
-        <div className="lg:col-span-8">
+        <div className="lg:col-span-8 nb-glow">
           <div className="relative min-h-[200px]">
             <AnimatePresence custom={dir} mode="wait" initial={false}>
               <motion.figure key={i} custom={dir}
                 initial={{ opacity: 0, x: dir * 24 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -dir * 24 }}
                 transition={{ duration: 0.3, ease: "easeOut" }}
-                className="rounded-xl border border-slate-200 bg-white p-8 sm:p-10" data-testid="testimonial-card">
+                className="rounded-xl nb-glass p-8 sm:p-10" data-testid="testimonial-card">
                 <blockquote className="font-display text-xl sm:text-2xl leading-snug tracking-[-0.01em] text-slate-900 font-medium">“{r.t}”</blockquote>
                 <figcaption className="mt-8 flex items-center justify-between gap-4 flex-wrap border-t border-slate-200 pt-5">
                   <div className="flex items-center gap-3">

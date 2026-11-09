@@ -36,7 +36,7 @@ export default function CookieBanner() {
     <div data-testid="cookie-banner" role="dialog" aria-label="Preferenze cookie"
       className="fixed inset-x-0 bottom-0 z-[100] p-3 sm:p-5">
       <motion.div initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4, ease: "easeOut" }}
-        className="max-w-3xl mx-auto rounded-xl bg-white text-slate-900 border border-slate-200 shadow-[0_24px_64px_-24px_rgba(15,23,42,.35)]">
+        className="max-w-3xl mx-auto rounded-xl nb-glass text-slate-900">
         <div className="p-5 sm:p-6">
           <div className="flex items-start gap-4">
             <div className="h-10 w-10 rounded-lg border border-slate-200 text-blue-700 flex items-center justify-center shrink-0">
@@ -74,9 +74,9 @@ export default function CookieBanner() {
             <Button variant="outline" className="rounded-lg border-slate-200 text-slate-700 hover:bg-slate-50"
               onClick={() => done({ analytics: false, marketing: false })} data-testid="cookie-reject-button">Solo necessari</Button>
             {custom ? (
-              <Button className="rounded-lg bg-blue-700 hover:bg-blue-800 text-white font-medium px-6" onClick={() => done({ analytics, marketing })} data-testid="cookie-save-button">Salva preferenze</Button>
+              <Button className="rounded-lg nb-btn text-white font-medium px-6" onClick={() => done({ analytics, marketing })} data-testid="cookie-save-button">Salva preferenze</Button>
             ) : (
-              <Button className="rounded-lg bg-blue-700 hover:bg-blue-800 text-white font-medium px-6" onClick={() => done({ analytics: true, marketing: true })} data-testid="cookie-accept-button">Accetta tutti</Button>
+              <Button className="rounded-lg nb-btn text-white font-medium px-6" onClick={() => done({ analytics: true, marketing: true })} data-testid="cookie-accept-button">Accetta tutti</Button>
             )}
           </div>
         </div>

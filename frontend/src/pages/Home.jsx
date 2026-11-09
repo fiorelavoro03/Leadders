@@ -58,9 +58,9 @@ export default function Home() {
   const startFromSimulator = (data) => { setPrefill(data); setChatKey((k) => k + 1); scrollToQuiz(); };
 
   return (
-    <div className="min-h-screen bg-white text-slate-900 antialiased">
+    <div className="min-h-screen bg-white text-slate-900 antialiased overflow-x-hidden">
       {/* Nav */}
-      <header className="sticky top-0 z-50 bg-white/90 backdrop-blur border-b border-slate-200">
+      <header className="sticky top-0 z-50 bg-white/75 backdrop-blur-xl border-b border-slate-200/80">
         <div className="max-w-6xl mx-auto px-5 sm:px-8 h-16 flex items-center justify-between">
           <div className="flex items-center gap-4">
             <img src={LOGO} alt="Leadders" className="h-7 w-auto" data-testid="nav-logo" />
@@ -72,13 +72,13 @@ export default function Home() {
             <Button data-testid="nav-dashboard-link" asChild variant="ghost" size="sm" className="gap-2 text-slate-600 hover:text-slate-900 hover:bg-slate-100 rounded-lg">
               <Link to="/dashboard"><LayoutDashboard className="h-4 w-4" /><span className="hidden sm:inline">Area consulenti</span></Link>
             </Button>
-            <Button data-testid="nav-quiz-button" size="sm" onClick={scrollToQuiz} className="rounded-lg bg-blue-700 hover:bg-blue-800 text-white font-medium px-4">Verifica gratuita</Button>
+            <Button data-testid="nav-quiz-button" size="sm" onClick={scrollToQuiz} className="rounded-lg nb-btn text-white font-medium px-4">Verifica gratuita</Button>
           </nav>
         </div>
       </header>
 
       {/* Hero */}
-      <section className="border-b border-slate-200">
+      <section className="border-b border-slate-200 nb-mesh relative overflow-hidden">
         <div className="max-w-6xl mx-auto px-5 sm:px-8 pt-20 pb-20 sm:pt-28 sm:pb-28 grid lg:grid-cols-12 gap-14 lg:gap-10 items-start">
           <motion.div initial="hidden" animate="show" variants={{ show: { transition: { staggerChildren: 0.1 } } }} className="lg:col-span-6 lg:pt-6">
             <motion.div variants={REVEAL}><Eyebrow><span data-testid="hero-badge">{L.badge}</span></Eyebrow></motion.div>
@@ -88,7 +88,7 @@ export default function Home() {
             <motion.p variants={REVEAL} data-testid="hero-subtitle" className="text-base sm:text-lg text-slate-500 font-light mt-7 max-w-lg leading-relaxed">{L.sottotitolo}</motion.p>
             <motion.div variants={REVEAL} className="flex flex-col sm:flex-row sm:items-center gap-4 mt-10">
               <Button data-testid="hero-cta-button" size="lg" onClick={scrollToQuiz}
-                className="rounded-lg bg-blue-700 hover:bg-blue-800 text-white text-[15px] px-7 h-12 gap-2 font-medium transition-colors">
+                className="rounded-lg nb-btn text-white text-[15px] px-7 h-12 gap-2 font-medium">
                 {L.cta} <ArrowRight className="h-4 w-4" />
               </Button>
               <span className="text-sm text-slate-500">{L.cta_nota}</span>
@@ -103,14 +103,14 @@ export default function Home() {
             </motion.dl>
           </motion.div>
 
-          <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, delay: 0.15 }} className="lg:col-span-6">
+          <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, delay: 0.15 }} className="lg:col-span-6 nb-glow">
             <HeroSimulator onStart={startFromSimulator} />
           </motion.div>
         </div>
       </section>
 
       {/* Trust strip */}
-      <section className="bg-slate-50 border-b border-slate-200">
+      <section className="bg-slate-50/70 backdrop-blur border-b border-slate-200">
         <div className="max-w-6xl mx-auto px-5 sm:px-8 py-6 grid grid-cols-2 lg:grid-cols-4 gap-x-8 gap-y-5">
           {[
             { icon: Zap, t: "Risposta < 30 s", d: "Speed-to-lead" },
@@ -137,9 +137,9 @@ export default function Home() {
             <h2 className="font-display text-3xl sm:text-4xl font-bold tracking-[-0.02em] text-slate-900 mt-5 leading-tight">Tre passaggi. Zero attese.</h2>
             <p className="text-slate-500 font-light mt-5 leading-relaxed">Ogni domanda ha un motivo e ogni esito una spiegazione. È così che si costruisce fiducia nel credito.</p>
           </motion.div>
-          <div className="lg:col-span-8 grid sm:grid-cols-3 gap-px bg-slate-200 border border-slate-200 rounded-xl overflow-hidden">
+          <div className="lg:col-span-8 grid sm:grid-cols-3 gap-px bg-slate-200 rounded-xl overflow-hidden nb-glass">
             {STEPS.map((s, i) => (
-              <motion.div key={s.n} {...fade(i * 0.08)} className="bg-white p-7 hover:bg-slate-50 transition-colors">
+              <motion.div key={s.n} {...fade(i * 0.08)} className="bg-white/80 p-7 hover:bg-white transition-colors">
                 <div className="text-[11px] font-medium text-blue-700 tracking-wider tabular-nums">{s.n}</div>
                 <h3 className="font-display text-lg font-semibold text-slate-900 mt-5 leading-snug">{s.t}</h3>
                 <p className="text-sm text-slate-500 font-light mt-3 leading-relaxed">{s.d}</p>
@@ -152,19 +152,19 @@ export default function Home() {
       <Testimonials reviews={reviews} />
 
       {/* Chat */}
-      <section ref={quizRef} className="py-24 sm:py-32 scroll-mt-16 bg-slate-50 border-y border-slate-200">
+      <section ref={quizRef} className="py-24 sm:py-32 scroll-mt-16 bg-slate-50 border-y border-slate-200 nb-mesh relative overflow-hidden">
         <div className="max-w-6xl mx-auto px-5 sm:px-8">
           <motion.div {...fade()} className="max-w-xl mb-12">
             <Eyebrow>Verifica gratuita</Eyebrow>
             <h2 data-testid="chat-section-title" className="font-display text-3xl sm:text-4xl font-bold tracking-[-0.02em] text-slate-900 mt-5">{L.chat_titolo}</h2>
             <p className="text-slate-500 font-light mt-4 leading-relaxed">{L.chat_sottotitolo}</p>
           </motion.div>
-          <Chat key={chatKey} assistantName={assistantName} prefill={prefill} />
+          <div className="nb-glow"><Chat key={chatKey} assistantName={assistantName} prefill={prefill} /></div>
         </div>
       </section>
 
       {/* Vision */}
-      <section className="py-24 sm:py-32">
+      <section className="py-24 sm:py-32 nb-mesh-soft">
         <div className="max-w-6xl mx-auto px-5 sm:px-8 grid lg:grid-cols-12 gap-12">
           <motion.div {...fade()} className="lg:col-span-5">
             <Eyebrow>La visione</Eyebrow>
@@ -175,13 +175,13 @@ export default function Home() {
               ))}
             </div>
           </motion.div>
-          <div className="lg:col-span-7 grid gap-px bg-slate-200 border border-slate-200 rounded-xl overflow-hidden">
+          <div className="lg:col-span-7 grid gap-px bg-slate-200 rounded-xl overflow-hidden nb-glass">
             {[
               { icon: Users2, t: "Il cittadino", d: "Da bersaglio a soggetto tutelato: consenso tracciato, percorso chiaro, nessuno viene abbandonato." },
               { icon: Building2, t: "Il consulente", d: "Da zona grigia a operatore regolamentato: CRM, scoring, pipeline e follow-up automatici." },
               { icon: Scale, t: "Il sistema Paese", d: "Banche con pratiche conformi, mercato tracciabile, AI usata per proteggere, non discriminare." },
             ].map((c, i) => (
-              <motion.div key={c.t} {...fade(i * 0.08)} className="bg-white p-7 flex gap-5 items-start hover:bg-slate-50 transition-colors">
+              <motion.div key={c.t} {...fade(i * 0.08)} className="bg-white/80 p-7 flex gap-5 items-start hover:bg-white transition-colors">
                 <div className="h-10 w-10 rounded-lg border border-slate-200 text-blue-700 flex items-center justify-center shrink-0"><c.icon className="h-5 w-5" strokeWidth={1.75} /></div>
                 <div>
                   <h3 className="font-display text-lg font-semibold text-slate-900">{c.t}</h3>
