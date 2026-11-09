@@ -10,7 +10,7 @@ const ROWS = [
 
 export default function CookiePolicy() {
   return (
-    <div className="min-h-screen ld-paper">
+    <div className="min-h-screen bg-white">
       <header className="border-b border-border">
         <div className="max-w-4xl mx-auto px-4 h-16 flex items-center justify-between">
           <Link to="/"><img src={LOGO} alt="Leadders" className="h-9 w-auto" /></Link>

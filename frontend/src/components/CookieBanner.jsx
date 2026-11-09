@@ -35,19 +35,18 @@ export default function CookieBanner() {
   return (
     <div data-testid="cookie-banner" role="dialog" aria-label="Preferenze cookie"
       className="fixed inset-x-0 bottom-0 z-[100] p-3 sm:p-5">
-      <motion.div initial={{ opacity: 0, y: 40 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
-        className="max-w-3xl mx-auto rounded-3xl bg-white/95 backdrop-blur-xl text-slate-900 shadow-[0_30px_80px_-30px_rgba(15,23,42,.45)] ring-1 ring-slate-200 overflow-hidden">
-        <div className="h-1 bg-gradient-to-r from-blue-700 via-sky-400 to-blue-700" />
+      <motion.div initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4, ease: "easeOut" }}
+        className="max-w-3xl mx-auto rounded-xl bg-white text-slate-900 border border-slate-200 shadow-[0_24px_64px_-24px_rgba(15,23,42,.35)]">
         <div className="p-5 sm:p-6">
           <div className="flex items-start gap-4">
-            <div className="h-12 w-12 rounded-2xl bg-blue-700 text-white flex items-center justify-center shrink-0 shadow-[0_10px_24px_-10px_rgba(29,78,216,.9)]">
-              <Cookie className="h-6 w-6" />
+            <div className="h-10 w-10 rounded-lg border border-slate-200 text-blue-700 flex items-center justify-center shrink-0">
+              <Cookie className="h-5 w-5" strokeWidth={1.75} />
             </div>
             <div className="flex-1 text-sm leading-relaxed">
-              <p className="font-display font-bold text-base sm:text-lg">La tua privacy, le tue regole</p>
-              <p className="text-slate-600 mt-1">
+              <p className="font-medium text-[15px] text-slate-900">La tua privacy, le tue regole</p>
+              <p className="text-slate-500 font-light mt-1">
                 Usiamo cookie tecnici per far funzionare il sito e, solo se lo vuoi tu, cookie statistici e di marketing.
-                Nessun tracciamento nascosto. <Link to="/cookie-policy" className="font-semibold text-blue-700 underline-offset-2 hover:underline" data-testid="cookie-policy-link">Leggi la Cookie Policy</Link>
+                Nessun tracciamento nascosto. <Link to="/cookie-policy" className="font-medium text-blue-700 underline underline-offset-2" data-testid="cookie-policy-link">Cookie Policy</Link>
               </p>
               {custom && (
                 <div className="mt-4 grid sm:grid-cols-3 gap-2" data-testid="cookie-custom">
@@ -56,9 +55,9 @@ export default function CookieBanner() {
                     ["Statistici", "Capire come viene usato il sito.", analytics, setAnalytics],
                     ["Marketing", "Misurare le campagne.", marketing, setMarketing],
                   ].map(([t, d, v, set]) => (
-                    <div key={t} className={`rounded-xl border px-3 py-2.5 transition-colors ${v ? "border-blue-300 bg-blue-50" : "border-slate-200 bg-slate-50"}`}>
+                    <div key={t} className={`rounded-lg border px-3 py-2.5 transition-colors ${v ? "border-blue-700" : "border-slate-200"}`}>
                       <div className="flex items-center justify-between gap-2">
-                        <div className="font-semibold text-slate-900 text-sm">{t}</div>
+                        <div className="font-medium text-slate-900 text-sm">{t}</div>
                         <Switch checked={v} disabled={!set} onCheckedChange={set || undefined} data-testid={`cookie-switch-${t.toLowerCase()}`} />
                       </div>
                       <div className="text-[11px] text-slate-500 mt-1">{set ? d : "Sempre attivi"}</div>
@@ -70,14 +69,14 @@ export default function CookieBanner() {
           </div>
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-end gap-2 mt-5">
             {!custom && (
-              <Button variant="ghost" className="rounded-full text-slate-600 hover:text-blue-700 hover:bg-blue-50" onClick={() => setCustom(true)} data-testid="cookie-customize-button">Personalizza</Button>
+              <Button variant="ghost" className="rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-100" onClick={() => setCustom(true)} data-testid="cookie-customize-button">Personalizza</Button>
             )}
-            <Button variant="outline" className="rounded-full border-slate-300 text-slate-700 hover:bg-slate-50"
+            <Button variant="outline" className="rounded-lg border-slate-200 text-slate-700 hover:bg-slate-50"
               onClick={() => done({ analytics: false, marketing: false })} data-testid="cookie-reject-button">Solo necessari</Button>
             {custom ? (
-              <Button className="rounded-full bg-blue-700 hover:bg-blue-600 text-white font-semibold px-6 shadow-[0_10px_24px_-10px_rgba(29,78,216,.9)]" onClick={() => done({ analytics, marketing })} data-testid="cookie-save-button">Salva preferenze</Button>
+              <Button className="rounded-lg bg-blue-700 hover:bg-blue-800 text-white font-medium px-6" onClick={() => done({ analytics, marketing })} data-testid="cookie-save-button">Salva preferenze</Button>
             ) : (
-              <Button className="rounded-full bg-blue-700 hover:bg-blue-600 text-white font-semibold px-6 shadow-[0_10px_24px_-10px_rgba(29,78,216,.9)]" onClick={() => done({ analytics: true, marketing: true })} data-testid="cookie-accept-button">Accetta tutti</Button>
+              <Button className="rounded-lg bg-blue-700 hover:bg-blue-800 text-white font-medium px-6" onClick={() => done({ analytics: true, marketing: true })} data-testid="cookie-accept-button">Accetta tutti</Button>
             )}
           </div>
         </div>
