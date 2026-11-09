@@ -194,6 +194,11 @@ credito avviene con consenso esplicito, valutazione trasparente e tutela garanti
   Chat widget dark emerald, ResultScreen dark, Login glass, Dashboard "command center" (saluto, KPI, tabs pill, kanban),
   QuintoSubito terracotta/navy + Outfit. Test iteration_23 (frontend regressione).
 
+## Implemented (2026-11-09) — Palette blu/bianco (richiesta utente, sostituisce il verde)
+- Landing chiara `ld-paper` + griglia blu, titolo serif gradiente blu, CTA blu-700, sezione chat su navy #0B1220, card `ld-card-light`;
+  chat widget bianco (bolle blu/bianche, chip bordo blu), ResultScreen bianca, Login glass su navy, cookie bottoni blu,
+  CRM navy #070C18 con accenti blu/sky. Test iteration_24.
+
 ## Backlog / Prossimi passi (P0/P1/P2)
 - Utente: inserire API key Tavily (app.tavily.com, gratuita) per attivare la ricerca web reale.
 - P1: Vista "Oggi", attività/follow-up per lead, email al consulente a nuovo lead, drag&drop pipeline, nurturing KO.

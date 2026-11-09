@@ -1,0 +1,21 @@
+{
+  "summary": "Frontend-only regression test of the blue/white redesign. Every requested check passes. (1) Pages /, /prestito, /login and /cookie-policy were checked at desktop 1920x800 and mobile 390x844. scrollWidth equals the viewport and no element overflows. All Home data-testids are present, including 5 chat-option-* buttons. /prestito (Acchiappo) uses its own acchiappo-* testids for its hero, but its chat testids are present, which is by design. hero-cta-button scrolls to the chat (scrollY 0 to 1293). (2) Contrast: body #F8FAFC, hero-title rgb(15,23,42), subtitle slate-600, CTA white text on blue-700 rgb(29,78,216). The chat section is navy rgb(11,18,32) with a white title. Chips are blue-800 text on white. Clicking chat-option-0 made exactly 1 /api/chat/message call (200), plus chat/start. The reply 'Quale importo ti servirebbe?' arrived and progress went from 0% to 9%. The user bubble is white text on blue-700. The assistant bubble is slate-800 text on white. (3) The cookie banner shows on first visit. 'Accetta tutti' is blue-700 and closes the banner. (4) CRM: UI login with TOTP works. The login button is blue-600. The dashboard is rgb(7,12,24) and shows 'Buongiorno, Gabriele.' with 4 KPIs (5 / 100% / 87.500 € / 5). All 8 tabs open, and the active tab is rgb(37,99,235) with white text. Pipeline has 7 stages and 5 cards. A card click opens lead-detail-drawer. Impostazioni shows simulazioni-panel. (5) Console: 0 JS errors or pageerrors. The only messages are expected 401s from /api/auth/me.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Dashboard > Impostazioni > 'Anteprima live della landing'", "issues": ["The preview still shows the old layout: dark hero with a sky-blue CTA, white chat section. The live Home now has a light hero with a blue-700 CTA and a navy chat section. The preview no longer matches the real landing."]},
+      {"screen": "Home sticky header", "issues": ["When scrolled over the navy chat section, the translucent white header turns greyish. It is still readable. A more opaque bg-white/95 would look cleaner."]}
+    ]
+  },
+  "test_report_links": [],
+  "action_items": ["Optional: update the Settings live landing preview to the new light-hero / navy-chat palette"],
+  "critical_code_review_comments": ["Remaining emerald uses are semantic only (Online dot, qualificato badge, residuo, ShieldCheck), which is fine. LeadDetail drawer is bg-slate-950 and fits the navy dashboard."],
+  "updated_files": [],
+  "success_rate": {"backend": "N/A", "frontend": "100%"},
+  "seed_data_creation": "None. One chat session was started (1 LLM call) and not completed.",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Use UI login with an in-script TOTP from db.users.totp_secret (Gabriele Fiore / Mantide3). Before chat tests, raise the IP limit with backend/tests/manual_set_ip_limit.py 50, and restore it to 8 afterwards (done). /prestito hero testids are acchiappo-*."
+}
