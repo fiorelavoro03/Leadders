@@ -38,7 +38,7 @@ h1, h2, h3, h4, h5, .font-display {
     mask-image: radial-gradient(ellipse 80% 70% at 50% 0%, #000 40%, transparent 100%);
 }
 .ld-glow-blue { box-shadow: 0 0 0 1px rgba(37,99,235,.25), 0 20px 60px -20px rgba(37,99,235,.45); }
-.ld-glass { background: rgba(11,18,32,.72); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); border: 1px solid rgba(255,255,255,.08); }
+.ld-glass { background: rgba(15,30,63,.82); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); border: 1px solid rgba(255,255,255,.08); }
 .ld-card-dark { background: linear-gradient(160deg, rgba(255,255,255,.05), rgba(255,255,255,.015)); border: 1px solid rgba(255,255,255,.08); }
 .ld-card-dark:hover { border-color: rgba(96,165,250,.4); }
 .ld-ring { position: relative; }
