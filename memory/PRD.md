@@ -208,3 +208,8 @@ credito avviene con consenso esplicito, valutazione trasparente e tutela garanti
 - P2: Sistema referral, nurturing automatizzato, sub-domande militare (corpo) e CIG date complete.
 - P2: Caricamento loghi brand utente.
 - P2: Export CSV / reportistica, drag-and-drop pipeline.
+
+## 2026-06 — Hero interattivo + motion
+- Hero: pannello immagine sostituito da **HeroSimulator** (slider importo/durata, profilo, rata animata, badge fluttuanti); blob colorati animati, particelle, reveal a cascata, sottolineatura disegnata su "60 secondi", KPI a card con gradiente.
+- Chat: avatar con mascotte brand (MASCOT) al posto dell'icona Bot.
+- CookieBanner: card bianca con barra gradiente blu, pill buttons, griglia preferenze.

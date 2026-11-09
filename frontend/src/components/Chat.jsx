@@ -1,6 +1,7 @@
 import { useState, useRef, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Send, Loader2, Bot, ShieldCheck } from "lucide-react";
+import { Send, Loader2, ShieldCheck } from "lucide-react";
+import { MASCOT } from "@/lib/brand";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { startChat, sendChatMessage } from "@/lib/api";
@@ -9,8 +10,8 @@ import DOMPurify from "dompurify";
 import ResultScreen from "@/components/ResultScreen";
 
 const Avatar = () => (
-  <div className="shrink-0 h-9 w-9 rounded-xl bg-gradient-to-br from-blue-600 to-sky-500 flex items-center justify-center shadow-[0_6px_20px_-6px_rgba(37,99,235,.8)]">
-    <Bot className="h-5 w-5 text-white" />
+  <div className="shrink-0 h-9 w-9 rounded-xl bg-gradient-to-br from-blue-600 to-sky-500 p-[2px] shadow-[0_6px_20px_-6px_rgba(37,99,235,.8)]" data-testid="chat-avatar">
+    <img src={MASCOT} alt="" className="h-full w-full rounded-[10px] object-cover bg-white" />
   </div>
 );
 

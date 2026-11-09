@@ -2,15 +2,15 @@ import { useState, useRef, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
 import {
-  ShieldCheck, Zap, Scale, Users2, ArrowRight, CheckCircle2,
-  Lock, TrendingUp, Building2, LayoutDashboard, Mail, Phone, Sparkles, Landmark, Fingerprint,
+  Zap, Scale, Users2, ArrowRight, CheckCircle2,
+  Lock, TrendingUp, Building2, LayoutDashboard, Mail, Phone, Landmark, Fingerprint,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import Chat from "@/components/Chat";
+import HeroSimulator from "@/components/HeroSimulator";
 import { LOGO } from "@/lib/brand";
 import { getPublicSettings } from "@/lib/api";
 
-const HERO = "https://images.unsplash.com/photo-1515703944563-dbcfbf121b3d?crop=entropy&cs=srgb&fm=jpg&q=85&w=1600";
 const MEETING = "https://images.unsplash.com/photo-1551135049-8a33b5883817?crop=entropy&cs=srgb&fm=jpg&q=80&w=1200";
 
 const DEFAULT_LANDING = {
@@ -25,6 +25,7 @@ const DEFAULT_LANDING = {
   contatto_email: "", contatto_telefono: "",
 };
 
+const REVEAL = { hidden: { opacity: 0, y: 24 }, show: { opacity: 1, y: 0, transition: { duration: 0.7, ease: [0.22, 1, 0.36, 1] } } };
 const fade = (d = 0) => ({ initial: { opacity: 0, y: 22 }, whileInView: { opacity: 1, y: 0 }, viewport: { once: true, margin: "-60px" }, transition: { duration: 0.6, delay: d, ease: [0.22, 1, 0.36, 1] } });
 
 const STEPS = [
@@ -71,56 +72,58 @@ export default function Home() {
       {/* Hero */}
       <section className="relative overflow-hidden">
         <div className="absolute inset-0 ld-grid-light" />
-        <div className="absolute -top-40 left-1/2 -translate-x-1/2 h-[520px] w-[900px] rounded-full bg-blue-400/20 blur-[140px]" />
-        <div className="absolute top-40 right-[-10%] h-[360px] w-[360px] rounded-full bg-sky-300/25 blur-[120px]" />
+        <motion.div className="absolute -top-40 left-1/3 h-[520px] w-[720px] rounded-full bg-blue-500/25 blur-[140px]"
+          animate={{ x: [0, 60, 0], y: [0, 30, 0] }} transition={{ duration: 18, repeat: Infinity, ease: "easeInOut" }} />
+        <motion.div className="absolute top-32 right-[-10%] h-[420px] w-[420px] rounded-full bg-sky-400/30 blur-[120px]"
+          animate={{ x: [0, -50, 0], y: [0, 40, 0] }} transition={{ duration: 14, repeat: Infinity, ease: "easeInOut" }} />
+        <motion.div className="absolute bottom-0 left-[-5%] h-[360px] w-[360px] rounded-full bg-indigo-400/20 blur-[120px]"
+          animate={{ x: [0, 40, 0], y: [0, -40, 0] }} transition={{ duration: 16, repeat: Infinity, ease: "easeInOut" }} />
+        <div className="absolute inset-0 pointer-events-none" aria-hidden>
+          {[["12%", "18%", 0], ["28%", "72%", 1.2], ["58%", "8%", 2.1], ["80%", "60%", 0.6], ["45%", "90%", 1.7]].map(([t, l, d], i) => (
+            <motion.span key={i} className="absolute h-2 w-2 rounded-full bg-blue-500/60 shadow-[0_0_14px_3px_rgba(59,130,246,.45)]"
+              style={{ top: t, left: l }} animate={{ y: [0, -22, 0], opacity: [0.3, 1, 0.3] }}
+              transition={{ duration: 5 + i, repeat: Infinity, delay: d, ease: "easeInOut" }} />
+          ))}
+        </div>
         <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-16 pb-14 sm:pt-24 sm:pb-24 grid lg:grid-cols-12 gap-10 lg:gap-8 items-center">
-          <motion.div initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }} className="lg:col-span-7">
-            <div className="inline-flex items-center gap-2 rounded-full border border-blue-200 bg-blue-50 px-4 py-1.5 mb-7">
-              <ShieldCheck className="h-4 w-4 text-blue-700" />
+          <motion.div initial="hidden" animate="show" variants={{ show: { transition: { staggerChildren: 0.12 } } }} className="lg:col-span-7">
+            <motion.div variants={REVEAL} className="inline-flex items-center gap-2 rounded-full border border-blue-200 bg-white/80 backdrop-blur px-4 py-1.5 mb-7 shadow-sm">
+              <span className="relative flex h-2.5 w-2.5"><span className="absolute inline-flex h-full w-full rounded-full bg-blue-500 opacity-75 animate-ping" /><span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-blue-600" /></span>
               <span className="text-xs font-semibold tracking-wide text-blue-800" data-testid="hero-badge">{L.badge}</span>
-            </div>
-            <h1 data-testid="hero-title" className="font-display text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-slate-900 leading-[1.04]">
-              {L.titolo} <span className="font-serif-accent italic font-normal text-blue-gradient">{L.titolo_evidenziato}</span> {L.titolo_coda}
-            </h1>
-            <p data-testid="hero-subtitle" className="text-base sm:text-lg text-slate-600 mt-7 max-w-xl leading-relaxed">{L.sottotitolo}</p>
-            <div className="flex flex-col sm:flex-row sm:items-center gap-4 mt-9">
+            </motion.div>
+            <motion.h1 variants={REVEAL} data-testid="hero-title" className="font-display text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-slate-900 leading-[1.04]">
+              {L.titolo} <span className="relative inline-block font-serif-accent italic font-normal text-blue-gradient">
+                {L.titolo_evidenziato}
+                <motion.svg viewBox="0 0 200 12" className="absolute -bottom-1 left-0 w-full h-3 text-sky-400" fill="none">
+                  <motion.path d="M2 9 C 50 2, 150 2, 198 8" stroke="currentColor" strokeWidth="3" strokeLinecap="round"
+                    initial={{ pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ duration: 0.9, delay: 0.7 }} />
+                </motion.svg>
+              </span> {L.titolo_coda}
+            </motion.h1>
+            <motion.p variants={REVEAL} data-testid="hero-subtitle" className="text-base sm:text-lg text-slate-600 mt-7 max-w-xl leading-relaxed">{L.sottotitolo}</motion.p>
+            <motion.div variants={REVEAL} className="flex flex-col sm:flex-row sm:items-center gap-4 mt-9">
               <Button data-testid="hero-cta-button" size="lg" onClick={scrollToQuiz}
-                className="rounded-full bg-blue-700 hover:bg-blue-600 text-white text-base px-8 h-14 gap-2 font-bold shadow-[0_16px_40px_-12px_rgba(29,78,216,.7)] transition-transform hover:-translate-y-0.5">
-                {L.cta} <ArrowRight className="h-5 w-5" />
+                className="group relative overflow-hidden rounded-full bg-blue-700 hover:bg-blue-600 text-white text-base px-8 h-14 gap-2 font-bold shadow-[0_16px_40px_-12px_rgba(29,78,216,.7)] transition-transform hover:-translate-y-0.5">
+                <span className="absolute inset-0 -translate-x-full group-hover:translate-x-full transition-transform duration-700 bg-gradient-to-r from-transparent via-white/25 to-transparent" />
+                {L.cta} <ArrowRight className="h-5 w-5 transition-transform group-hover:translate-x-1" />
               </Button>
               <div className="flex items-center gap-2 text-slate-600 text-sm">
                 <CheckCircle2 className="h-5 w-5 text-blue-600" /> {L.cta_nota}
               </div>
-            </div>
-            <div className="mt-12 grid grid-cols-3 gap-4 max-w-md">
-              {[["20%", "rata massima sul netto"], ["120", "mesi di durata"], ["< 24h", "richiamo consulente"]].map(([v, l]) => (
-                <div key={l} className="border-l-2 border-blue-200 pl-3">
-                  <div className="font-mono font-bold text-xl sm:text-2xl text-slate-900 tracking-tight">{v}</div>
-                  <div className="text-[11px] uppercase tracking-wider text-slate-500 mt-0.5 leading-tight">{l}</div>
-                </div>
+            </motion.div>
+            <motion.div variants={REVEAL} className="mt-12 grid grid-cols-3 gap-3 max-w-lg">
+              {[["20%", "rata massima sul netto", "from-blue-600 to-blue-800"], ["120", "mesi di durata", "from-sky-400 to-blue-600"], ["< 24h", "richiamo consulente", "from-indigo-500 to-blue-700"]].map(([v, l, g], i) => (
+                <motion.div key={l} whileHover={{ y: -4 }} className="relative rounded-2xl bg-white border border-blue-100 p-3.5 shadow-[0_10px_30px_-18px_rgba(29,78,216,.6)] overflow-hidden">
+                  <div className={`absolute inset-x-0 top-0 h-1 bg-gradient-to-r ${g}`} />
+                  <div className={`font-display font-extrabold text-xl sm:text-2xl tracking-tight bg-gradient-to-r ${g} bg-clip-text text-transparent`}>{v}</div>
+                  <div className="text-[10px] sm:text-[11px] uppercase tracking-wider text-slate-500 mt-1 leading-tight">{l}</div>
+                </motion.div>
               ))}
-            </div>
+            </motion.div>
           </motion.div>
 
-          <motion.div initial={{ opacity: 0, x: 30 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.8, delay: 0.15 }} className="lg:col-span-5 relative">
-            <div className="relative rounded-3xl overflow-hidden ld-ring-blue ld-shadow-blue aspect-[4/5] sm:aspect-[5/6] max-h-[520px] w-full">
-              <img src={HERO} alt="" className="absolute inset-0 w-full h-full object-cover" />
-              <div className="absolute inset-0 bg-gradient-to-t from-[#0B1220] via-[#0B1220]/50 to-transparent" />
-              <div className="absolute bottom-0 left-0 right-0 p-6 space-y-3">
-                <div className="ld-glass rounded-2xl p-4 flex items-center gap-3 ld-float">
-                  <div className="h-10 w-10 rounded-xl bg-blue-500/25 text-sky-200 flex items-center justify-center"><Sparkles className="h-5 w-5" /></div>
-                  <div className="min-w-0">
-                    <div className="text-[11px] font-mono uppercase tracking-widest text-slate-400">Esito in tempo reale</div>
-                    <div className="font-display font-semibold text-white truncate">Qualificato · rata max 340 €/mese</div>
-                  </div>
-                </div>
-                <div className="flex gap-2 flex-wrap">
-                  {["Consenso GDPR", "Consulenti OAM", "Scoring spiegabile"].map((t) => (
-                    <span key={t} className="text-[11px] font-medium px-2.5 py-1 rounded-full bg-white/5 border border-white/10 text-slate-300">{t}</span>
-                  ))}
-                </div>
-              </div>
-            </div>
+          <motion.div initial={{ opacity: 0, x: 30 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.8, delay: 0.15 }} className="lg:col-span-5 relative mt-6 lg:mt-0">
+            <HeroSimulator onStart={scrollToQuiz} />
           </motion.div>
         </div>
       </section>
