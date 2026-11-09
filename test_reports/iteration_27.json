@@ -1,0 +1,38 @@
+{
+  "summary": "FRONTEND-only regression of the neobank light redesign. Home, /prestito, /cookie-policy and /login have no horizontal overflow at 1920x800 or 390x844 (scrollWidth == clientWidth everywhere). No JS or page errors. The only console errors are the expected 401s from GET /api/auth/me on public pages. The hero simulator works on desktop and mobile: profilo-pensionato > importo-20000 > durata-120 gives a rata of 237 €/mese, back and reset work, and the CTA scrolls to the chat, where the first assistant bubble reads 'Perfetto, ho già registrato: importo richiesto 20.000 €, durata 120 mesi, profilo Pensionato...'. Clicking a chat option continues the flow. Testimonials: the card is visible and next/prev change the review and return to it. Cookie banner: Personalizza > Statistici switch > Salva stores analytics:true, marketing:false (Necessari is disabled). Solo necessari stores false/false and Accetta tutti stores true/true; the banner closes each time. Full login (Gabriele Fiore + pyotp TOTP) reaches /dashboard with no errors. The Pipeline tab shows 7 stages and 5 cards, and the lead-detail-drawer opens. The CRM stays navy (#0A1736). One regression was found: the sticky header no longer sticks. There are also a few low-contrast secondary texts.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "Home sticky header", "issue": "REGRESSION: the header (sticky top-0) scrolls away with the page and is no longer sticky (at scrollY 2000, header top = -2000). Root cause: the new wrapper '<div className=\"min-h-screen bg-white ... overflow-x-hidden\">' at Home.jsx:61. overflow-x:hidden turns the wrapper into a scroll container, which breaks position:sticky. Fix: replace overflow-x-hidden with overflow-x-clip (or move overflow-hidden to the individual sections, which already have it).", "selector": "header (Home.jsx:63)", "priority": "MEDIUM"}
+    ],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Contrast < 4.5:1 (text-slate-400 #94A3B8 on white/glass, about 2.5:1)", "issues": [
+        "Home stats labels 'RATA MASSIMA SUL NETTO', 'MESI DI DURATA', 'RICHIAMO CONSULENTE' (11px): 2.56:1",
+        "Simulator: step counter '1 / 3' (12px), 'Stima indicativa · TAEG 7.5%' (11px), dashed box 'Fino a 75.000 € in base al reddito', and the arrow '→' (slate-300, 1.48:1)",
+        "Home footer 'Dati trattati nel rispetto del GDPR UE 2016/679' (11px): 2.55:1",
+        "Login footer 'Leadders · CRM protetto con autenticazione a due fattori · GDPR' (11px uppercase): 2.45:1",
+        "Suggestion: use slate-500 (#64748B, 4.76:1) or slate-600 for these texts"
+      ]},
+      {"screen": "Text on glass that passes", "issues": ["The main texts on nb-glass (slate-900/slate-500), the chat chips, the bubbles, the testimonial card and the white on nb-btn (#2563EB, about 5.2:1) are all OK. The 1.0 values reported by the script for the white button texts are false positives caused by the gradient background."]},
+      {"screen": "Cookie banner on /prestito (dark QuintoSubito hero)", "issues": ["The nb-glass banner over the dark hero turns greyish: text-slate-500 on the blended grey glass has reduced legibility. Consider a more opaque background (bg-white/95) for the banner."]},
+      {"screen": "Chat when the daily limit is hit (429)", "issues": ["When /api/chat/start returns 429, the chat body stays completely empty. The only feedback is a toast at the top, which is no longer visible once the CTA has scrolled the page to the chat. Show the error message inside the chat box."]}
+    ]
+  },
+  "test_report_links": [],
+  "action_items": [
+    "Home.jsx:61: replace overflow-x-hidden with overflow-x-clip so the sticky header works again",
+    "Raise the slate-400/300 secondary texts (stats labels, simulator counter/TAEG/dashed box/arrow, Home and Login footers) to slate-500 or darker",
+    "Optional: show the 429 error inside the chat box; make the cookie banner more opaque on dark pages (/prestito)"
+  ],
+  "critical_code_review_comments": [
+    "GET /api/auth/me is called on public pages (Home, /login, /cookie-policy) and produces 401 'Failed to load resource' console errors on every load. Harmless, but noisy. Skip the call when there is no session hint, or treat it silently.",
+    "Every Home load triggers chat/start and consumes the per-IP daily quota (max_sessioni_ip_giorno=8). During testing the limit was hit twice within a few page loads. Consider starting the session lazily (on scroll into view or on first interaction) to avoid burning quota and creating empty sessions."
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "N/A", "frontend": "95% (1 regression: sticky header; minor contrast)"},
+  "seed_data_creation": "None. db.usage_daily was cleared twice (3 docs each time) because the chat returned 429. A few chat sessions were created by the test (Pensionato/20000/120, one option 'Liquidità extra'), so there may be partial or empty chat sessions in the DB.",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Login: Gabriele Fiore / Mantide3, TOTP secret in db.users(name_key='gabriele fiore').totp_secret; pyotp works inside browser_automation. Every Home load consumes a chat/start: clear db.usage_daily when a 429 appears. Set localStorage leadders_cookie_consent to skip the banner. Check the sticky header with: scrollTo(0,2000) then header.getBoundingClientRect().top should be 0."
+}

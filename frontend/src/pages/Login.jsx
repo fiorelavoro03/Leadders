@@ -149,7 +149,7 @@ export default function Login() {
           </p>
           {step ? <CodeStep step={step} onBack={() => setStep(null)} /> : <CredentialsStep onNext={setStep} />}
         </div>
-        <p className="text-center text-[11px] uppercase tracking-[0.18em] text-slate-400 mt-6">
+        <p className="text-center text-[11px] uppercase tracking-[0.18em] text-slate-500 mt-6">
           Leadders · CRM protetto con autenticazione a due fattori · GDPR UE 2016/679
         </p>
       </motion.div>

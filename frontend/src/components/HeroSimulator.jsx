@@ -70,7 +70,7 @@ export default function HeroSimulator({ onStart }) {
             <button onClick={back} data-testid="hero-sim-back" aria-label="Indietro" className="h-8 w-8 rounded-md border border-slate-200 text-slate-500 hover:text-slate-900 hover:border-slate-400 flex items-center justify-center transition-colors"><ChevronLeft className="h-4 w-4" /></button>
           )}
           <h3 className="font-display font-semibold text-xl text-slate-900 tracking-tight" data-testid="hero-sim-title">{STEP_TITLE[step]}</h3>
-          <span className="ml-auto text-xs text-slate-400 tabular-nums">{step < 3 ? `${step + 1} / 3` : ""}</span>
+          <span className="ml-auto text-xs text-slate-500 tabular-nums">{step < 3 ? `${step + 1} / 3` : ""}</span>
         </div>
       </div>
 
@@ -82,7 +82,7 @@ export default function HeroSimulator({ onStart }) {
                 <Opt key={p.k} testid={`hero-sim-profilo-${p.k.toLowerCase().replace(/\s+/g, "-")}`} onClick={() => { setProfilo(p.k); setStep(1); }} className="px-4 py-3.5 flex items-center gap-4">
                   <p.icon className="h-5 w-5 text-slate-400 group-hover:text-blue-700 transition-colors" strokeWidth={1.75} />
                   <span className="flex-1"><span className="block text-[15px] font-medium text-slate-900">{p.k}</span><span className="block text-xs text-slate-500 font-light">{p.hint}</span></span>
-                  <span className="text-slate-300 group-hover:text-blue-700 transition-colors">→</span>
+                  <span className="text-slate-500 group-hover:text-blue-700 transition-colors">→</span>
                 </Opt>
               ))}
             </motion.div>
@@ -96,7 +96,7 @@ export default function HeroSimulator({ onStart }) {
                     <span className="font-display font-semibold text-lg text-slate-900 tabular-nums">{v.toLocaleString("it-IT")} €</span>
                   </Opt>
                 ))}
-                <div className="rounded-lg border border-dashed border-slate-200 py-4 px-3 text-center text-xs text-slate-400 font-light flex items-center justify-center">Fino a 75.000 € in base al reddito</div>
+                <div className="rounded-lg border border-dashed border-slate-200 py-4 px-3 text-center text-xs text-slate-500 font-light flex items-center justify-center">Fino a 75.000 € in base al reddito</div>
               </div>
             </motion.div>
           )}
@@ -132,7 +132,7 @@ export default function HeroSimulator({ onStart }) {
               </button>
               <div className="mt-3 flex items-center justify-between">
                 <button onClick={reset} data-testid="hero-sim-reset" className="text-xs text-slate-500 hover:text-slate-900 underline underline-offset-2">Ricomincia</button>
-                <p className="text-[11px] text-slate-400">Stima indicativa · TAEG {(TAEG * 100).toFixed(1)}%</p>
+                <p className="text-[11px] text-slate-500">Stima indicativa · TAEG {(TAEG * 100).toFixed(1)}%</p>
               </div>
             </motion.div>
           )}

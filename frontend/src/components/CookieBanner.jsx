@@ -36,7 +36,7 @@ export default function CookieBanner() {
     <div data-testid="cookie-banner" role="dialog" aria-label="Preferenze cookie"
       className="fixed inset-x-0 bottom-0 z-[100] p-3 sm:p-5">
       <motion.div initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4, ease: "easeOut" }}
-        className="max-w-3xl mx-auto rounded-xl nb-glass text-slate-900">
+        className="max-w-3xl mx-auto rounded-xl nb-glass !bg-white/95 text-slate-900">
         <div className="p-5 sm:p-6">
           <div className="flex items-start gap-4">
             <div className="h-10 w-10 rounded-lg border border-slate-200 text-blue-700 flex items-center justify-center shrink-0">

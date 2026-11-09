@@ -58,7 +58,7 @@ export default function Home() {
   const startFromSimulator = (data) => { setPrefill(data); setChatKey((k) => k + 1); scrollToQuiz(); };
 
   return (
-    <div className="min-h-screen bg-white text-slate-900 antialiased overflow-x-hidden">
+    <div className="min-h-screen bg-white text-slate-900 antialiased [overflow-x:clip]">
       {/* Nav */}
       <header className="sticky top-0 z-50 bg-white/75 backdrop-blur-xl border-b border-slate-200/80">
         <div className="max-w-6xl mx-auto px-5 sm:px-8 h-16 flex items-center justify-between">
@@ -96,7 +96,7 @@ export default function Home() {
             <motion.dl variants={REVEAL} className="mt-14 grid grid-cols-3 divide-x divide-slate-200 border-y border-slate-200">
               {[["20%", "Rata massima sul netto"], ["120", "Mesi di durata"], ["< 24h", "Richiamo consulente"]].map(([v, l]) => (
                 <div key={l} className="py-5 pl-5 first:pl-0">
-                  <dt className="text-[11px] uppercase tracking-wider text-slate-400 font-medium">{l}</dt>
+                  <dt className="text-[11px] uppercase tracking-wider text-slate-500 font-medium">{l}</dt>
                   <dd className="font-display font-semibold text-2xl sm:text-3xl tracking-tight text-slate-900 mt-1 tabular-nums">{v}</dd>
                 </div>
               ))}

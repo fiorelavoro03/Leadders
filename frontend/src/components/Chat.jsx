@@ -67,7 +67,9 @@ export default function Chat({ assistantName = "Assistente Leadders", source = "
         setMessages([{ id: crypto.randomUUID(), role: "assistant", content: data.message }]);
         setOptions(data.options || []);
       } catch (e) {
-        toast.error(e?.response?.data?.detail || "Impossibile avviare l'assistente");
+        const msg = e?.response?.data?.detail || "Impossibile avviare l'assistente";
+        toast.error(msg);
+        setMessages([{ id: crypto.randomUUID(), role: "assistant", content: msg }]);
       } finally {
         setLoading(false);
       }
@@ -173,7 +175,7 @@ export default function Chat({ assistantName = "Assistente Leadders", source = "
               {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
             </Button>
           </div>
-          <p className="text-[11px] text-slate-400 mt-2 text-center">
+          <p className="text-[11px] text-slate-500 mt-2 text-center">
             Dati trattati nel rispetto del GDPR UE 2016/679
           </p>
         </div>
