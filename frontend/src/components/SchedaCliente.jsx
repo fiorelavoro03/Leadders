@@ -37,6 +37,14 @@ export default function SchedaCliente({ lead }) {
   const isPens = cat === "pensionato";
   const isPub = ["pubblico", "ministeriale", "militare", "para-pubblico"].includes(cat);
   const titolo = isPens ? "Pensionato" : isPub ? "Ministeriale / Pubblico" : "Privato";
+  if (lead.parziale) {
+    return (
+      <div data-testid="scheda-cliente" className="rounded-lg bg-[#0F1E3F] border border-amber-400/30 p-4 text-sm text-slate-300">
+        <div className="text-xs font-bold uppercase text-amber-300 flex items-center gap-1 mb-1"><ClipboardCheck className="h-3.5 w-3.5" /> Lead parziale · chat interrotta</div>
+        Il cliente ha lasciato solo il numero: richiamalo per completare la verifica. Scheda non disponibile.
+      </div>
+    );
+  }
   let n = 0; const next = () => ++n;
 
   return (

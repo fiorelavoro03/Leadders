@@ -706,9 +706,7 @@ async def _finalize(session, history, meta=None):
         "anno_nascita": ana.get("data_nascita", ""),
     }
 
-    lead_id = str(uuid.uuid4())
-
-    # GDPR: registro consenso tracciato e immutabile
+    lead_id = session.get("lead_id") or str(uuid.uuid4())
     consenso = bool(structured.get("consenso_gdpr"))
     gdpr_consent = None
     if consenso:
@@ -742,7 +740,13 @@ async def _finalize(session, history, meta=None):
         "history": [{"ts": now_iso(), "action": f"Lead da agente AI → {result['pipeline_stage']}"}],
         "transcript": history,
     }
-    await db.leads.insert_one(dict(lead))
+    partial_id = session.get("lead_id")
+    if partial_id and await db.leads.find_one({"id": partial_id, "parziale": True}, {"_id": 1}):
+        lead["id"] = partial_id
+        lead["history"].insert(0, {"ts": now_iso(), "action": "Lead parziale completato dal cliente"})
+        await db.leads.replace_one({"id": partial_id}, dict(lead))
+    else:
+        await db.leads.insert_one(dict(lead))
     try:
         await reminders.create_for_lead(db, lead)
     except Exception as e:
@@ -815,7 +819,7 @@ async def chat_contatto(payload: ContattoParziale, request: Request):
     if session.get("completed"):
         return {"ok": True, "lead_id": session.get("lead_id")}
     tel = notifications.normalize_phone(payload.telefono)
-    if not tel:
+    if not tel or not re.fullmatch(r"\+39\s?3\d{8,9}", tel) and not re.fullmatch(r"\+\d{8,15}", tel):
         raise HTTPException(status_code=400, detail="Numero non valido")
     nome = payload.nome.strip() or "Contatto da recuperare"
     now = now_iso()
@@ -937,7 +941,7 @@ async def chat_message(payload: ChatMessage, request: Request):
     else:
         upd = {"history": history, "updated_at": now_iso()}
         if not session.get("contatto_parziale"):
-            m = re.search(r"(?:\+39\s?)?3\d{2}[\s.-]?\d{6,7}\b", payload.message)
+            m = re.search(r"(?:\+39\s?)?3\d{2}[\s.-]?\d{6,7}\b", payload.text)
             if m:
                 upd["contatto_parziale"] = {"telefono": notifications.normalize_phone(m.group(0)), "nome": ""}
         await db.chat_sessions.update_one({"id": payload.session_id}, {"$set": upd})

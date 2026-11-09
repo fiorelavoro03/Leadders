@@ -11,9 +11,30 @@ from datetime import datetime, timezone, timedelta
 import httpx
 
 import notifications
-import company_data
+import company_data  # noqa: F401  (compat)
+import ipaddress
+import socket
+from urllib.parse import urlparse
 
 logger = logging.getLogger(__name__)
+
+
+def safe_public_url(url: str) -> str:
+    """Guard anti-SSRF per webhook: solo https, host pubblico (no loopback/privati/link-local/metadata)."""
+    url = (url or "").strip()
+    p = urlparse(url)
+    host = (p.hostname or "").lower()
+    if p.scheme != "https" or not host:
+        raise ValueError("Webhook: usa un URL https valido")
+    try:
+        infos = socket.getaddrinfo(host, 443, proto=socket.IPPROTO_TCP)
+    except socket.gaierror:
+        raise ValueError("Webhook: host non risolvibile")
+    for info in infos:
+        ip = ipaddress.ip_address(info[4][0])
+        if ip.is_private or ip.is_loopback or ip.is_link_local or ip.is_reserved or ip.is_multicast or ip.is_unspecified:
+            raise ValueError("Webhook: indirizzo non consentito (rete privata)")
+    return url
 
 
 def _h(v):
@@ -40,7 +61,7 @@ async def send_webhook(cfg, lead, event="lead.completed"):
     url = (cfg.get("url") or "").strip()
     if not cfg.get("attivo") or not url:
         return None
-    company_data._safe_base({"openapi_base_url": url})  # stesso guard anti-SSRF
+    url = safe_public_url(url)
     body = json.dumps(lead_payload(lead, event), ensure_ascii=False).encode()
     ts = str(int(time.time()))
     sig = hmac.new((cfg.get("secret") or "").encode(), f"{ts}.".encode() + body, hashlib.sha256).hexdigest()

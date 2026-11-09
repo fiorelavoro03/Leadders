@@ -8,9 +8,11 @@ const loadScript = (src, onload) => { const s = document.createElement("script")
 
 const initPixels = (t) => {
   if (loaded) return; loaded = true;
-  if (t.meta_pixel_id) {
-    window.fbq = window.fbq || function () { (window.fbq.q = window.fbq.q || []).push(arguments); };
-    window.fbq.loaded = true; window.fbq.version = "2.0"; window.fbq.queue = [];
+    if t.meta_pixel_id) {
+    if (!window.fbq) {
+      const n = (window.fbq = function () { n.callMethod ? n.callMethod.apply(n, arguments) : n.queue.push(arguments); });
+      window._fbq = n; n.push = n; n.loaded = true; n.version = "2.0"; n.queue = [];
+    }
     loadScript("https://connect.facebook.net/en_US/fbevents.js");
     window.fbq("init", t.meta_pixel_id); window.fbq("track", "PageView");
   }

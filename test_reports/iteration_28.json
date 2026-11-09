@@ -1,0 +1,47 @@
+{
+  "summary": "Tested iter-28 features: partial lead (chat/contatto), signed webhook, cron recupero, tracking settings/masking, phone regex in chat, exit-intent RecuperoForm, consent-gated pixels, CRM settings sections and the partial-lead drawer. Found 2 blocking bugs and fixed one: (1) the chat_message regex used payload.message, which does not exist on the model (the field is payload.text). This caused HTTP 500 on EVERY non-final chat message, so the whole chatbot was broken. I fixed it with a one-word change. (2) Not fixed: the webhook URL guard reuses company_data._safe_base, which only allows openapi.it, openapi.com and altravia.com hosts. As a result EVERY real webhook URL (Zapier/Make/CRM/httpbin) is rejected with 'Endpoint InfoCamere non consentito', so the webhook feature cannot be used. The Meta pixel stub also queues into fbq.q instead of fbq.queue, so init and PageView are never processed by fbevents.js. Everything else works: partial lead, dedup, 404/400 handling, cron 401/skipped/errors counted with Twilio missing, run_id idempotency, secret masking/unmasking, public settings exposing only the IDs, the HMAC signature (unit test with a local receiver), the exit-intent form, the recupero-close button, consent gating, and settings persistence.",
+  "backend_issues": {
+    "critical": [
+      {"endpoint": "POST /api/chat/message", "issue": "AttributeError: 'ChatMessage' object has no attribute 'message' (server.py ~l.940, regex on payload.message). Every non-final chat message returned 500. FIXED by testing agent -> payload.text. Re-verified: 200 + session.contatto_parziale.telefono='+393391234567'.", "priority": "CRITICAL"},
+      {"endpoint": "PUT /api/settings (webhook.url) + outbound.send_webhook", "issue": "The webhook URL is validated with company_data._safe_base, which only allows openapi.it, openapi.com and altravia.com. https://httpbin.org/post, Zapier, Make and every other CRM URL are rejected with 400 'Endpoint InfoCamere non consentito'. The webhook feature (and settings/test-webhook) cannot be used. Needs a dedicated SSRF guard: https only, resolve DNS and reject private/loopback/link-local/metadata IPs, allow any public host.", "priority": "HIGH"}
+    ],
+    "minor": [
+      {"endpoint": "_finalize (chat completion)", "issue": "If the session already has a partial lead (session.lead_id from chat/contatto), completion inserts a NEW lead and overwrites session.lead_id. The partial 'incompleto' lead stays orphaned and duplicates the completed one. Should upgrade/merge the partial lead, or mark it superseded."},
+      {"endpoint": "POST /api/chat/contatto", "issue": "Phone validation is weak. normalize_phone accepts any digits, e.g. '123456' -> '+123456'. Only inputs with no digits at all give 400. Consider validating the Italian mobile format (3xx, 9-10 digits) or E.164 length."},
+      {"endpoint": "POST /api/chat/contatto", "issue": "importo parsing uses fullmatch '\\d[\\d.]{3,}', so the quick-reply answers ('10-15 mila') never match and importo_desiderato is almost always None."},
+      {"endpoint": "outbound.recupero_abbandonati", "issue": "Sends a WhatsApp/SMS to numbers typed in chat (regex capture) without any recorded marketing/contact consent. This is a GDPR risk. Also, on failure the session gets recupero_inviato with an error, so it is never retried (acceptable but undocumented)."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "Tracking.jsx initPixels (Meta)", "issue": "The fbq stub pushes to fbq.q and never uses callMethod. fbevents.js processes fbq.queue, which is set to []. Verified in the browser after consent: q=2 (init+PageView), queue=0. So the Meta pixel is never initialized and PageView/Lead/Contact browser events are lost. Use the official snippet: n.callMethod ? n.callMethod.apply(n, arguments) : n.queue.push(arguments).", "selector": "window.fbq", "priority": "HIGH"}
+    ],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Lead detail drawer (partial lead)", "issues": ["The partial lead shows 'Scheda cliente · PRIVATO' and green-check 'No' for Finanziamenti/Invalidità/CRIF even though no data was collected. It should show n.d. for partial leads.", "The Lead list Esito column is empty for 'incompleto' leads (no badge)."]},
+      {"screen": "Home chat", "issues": ["The cookie banner overlaps the chat input area until the user accepts or rejects (existing behaviour)."]}
+    ]
+  },
+  "test_report_links": ["/app/backend/tests/test_iter28_outbound.py", "/app/backend/tests/manual_iter28_tracking_toggle.py", "/app/test_reports/pytest/iter28.xml"],
+  "action_items": [
+    "Replace the webhook URL guard (site_settings.save + outbound.send_webhook) with a generic public-https SSRF guard (block private/loopback IPs after DNS resolution) instead of company_data._safe_base.",
+    "Fix the Meta pixel stub in Tracking.jsx so it uses the official fbq snippet (queue + callMethod).",
+    "_finalize: reuse/upgrade the existing partial lead (session.lead_id) instead of creating a duplicate.",
+    "Tighten phone validation in chat/contatto.",
+    "Keep the fix in server.py chat_message (payload.text) and add a regression test (tests/test_iter28_outbound.py::test_chat_message_phone_regex)."
+  ],
+  "critical_code_review_comments": [
+    "server.py is 1149 lines. Split the chat, cron and settings routes into modules.",
+    "The regex typo shipped with no test covering chat/message. Any change in the chat path needs a smoke test.",
+    "Tracking.initPixels sets loaded=true even when all IDs are empty, so IDs added later only apply after a page reload (minor).",
+    "settings/test-webhook uses the saved URL, not the unsaved form value. The UI should say 'save first' or send the current values."
+  ],
+  "updated_files": ["/app/backend/server.py (payload.message -> payload.text in chat_message)", "/app/backend/tests/test_iter28_outbound.py", "/app/backend/tests/manual_iter28_tracking_toggle.py"],
+  "success_rate": {"backend": "90% (9/10 tests; the failure is the webhook public URL rejection)", "frontend": "85% (exit intent, close, consent gating and settings OK; Meta pixel queue broken)"},
+  "test_credentials": "Admin Gabriele Fiore / Mantide3 + TOTP from db.users.totp_secret",
+  "seed_data_creation": "Created TEST_ partial leads and chat sessions. Leads were deleted by id. Settings webhook/recupero/tracking were restored to their original values. db.usage_daily was cleared twice (per instructions) and the backend restarted once to reset the rate limits. The 'Test Recupero' lead belongs to the main agent and was not touched.",
+  "retest_needed": true,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "Run: cd /app/backend/tests && python -m pytest test_iter28_outbound.py -n 0 -v. The test needs a fresh db.usage_daily (the chat/start IP cap gives 429) and at most 5 chat/contatto calls per 5 min per IP. test_webhook_public_url_accepted is expected to fail until the SSRF guard is fixed. The HMAC signature is verified in-process with company_data._safe_base monkeypatched. To verify the Meta pixel fix, check window.fbq.queue gets processed (fbq.q should not be used).",
+  "rca of the issue": "chat_message 500: the ChatMessage model field is 'text', but the new regex code read payload.message, so every non-final turn raised AttributeError. Webhook rejection: send_webhook and settings.save reuse the InfoCamere host allowlist (openapi.it etc.) as the 'SSRF guard', which blocks any real webhook host. Meta pixel: a custom stub writes to .q while fbevents.js consumes .queue via callMethod."
+}

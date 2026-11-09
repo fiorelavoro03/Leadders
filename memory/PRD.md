@@ -248,3 +248,11 @@ credito avviene con consenso esplicito, valutazione trasparente e tutela garanti
 - SEC-003: DELETE /api/leads/{id} ora require_admin.
 - Hardening: header HSTS, X-Frame-Options DENY, nosniff, Referrer-Policy, Permissions-Policy nel middleware.
 - Non fatto (accettato/low): cf-connecting-ip fidato (ingress Cloudflare); enrollment TOTP al primo login.
+
+## 2026-06 — Automazione follow-up (iteration_28)
+- outbound.py: webhook firmato HMAC (X-Leadders-Signature), SMS consulente, CAPI Meta/GA4/TikTok (hash SHA-256), dispatch parallelo via asyncio.create_task dopo _finalize e su lead parziale; safe_public_url guard SSRF (https + IP pubblico).
+- Lead parziale: POST /api/chat/contatto (exit intent/inattività, RecuperoForm.jsx) + regex cellulare in chat_message → session.contatto_parziale; _finalize fonde il lead parziale (stesso id) quando la chat viene completata.
+- Cron /api/cron/recupero ogni 10 min (crons.yml) → WhatsApp/SMS recupero (settings.recupero, richiede Twilio).
+- Tracking.jsx: pixel caricati solo con consenso marketing; eventi Lead/Contact con event_id dedup CAPI. Settings sezioni Webhook/Recupero/Tracking.
+- Agent A2b: chiede cellulare subito dopo importo.
+- Bug fix da testing: payload.text (non .message); guard webhook non più openapi-only; fbq snippet ufficiale; validazione telefono; badge "Da richiamare" e scheda parziale.

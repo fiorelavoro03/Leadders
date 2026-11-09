@@ -32,8 +32,9 @@ const ESITO_BADGE = {
   consolidamento: "bg-blue-100 text-blue-800 border-blue-300",
   "ad-agio": "bg-amber-100 text-amber-800 border-amber-300",
   ko: "bg-rose-100 text-rose-800 border-rose-300",
+  incompleto: "bg-orange-100 text-orange-800 border-orange-300",
 };
-const ESITO_LABEL = { qualificato: "Qualificato", consolidamento: "Consolidamento", "ad-agio": "Incubatore", ko: "Non Fattibile" };
+const ESITO_LABEL = { qualificato: "Qualificato", consolidamento: "Consolidamento", "ad-agio": "Incubatore", ko: "Non Fattibile", incompleto: "Da richiamare" };
 
 export default function Dashboard() {
   const { user, signOut } = useAuth();

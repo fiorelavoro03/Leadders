@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="4" skipped="0" tests="10" time="5.002" timestamp="2026-11-09T22:17:23.657928+00:00" hostname="agent-env-ad80e7f4-2091-4651-8ba3-1202e0cd74c4"><testcase classname="tests.test_iter28_outbound.TestContatto" name="test_partial_lead_created" time="1.155" /><testcase classname="tests.test_iter28_outbound.TestContatto" name="test_invalid_phone_and_missing_session" time="0.103"><failure message="AssertionError: {&quot;detail&quot;:&quot;Hai raggiunto il numero massimo di verifiche per oggi. Riprova domani.&quot;}&#10;assert 429 == 200&#10; +  where 429 = &lt;Response [429]&gt;.status_code">test_iter28_outbound.py:90: in test_invalid_phone_and_missing_session
+    sid = start_session()
+          ^^^^^^^^^^^^^^^
+test_iter28_outbound.py:60: in start_session
+    assert r.status_code == 200, r.text
+E   AssertionError: {"detail":"Hai raggiunto il numero massimo di verifiche per oggi. Riprova domani."}
+E   assert 429 == 200
+E    +  where 429 = &lt;Response [429]&gt;.status_code</failure></testcase><testcase classname="tests.test_iter28_outbound.TestSettings" name="test_public_tracking_only_ids" time="0.299" /><testcase classname="tests.test_iter28_outbound.TestSettings" name="test_webhook_url_localhost_rejected" time="0.082" /><testcase classname="tests.test_iter28_outbound.TestSettings" name="test_webhook_public_url_accepted" time="0.046"><failure message="AssertionError: {&quot;detail&quot;:&quot;Endpoint InfoCamere non consentito: usa un indirizzo https di openapi.it&quot;}&#10;assert 400 == 200&#10; +  where 400 = &lt;Response [400]&gt;.status_code">test_iter28_outbound.py:128: in test_webhook_public_url_accepted
+    assert r.status_code == 200, r.text
+E   AssertionError: {"detail":"Endpoint InfoCamere non consentito: usa un indirizzo https di openapi.it"}
+E   assert 400 == 200
+E    +  where 400 = &lt;Response [400]&gt;.status_code</failure></testcase><testcase classname="tests.test_iter28_outbound" name="test_send_webhook_signature_unit" time="0.080" /><testcase classname="tests.test_iter28_outbound.TestCron" name="test_no_token" time="0.228" /><testcase classname="tests.test_iter28_outbound.TestCron" name="test_disabled_skipped" time="2.175" /><testcase classname="tests.test_iter28_outbound.TestCron" name="test_enabled_twilio_missing" time="0.111"><failure message="AssertionError: {&quot;detail&quot;:&quot;Hai raggiunto il numero massimo di verifiche per oggi. Riprova domani.&quot;}&#10;assert 429 == 200&#10; +  where 429 = &lt;Response [429]&gt;.status_code">test_iter28_outbound.py:179: in test_enabled_twilio_missing
+    sid = start_session()
+          ^^^^^^^^^^^^^^^
+test_iter28_outbound.py:60: in start_session
+    assert r.status_code == 200, r.text
+E   AssertionError: {"detail":"Hai raggiunto il numero massimo di verifiche per oggi. Riprova domani."}
+E   assert 429 == 200
+E    +  where 429 = &lt;Response [429]&gt;.status_code</failure></testcase><testcase classname="tests.test_iter28_outbound" name="test_chat_message_phone_regex" time="0.508"><failure message="AssertionError: {&quot;detail&quot;:&quot;Hai raggiunto il numero massimo di verifiche per oggi. Riprova domani.&quot;}&#10;assert 429 == 200&#10; +  where 429 = &lt;Response [429]&gt;.status_code">test_iter28_outbound.py:203: in test_chat_message_phone_regex
+    sid = start_session()
+          ^^^^^^^^^^^^^^^
+test_iter28_outbound.py:60: in start_session
+    assert r.status_code == 200, r.text
+E   AssertionError: {"detail":"Hai raggiunto il numero massimo di verifiche per oggi. Riprova domani."}
+E   assert 429 == 200
+E    +  where 429 = &lt;Response [429]&gt;.status_code</failure></testcase></testsuite></testsuites>
