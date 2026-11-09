@@ -1,0 +1,36 @@
+{
+  "summary": "Tested the 4 new features on backend and frontend. 1 real bug found: the scheda PDF returns 500 for lead Luca Verdi (b39466a1), because its gdpr_consent field is the boolean True instead of a dict. The 4 other leads render a valid PDF. Everything else passed. Hero simulator: 3-tap flow, back and reset all work; rata for 20k/120 months is 237 €/mese; no horizontal overflow at 1920 or 390. Hero CTA scrolls to the chat, remounts it and sends prefill to /chat/start; the first assistant bubble reads 'Perfetto, ho già registrato: importo richiesto 20.000 €, durata 120 mesi, profilo Pensionato'. Chat start without prefill gives the normal greeting; an invalid prefill gives 422. /settings/public returns 5 reviews with nome/ruolo/stelle/testo, and the carousel next/prev buttons work. PDF: 200, application/pdf, starts with %PDF, opens a blob popup from lead-pdf-button. Without auth it returns 401; a missing lead returns 404. Recensioni editor: add, edit name, move down, delete and save all work; /settings/public and the home carousel show the changes. PUT with 31 reviews returns 400 and stars are clamped to 5. Reviews were restored to the 5 defaults afterwards. nav-logo is the customer-assets .webp; /favicon.ico returns 200. canvas-confetti is installed and the frontend compiles; ResultScreen was not reached because that needs a full interview. Regression: test_scoring_golden.py and test_criticita.py pass.",
+  "backend_issues": {
+    "critical": [
+      {"endpoint": "GET /api/leads/{id}/scheda.pdf", "issue": "500 AttributeError in scheda_pdf.py line 129: `(lead.get('gdpr_consent') or {}).get('consenso')` fails when gdpr_consent is the boolean True. This is legacy data on lead b39466a1 (Luca Verdi). The UI shows the toast 'PDF non generato'. Fix: `gc = lead.get('gdpr_consent'); ok = gc is True or (isinstance(gc, dict) and gc.get('consenso'))`. Also guard the other nested `.get()` calls in build() with isinstance(dict) checks (structured.*, rata, simulazione) so that legacy or partial leads never return 500.", "priority": "HIGH"}
+    ],
+    "minor": []
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Home Testimonials header", "issues": ["The header always shows 5 filled stars (`<Stars n={5} />`) even when the average is 4.8. It should use the rounded average.", "The text 'su N recensioni verificate' calls reviews 'verified' even though an admin edits them by hand. Under Italian/EU consumer law (Omnibus directive) a 'verified' claim needs a real verification process; consider removing the word."]},
+      {"screen": "Hero simulator", "issues": ["4-digit rates show as '1503 €/mese' with no separator, because it-IT toLocaleString has minimumGroupingDigits=2. Other amounts show as '20.000 €'. Use `toLocaleString('it-IT', {useGrouping: 'always'})` or Intl.NumberFormat for consistency."]},
+      {"screen": "Impostazioni > Anteprima live della landing", "issues": ["The preview still shows the old dark-hero layout and has no hero simulator (carried over from iteration_24)."]}
+    ]
+  },
+  "test_report_links": ["/app/backend/tests/test_iter25_features.py", "/app/test_reports/pytest/iter25.xml"],
+  "action_items": [
+    "Fix scheda_pdf.build so that gdpr_consent can be a bool, and make nested dict access defensive. Lead b39466a1 currently returns 500.",
+    "Optional: testimonials header stars should use the average; drop or reword the 'verificate' claim.",
+    "Optional: consistent thousands separator in the hero simulator rata."
+  ],
+  "critical_code_review_comments": [
+    "scheda_pdf.build assumes every nested field is a dict. Any legacy or partial lead (gdpr_consent bool, structured.* set to None or a string) causes a 500. Wrap it with isinstance checks, or wrap build() in try/except in the endpoint and return 422 with a clear message.",
+    "openLeadPdf uses window.open(url, '_blank', 'noopener'). Popup blockers may block it after the await. A fallback that downloads through an <a download> element would be more robust.",
+    "Recensioni save validates count and lengths; stelle uses int(r.get('stelle') or 5), so a non-numeric string like 'abc' raises ValueError, which becomes 400 'invalid literal' (acceptable)."
+  ],
+  "updated_files": ["/app/backend/tests/test_iter25_features.py"],
+  "success_rate": {"backend": "93% (15/16, the only failure is the PDF 500 on 1 lead)", "frontend": "100% of the flows tested (the PDF error toast for the bad lead is the same backend bug)"},
+  "seed_data_creation": "None. Reviews were edited with TEST_ names and then restored to the 5 defaults (site_settings.DEFAULTS), so they are now persisted in db.settings. db.usage_daily was cleared before the chat tests, as the briefing allowed. A few chat_sessions were started (prefill and normal) and not completed.",
+  "retest_needed": true,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Run `pytest backend/tests/test_iter25_features.py`. Do not pass -p no:xdist, because pytest.ini uses xdist. Lead b39466a1 (Luca Verdi, gdpr_consent=True as a bool) reproduces the PDF 500. UI login: Gabriele Fiore / Mantide3 plus TOTP from db.users.totp_secret. The IP limit is currently 8 per day.",
+  "rca of the issue": "Repro: GET /api/leads/b39466a1-4305-499d-8cc0-0305724ada56/scheda.pdf with admin auth returns 500. Backend log: scheda_pdf.py:129 AttributeError 'bool' object has no attribute 'get'. Cause: older leads stored gdpr_consent as a boolean, while newer ones store a dict (server.py around line 703). The PDF builder handles only the dict shape. Mitigation: type-check gdpr_consent, or normalise it in serialize()."
+}

@@ -218,3 +218,11 @@ credito avviene con consenso esplicito, valutazione trasparente e tutela garanti
 - Testimonials.jsx: carousel auto-slide con stelle sotto "Come funziona".
 - Chat avatar: blink + nod mentre l'assistente scrive (prop typing).
 - POST /api/chat/start accetta `prefill {importo, durata_mesi, profilo}`: il saluto riepiloga i dati e la history contiene un messaggio utente così il bot non li richiede. Home rimonta Chat (key) al click sulla CTA del simulatore.
+
+## 2026-06 — Logo, PDF, Recensioni, Confetti, Wizard hero
+- Logo: utente ha RIFIUTATO il logo SVG generato → ripristinato il webp originale (LOGO in brand.js). Non riproporre.
+- GET /api/leads/{id}/scheda.pdf (reportlab, scheda_pdf.py) + bottone lead-pdf-button nel drawer.
+- settings.recensioni {attive, lista[]} editabile da Impostazioni (RecensioniEditor), esposto in /settings/public, Testimonials legge da lì. Max 30.
+- ResultScreen: canvas-confetti + CountUp se esito qualificato.
+- HeroSimulator riscritto a wizard 3 tocchi (profilo→importo→durata→rata), senza slider (utente non gradiva).
+- iteration_25: tutto pass, fix gdpr_consent booleano nel PDF.

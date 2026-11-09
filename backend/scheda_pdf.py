@@ -125,8 +125,10 @@ def build(lead: dict) -> bytes:
         ("Note consulente", lead.get("note_consulente")),
     ]))
 
+    gc = lead.get("gdpr_consent")
+    consenso = lead.get("consenso_gdpr") or gc is True or (isinstance(gc, dict) and gc.get("consenso"))
     el += [Spacer(1, 12), Paragraph(
-        f"Consenso GDPR: {'acquisito' if lead.get('consenso_gdpr') or (lead.get('gdpr_consent') or {}).get('consenso') else 'non registrato'}. "
+        f"Consenso GDPR: {'acquisito' if consenso else 'non registrato'}. "
         "Documento riservato, generato dal CRM Leadders a supporto dell'istruttoria presso l'istituto erogante. "
         "Dati dichiarati dal cliente in fase di pre-qualificazione: da verificare con documentazione.", SMALL)]
     doc.build(el)
