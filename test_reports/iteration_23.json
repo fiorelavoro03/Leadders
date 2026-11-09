@@ -1,0 +1,31 @@
+{
+  "summary": "Frontend-only regression test of the Leadders visual redesign, on desktop 1920x800/1080 and mobile 390x844. Everything requested passes. (1) Public pages /, /prestito, /login and /cookie-policy: scrollWidth equals the viewport (1920 and 390), with 0 overflowing elements outside overflow containers. All required data-testids are present. hero-cta-button scrolls to the chat (scrollY 0 to 1293). /prestito uses the Outfit font and the terracotta CTA scrolls to the chat. On /login the label is slate-400, the input has white text on #020617, and the 'Continua' button is emerald rgb(16,185,129) with dark text. (2) The cookie banner appears on first visit and 'Accetta tutti' removes it. Clicking chat-option-0 made exactly 1 /api/chat/message call (plus chat/start). The bot reply 'Quale importo ti servirebbe?' arrived in about 2s and the progress bar went from 0% to 9%. Bubble contrast: user bubble is dark #020617 text on emerald, assistant bubble is #F1F5F9 text on slate-800/90. (3) CRM: UI login with TOTP works. The page shows 'Buongiorno, Gabriele.' and the 4 KPIs (5 / 100% / 87.500 € / 5). The active tab pill is emerald and all 8 tabs click and load their panels. Pipeline has 7 columns. A card click opens lead-detail-drawer with scheda-cliente. Drag and drop to 'Contattato' sends PATCH 200 and the card moves; it was then dragged back, and stage counts are restored to [4,0,0,0,0,1,0]. Impostazioni shows simulazioni-panel. (4) Mobile dashboard: compact header (icon-only actions), the tab list scrolls horizontally (scrollWidth 717 > 390, overflow-x auto), and no tab has page overflow. (5) Console: 0 JS errors or pageerrors. The only messages are expected 401s from /api/auth/me on public pages when not logged in.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Headings using Plus Jakarta Sans with tracking-tight (font-display)", "issues": ["Word spaces visually collapse in some headings in screenshots, e.g. 'Parla con il nostro assistente' looks like 'Parla conil…', the Pipeline column 'In delibera' looks like 'Indelibera', and 'Buongiorno, Gabriele' shows an odd gap before the comma. Consider tracking-normal or a slight word-spacing on .font-display."]},
+      {"screen": "Dashboard > Impostazioni", "issues": ["Not aligned with the new emerald design system: 'Genera simulazioni' is violet, 'Salva' is sky-blue, and the LandingPreview (live landing preview) still renders the old blue/light landing instead of the new obsidian/emerald one (about 16 sky/violet/blue/indigo class usages remain in components)."]},
+      {"screen": "Home hero image (bento right)", "issues": ["The photo is very dark and low-detail on the obsidian background, so it reads almost as a black block. Consider a brighter image or a lighter overlay."]},
+      {"screen": "Mobile chat (390px)", "issues": ["The chat message list auto-scrolls so the first assistant bubble and avatar are cut off under the progress bar at first render. This is cosmetic only."]},
+      {"screen": "Greeting", "issues": ["'Buongiorno' is hardcoded and shown at any hour. Optionally use Buon pomeriggio / Buonasera."]}
+    ]
+  },
+  "test_report_links": [],
+  "action_items": [
+    "Optional: fix word-spacing/tracking on .font-display headings (Plus Jakarta Sans)",
+    "Optional: restyle SettingsPanel/SimulazioniPanel buttons to emerald and update LandingPreview to the new dark landing look",
+    "Optional: brighten the hero image"
+  ],
+  "critical_code_review_comments": [
+    "Dashboard.jsx line 142: the greeting is always 'Buongiorno' with no time-of-day logic.",
+    "The /api/auth/me 401 on every public page creates console 'Failed to load resource' noise. It is harmless, but the auth check could be skipped on public routes."
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "N/A (not requested)", "frontend": "100% of requested checks"},
+  "seed_data_creation": "None. 1 chat session was created by the chip test (2 LLM-related calls: start + 1 message), and the interview was not completed. Lead 70d432e8 (and 85e8a448, through the Playwright drag_to artifact) were moved to Contattato and back to Nuovo, so their history now has extra 'Stage:' entries. I raised the per-IP limit max_sessioni_ip_giorno to 50 temporarily and restored it to 8.",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Use UI login with an in-script TOTP (HMAC-SHA1) from db.users.totp_secret for Gabriele Fiore. Do not use Playwright locator.drag_to on the pipeline: it scrolls the page between measuring and mousedown and drags the wrong (next) card. Use page.mouse down/move(steps)/up with viewport height 1080 after scrollTo(0,300). Raise the per-IP chat limit with backend/tests/manual_set_ip_limit.py 50 before chat tests and restore it with 8 afterwards."
+}

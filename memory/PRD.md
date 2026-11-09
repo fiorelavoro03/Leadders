@@ -188,6 +188,12 @@ credito avviene con consenso esplicito, valutazione trasparente e tutela garanti
   pannello "Simulazioni clienti" in Impostazioni (admin): Genera N (1-150, in background, ASGI in-process sul bot reale),
   stato con polling, Elimina simulazioni. Endpoint /api/admin/simulazioni GET/POST/DELETE. Test iteration_21.
 
+## Implemented (2026-11-09) — Redesign visivo (design_guidelines.json)
+- Sistema: DM Sans body, Plus Jakarta display, Instrument Serif accenti, JetBrains Mono metriche; classi `ld-*` (obsidian, grid,
+  glass, ring, shadow) e `crm-*` (canvas #07090E, surface, kpi). Landing Home riscritta (hero bento, steps, visione, footer),
+  Chat widget dark emerald, ResultScreen dark, Login glass, Dashboard "command center" (saluto, KPI, tabs pill, kanban),
+  QuintoSubito terracotta/navy + Outfit. Test iteration_23 (frontend regressione).
+
 ## Backlog / Prossimi passi (P0/P1/P2)
 - Utente: inserire API key Tavily (app.tavily.com, gratuita) per attivare la ricerca web reale.
 - P1: Vista "Oggi", attività/follow-up per lead, email al consulente a nuovo lead, drag&drop pipeline, nurturing KO.
