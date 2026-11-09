@@ -95,7 +95,7 @@ export default function Chat({ assistantName = "Assistente Leadders", source = "
         setLoading(false);
       }
     })();
-  }, [source]);
+  }, [source]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight, behavior: "smooth" });
