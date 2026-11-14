@@ -266,3 +266,7 @@ credito avviene con consenso esplicito, valutazione trasparente e tutela garanti
 ## 2026-06 — Performance pass + alert push consulenti
 - App.js: route lazy (Home/Dashboard/Login/Acchiappo/CookiePolicy/AuthCallback) con Suspense; RootPage lazy. Font Google via <link preload/stylesheet media=print onload> non bloccante (rimosso @import da index.css). Immagini unsplash ridotte (w=1000/1200, auto=format) e loading=lazy.
 - LeadAlerts.jsx (header CRM): polling 20s /api/leads?limit=5 → toast con "Chiama", beep, Notification API browser se tab in background (permesso richiesto dal bottone "Alert lead"). list_leads accetta limit.
+
+## 2026-06 — CRM Light Mode (Command Center)
+- Dashboard non più .dark: canvas #F8FAFC, superfici bianche con bordo rgba(15,41,74,.08) e ombra 0 4px 20px -2px; testi #090D16 / #475569; raggio 16px (12px interni); tab a pulsanti con hover/active scale; KPI tabular-nums; badge tinte soft (…-50/…-700). Sostituzioni token su Dashboard, LeadDetail, SettingsPanel, Criticita, Today, Simulazioni, Users, SchedaCliente, OutcomeDialog, TierBadge, RecensioniEditor, LeadAlerts, ProtectedRoute, ChangePasswordDialog, LandingPreview.
+- iteration_30: fix RemindersPanel light, logo header senza invert, CriticitaPanel amber-900, hover tab, bottoni bg-accent text-white, LandingPreview chiara.

@@ -115,14 +115,14 @@ export default function Dashboard() {
         <header className="sticky top-0 z-40 bg-white/85 backdrop-blur-xl border-b border-[rgba(15,41,74,0.08)]">
           <div className="max-w-[1600px] mx-auto px-3 sm:px-6 lg:px-8 h-14 sm:h-16 flex items-center justify-between gap-2">
             <div className="flex items-center gap-3 min-w-0">
-              <img src={LOGO} alt="Leadders" className="h-7 sm:h-8 w-auto brightness-0 invert" />
+              <img src={LOGO} alt="Leadders" className="h-7 sm:h-8 w-auto" />
               <span className="hidden md:flex items-center gap-2 text-[11px] font-mono uppercase tracking-[0.2em] text-[#475569] border-l border-[rgba(15,41,74,0.08)] pl-3 whitespace-nowrap">
                 <span className="h-1.5 w-1.5 rounded-full bg-sky-400 shadow-[0_0_10px_2px_rgba(56,189,248,.6)]" /> Command center
               </span>
             </div>
             <div className="flex items-center gap-0.5 sm:gap-2 shrink-0">
               <span className="hidden lg:inline-flex items-center gap-2 text-sm text-[#334155] mr-2 px-3 py-1 rounded-full bg-slate-50 border border-[rgba(15,41,74,0.08)]">
-                <span className="h-6 w-6 rounded-full bg-gradient-to-br from-blue-500 to-sky-400 text-[#090D16] text-[11px] font-bold flex items-center justify-center">{(user?.name || user?.email || "?").slice(0, 1).toUpperCase()}</span>
+                <span className="h-6 w-6 rounded-full bg-gradient-to-br from-blue-500 to-sky-400 text-white text-[11px] font-bold flex items-center justify-center">{(user?.name || user?.email || "?").slice(0, 1).toUpperCase()}</span>
                 {user?.name || user?.email}
               </span>
               <ChangePasswordDialog />
@@ -156,7 +156,7 @@ export default function Dashboard() {
 
           <Tabs defaultValue="today">
             <div className="-mx-3 px-3 sm:mx-0 sm:px-0 overflow-x-auto no-scrollbar">
-              <TabsList data-testid="dashboard-tabs" className="crm-surface rounded-2xl p-1.5 w-max min-w-full sm:min-w-0 sm:w-auto justify-start h-12 gap-1 [&>button]:rounded-xl [&>button]:px-5 [&>button]:h-9 [&>button]:text-[#475569] [&>button]:font-medium [&>button]:transition-all [&>button]:duration-150 [&>button:hover]:bg-slate-50 [&>button:hover]:text-white [&>button:active]:scale-[.97] [&>button[data-state=active]]:bg-blue-700 [&>button[data-state=active]]:text-white [&>button[data-state=active]]:shadow-[0_6px_16px_-8px_rgba(29,78,216,.6)]">
+              <TabsList data-testid="dashboard-tabs" className="crm-surface rounded-2xl p-1.5 w-max min-w-full sm:min-w-0 sm:w-auto justify-start h-12 gap-1 [&>button]:rounded-xl [&>button]:px-5 [&>button]:h-9 [&>button]:text-[#475569] [&>button]:font-medium [&>button]:transition-all [&>button]:duration-150 [&>button:hover]:bg-slate-50 [&>button:hover]:text-[#090D16] [&>button:active]:scale-[.97] [&>button[data-state=active]]:bg-blue-700 [&>button[data-state=active]]:text-white [&>button[data-state=active]]:shadow-[0_6px_16px_-8px_rgba(29,78,216,.6)]">
                 <TabsTrigger data-testid="tab-today" value="today">Oggi</TabsTrigger>
                 <TabsTrigger data-testid="tab-pipeline" value="pipeline">Pipeline</TabsTrigger>
                 <TabsTrigger data-testid="tab-criticita" value="criticita" className="gap-1.5">Criticità{stats?.criticita_aperte > 0 && <span data-testid="tab-criticita-count" className="text-[10px] font-bold px-1.5 rounded-full bg-amber-400 text-slate-900">{stats.criticita_aperte}</span>}</TabsTrigger>
@@ -290,7 +290,7 @@ export default function Dashboard() {
                   <span className="text-sm">Registro consensi tracciato e immutabile — {consents.length} record</span>
                 </div>
                 <Button data-testid="export-consents-button" onClick={downloadConsents} size="sm"
-                  className="gap-2 bg-accent hover:bg-accent/90 text-[#090D16]">
+                  className="gap-2 bg-accent hover:bg-accent/90 text-white">
                   <Download className="h-4 w-4" /> Esporta CSV
                 </Button>
               </div>

@@ -277,7 +277,7 @@ export default function LeadDetail({ leadId, onClose, onUpdated, stages }) {
                 <div className="text-xs font-bold uppercase text-[#475569] mb-2">Note consulente</div>
                 <Textarea data-testid="detail-note-input" value={note} onChange={(e) => setNote(e.target.value)}
                   placeholder="Aggiungi note interne..." className="bg-white border-[rgba(15,41,74,0.08)] text-[#090D16] min-h-24" />
-                <Button data-testid="detail-note-save" onClick={saveNote} size="sm" className="mt-2 gap-2 bg-accent hover:bg-accent/90 text-[#090D16]">
+                <Button data-testid="detail-note-save" onClick={saveNote} size="sm" className="mt-2 gap-2 bg-accent hover:bg-accent/90 text-white">
                   <Save className="h-4 w-4" /> Salva nota
                 </Button>
               </div>

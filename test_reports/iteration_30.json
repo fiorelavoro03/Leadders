@@ -1,0 +1,41 @@
+{
+  "summary": "Iter 30 FRONTEND ONLY: CRM light-mode audit. TOTP login OK. All 8 tabs checked at 1920x800 and 390x844 with an automated WCAG contrast scan (contrast < 3:1, text against its effective background). Results: no horizontal overflow on any tab, no console errors in the CRM, and no low-contrast text on Oggi, Lead, GDPR, Impostazioni or Utenti. The Richiami tab (RemindersPanel.jsx) was NOT converted and is still dark-theme, so it is unreadable on white. The CriticitaPanel info box and the lists use text-amber-100 on a light background (contrast 1.06). The header logo is invisible (brightness-0 invert = white on a white header). On hover, tab buttons turn text-white on bg-slate-50. Salva, Salva nuova password, Salva nota and the avatar use dark text (#090D16) on blue. LandingPreview is still dark navy. What works: lead-detail-drawer is white with dark text and readable on mobile with no overflow. lead-pdf-button and the BRONZE tier badge are present. Drag&drop works: the card moved to Contattato with a toast and the change was saved. OutcomeDialog (Erogato and Perso) is white and readable, with the correct lead name. simulazioni-avvia is blue with white text. ChangePasswordDialog is white and readable. Inputs have dark text. Cookie banner 'Solo necessari' hides it. Public site regression: the hero simulator's 3 taps show the rata (182 €/mese), the CTA scrolls to the chat and chat-input is visible.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "RemindersPanel (tab Richiami)", "issue": "Not converted to light mode: names are text-white on #F8FAFC (contrast 1.05). Also affected: the counter span and the Programmato badge (text-slate-300), the 'Sincronizza lead' button (text-slate-200, 1.18), 'Invia ora' (text-slate-300, 1.42), the data_rinnovabilita td (text-slate-300), the thead (bg-[#0F1E3F]), the pending badge (bg-[#15275A]) and hover:bg-[#15275A]. Same at 1920 and 390.", "selector": "[data-testid=reminders-panel], [data-testid=reminders-sync-button], [data-testid^=reminder-row-] .font-medium.text-white, [data-testid^=reminder-send-]  (RemindersPanel.jsx lines 8,38,45,60,77,82,92)", "priority": "HIGH"},
+      {"component": "Dashboard header logo", "issue": "The img has 'brightness-0 invert', which makes the logo white on the white header. The logo is invisible. Remove 'invert' (or use the dark logo).", "selector": "header img[alt=Leadders] (Dashboard.jsx line 118)", "priority": "HIGH"},
+      {"component": "CriticitaPanel", "issue": "The info box uses text-amber-100/90 on bg-amber-400/5 (contrast 1.06). The criticità lists use text-amber-100 on bg-amber-50 (1.07). Use text-amber-800/900.", "selector": "[data-testid=criticita-panel] > div.rounded-xl.bg-amber-400\\/5 (line 101), [data-testid^=criticita-lista-] (line 50)", "priority": "HIGH"},
+      {"component": "Dashboard tabs hover", "issue": "The TabsList class has [&>button:hover]:text-white together with hover:bg-slate-50, so inactive tabs become white on near-white on hover (measured color rgb(255,255,255) on rgb(248,250,252)). Should be hover:text-[#090D16].", "selector": "[data-testid=dashboard-tabs] (Dashboard.jsx line 159)", "priority": "HIGH"},
+      {"component": "Blue buttons with dark text", "issue": "bg-accent buttons have text-[#090D16]. Measured: rgb(9,13,22) on rgb(10,130,235). Should be text-white.", "selector": "[data-testid=settings-save-button] (SettingsPanel.jsx:147), [data-testid=pwd-submit] (ChangePasswordDialog.jsx:50), [data-testid=detail-note-save] (LeadDetail.jsx:280)", "priority": "MEDIUM"},
+      {"component": "Header avatar", "issue": "The initial is text-[#090D16] on a blue-500→sky-400 gradient. Should be text-white.", "selector": "header span.rounded-full.bg-gradient-to-br (Dashboard.jsx:125)", "priority": "LOW"},
+      {"component": "LandingPreview", "issue": "Still dark: bg-[#0F1E3F]/#0b1220 with text-slate-400/300 and a white title. The request expected a light preview. It is readable (light text on dark), but it does not match the light-mode spec or the light public site it previews.", "selector": "[data-testid=landing-preview]", "priority": "MEDIUM"},
+      {"component": "Pipeline empty columns", "issue": "'Vuoto' is #94A3B8 on white (contrast 2.56). Minor; #64748B would pass.", "selector": "[data-testid^=pipeline-stage-] .text-center.text-[#94A3B8]", "priority": "LOW"}
+    ],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Outcome dialog Erogato", "issues": ["outcome-confirm is bg-amber-500 with text-black. Readable (OK), but it doesn't match the other blue/white CTAs."]},
+      {"screen": "Reminders error line", "issues": ["text-rose-400 on #F8FAFC (2.57). Use rose-700."]}
+    ]
+  },
+  "test_report_links": [],
+  "action_items": [
+    "Convert RemindersPanel.jsx to light mode: text-white→text-[#090D16], slate-300/200→#475569, bg-[#0F1E3F]/[#15275A]→bg-slate-50, border-blue-300/15→border-[rgba(15,41,74,0.08)], text-rose-400→text-rose-700",
+    "Dashboard.jsx:118: remove 'brightness-0 invert' from the header logo",
+    "CriticitaPanel.jsx lines 50 and 101: text-amber-100→text-amber-800/900",
+    "Dashboard.jsx:159: [&>button:hover]:text-white → [&>button:hover]:text-[#090D16]",
+    "SettingsPanel.jsx:147, ChangePasswordDialog.jsx:50, LeadDetail.jsx:280: text-[#090D16]→text-white on bg-accent; Dashboard.jsx:125 avatar text-white",
+    "LandingPreview.jsx: decide whether to switch it to the light palette, which the spec expects",
+    "Run a grep for other leftovers: text-white, text-slate-[123]00, bg-[#0, bg-[#1, border-blue-300/15 in components/ (e.g. RemindersPanel)"
+  ],
+  "critical_code_review_comments": [
+    "Converting by token substitution missed RemindersPanel.jsx entirely, and the substitution itself created errors: hover:text-white kept next to hover:bg-slate-50, and text-white→text-[#090D16] applied to blue buttons.",
+    "The KPI icons use #FCD34D and #34D399 on bg-slate-50. The icons are low-contrast (decorative only)."
+  ],
+  "updated_files": ["/app/test_reports/iteration_30.json"],
+  "success_rate": {"backend": "N/A (not requested)", "frontend": "~70% (functional flows 100%; readability fails on Richiami and Criticità, logo, tab hover and 3 blue buttons)"},
+  "seed_data_creation": "Created one TEST_LightUI lead (id e7514e28-8d27-45c6-a3c3-38aacd27e3a0) via chat/start + chat/contatto and moved it Nuovo→Contattato during the DnD test. Deleted it by id afterwards. No other data was modified: the Erogato and Perso dialogs were cancelled.",
+  "retest_needed": true,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Login: the browser env has no pyotp, so compute TOTP with hmac/base64 inside the script. Read the secret from db.users.totp_secret via bash, which also clears login_attempts. chat/start needs the headers X-Requested-With: XMLHttpRequest and a User-Agent of at least 10 characters. Contrast scan: page.evaluate walks the DOM; for each element with its own text it finds the effective background (first ancestor with an opaque bg) and flags contrast < 3. The 2 x 401 console errors on / are the pre-login auth check (expected). Playwright drag_and_drop right after closing the drawer once showed the OutcomeDialog with the wrong lead name; on retest the name was correct (test artifact, not a bug)."
+}

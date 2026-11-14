@@ -144,7 +144,7 @@ export default function SettingsPanel({ isAdmin }) {
       <div className="flex items-center justify-between gap-3">
         <p className="text-sm text-[#475569]">Modifica testi del sito, chatbot, notifiche e integrazioni: le modifiche sono attive subito, senza toccare il codice.</p>
         {isAdmin && (
-          <Button data-testid="settings-save-button" onClick={save} disabled={saving} className="gap-2 bg-accent hover:bg-accent/90 text-[#090D16] shrink-0">
+          <Button data-testid="settings-save-button" onClick={save} disabled={saving} className="gap-2 bg-accent hover:bg-accent/90 text-white shrink-0">
             {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />} Salva
           </Button>
         )}

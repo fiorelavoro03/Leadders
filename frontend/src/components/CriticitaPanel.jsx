@@ -47,7 +47,7 @@ function Card({ c, consulenti, isAdmin, me, onOpen, onChanged }) {
         <Button data-testid={`criticita-open-${c.id}`} size="sm" variant="ghost" onClick={() => onOpen(c.id)} className="text-[#334155] gap-1 shrink-0"><ExternalLink className="h-4 w-4" /><span className="hidden sm:inline">Lead</span></Button>
       </div>
 
-      <ul className="rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-100 space-y-1" data-testid={`criticita-lista-${c.id}`}>
+      <ul className="rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-900 space-y-1" data-testid={`criticita-lista-${c.id}`}>
         {c.criticita.map((k) => <li key={k} className="flex items-start gap-1.5"><AlertTriangle className="h-3.5 w-3.5 mt-0.5 shrink-0 text-amber-700" />{k}</li>)}
         {c.cassa_integrazione && c.cassa_integrazione !== "n.d." && <li className="text-amber-700/80">Cassa integrazione: {c.cassa_integrazione}</li>}
         {c.procedure && !/nessun/i.test(c.procedure) && <li className="text-amber-700/80">Procedure: {c.procedure}</li>}
@@ -98,7 +98,7 @@ export default function CriticitaPanel({ onOpenLead, onChanged }) {
 
   return (
     <div data-testid="criticita-panel" className="space-y-5">
-      <div className="rounded-xl bg-amber-400/5 border border-amber-400/20 p-4 text-sm text-amber-100/90">
+      <div className="rounded-xl bg-amber-50 border border-amber-400/20 p-4 text-sm text-amber-900">
         <div className="font-display font-semibold text-[#090D16] flex items-center gap-2"><Building2 className="h-4 w-4 text-amber-700" /> Criticità aziendali</div>
         Lead la cui azienda presenta problemi (crisi, cassa integrazione, procedure, perdite). Nulla viene scartato: l'amministratore assegna un consulente che verifica la fattibilità e decide.
       </div>

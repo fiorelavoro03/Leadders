@@ -47,7 +47,7 @@ export default function ChangePasswordDialog() {
             onChange={(e) => setNw(e.target.value)} className="bg-white border-[rgba(15,41,74,0.08)] text-[#090D16]" />
           <Input data-testid="pwd-new2" type="password" required minLength={8} placeholder="Ripeti nuova password" value={nw2} autoComplete="new-password"
             onChange={(e) => setNw2(e.target.value)} className="bg-white border-[rgba(15,41,74,0.08)] text-[#090D16]" />
-          <Button data-testid="pwd-submit" type="submit" disabled={busy} className="w-full gap-2 bg-accent hover:bg-accent/90 text-[#090D16]">
+          <Button data-testid="pwd-submit" type="submit" disabled={busy} className="w-full gap-2 bg-accent hover:bg-accent/90 text-white">
             {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <KeyRound className="h-4 w-4" />} Salva nuova password
           </Button>
         </form>
