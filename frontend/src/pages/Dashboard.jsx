@@ -16,6 +16,7 @@ import { TierBadge } from "@/components/TierBadge";
 import OutcomeDialog from "@/components/OutcomeDialog";
 import LeadDetail from "@/components/LeadDetail";
 import SettingsPanel from "@/components/SettingsPanel";
+import LeadAlerts from "@/components/LeadAlerts";
 import SimulazioniPanel from "@/components/SimulazioniPanel";
 import UsersPanel from "@/components/UsersPanel";
 import RemindersPanel from "@/components/RemindersPanel";
@@ -128,6 +129,7 @@ export default function Dashboard() {
               <Button data-testid="back-home-link" asChild variant="ghost" size="sm" className="gap-2 text-slate-300 hover:text-white px-2 sm:px-3">
                 <Link to="/"><ArrowLeft className="h-4 w-4" /><span className="hidden sm:inline">Landing</span></Link>
               </Button>
+              <LeadAlerts onNewLead={(id) => { refresh(); if (id) setSelected(id); }} />
               <Button data-testid="logout-button" onClick={signOut} variant="ghost" size="sm"
                 className="gap-2 text-slate-300 hover:text-white px-2 sm:px-3">
                 <LogOut className="h-4 w-4" /><span className="hidden sm:inline">Esci</span>

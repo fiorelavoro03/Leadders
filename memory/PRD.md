@@ -262,3 +262,7 @@ credito avviene con consenso esplicito, valutazione trasparente e tutela garanti
 - SEC-002: webhook con IP pinnato (_PinnedTransport, SNI/Host preservati), follow_redirects=False.
 - Hardening: page_url solo https, event_id alfanumerico; CAPI tronca UA.
 - Residuo accettato: cf-connecting-ip fidato (origin dietro Cloudflare).
+
+## 2026-06 — Performance pass + alert push consulenti
+- App.js: route lazy (Home/Dashboard/Login/Acchiappo/CookiePolicy/AuthCallback) con Suspense; RootPage lazy. Font Google via <link preload/stylesheet media=print onload> non bloccante (rimosso @import da index.css). Immagini unsplash ridotte (w=1000/1200, auto=format) e loading=lazy.
+- LeadAlerts.jsx (header CRM): polling 20s /api/leads?limit=5 → toast con "Chiama", beep, Notification API browser se tab in background (permesso richiesto dal bottone "Alert lead"). list_leads accetta limit.

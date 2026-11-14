@@ -959,13 +959,13 @@ async def chat_message(payload: ChatMessage, request: Request):
 
 # ---------- Lead CRUD ----------
 @api_router.get("/leads")
-async def list_leads(esito: Optional[str] = None, stage: Optional[str] = None, current=Depends(get_current_user)):
+async def list_leads(esito: Optional[str] = None, stage: Optional[str] = None, limit: int = 2000, current=Depends(get_current_user)):
     query: Dict[str, Any] = {}
     if esito:
         query["esito_algoritmo"] = esito
     if stage:
         query["pipeline_stage"] = stage
-    docs = await db.leads.find(query).sort("created_at", -1).to_list(2000)
+    docs = await db.leads.find(query).sort("created_at", -1).to_list(max(1, min(limit, 2000)))
     return [serialize(d) for d in docs]
 
 

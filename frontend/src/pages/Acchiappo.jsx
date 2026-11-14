@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import Chat from "@/components/Chat";
 import { getPublicSettings } from "@/lib/api";
 
-const HERO = "https://images.unsplash.com/photo-1556745757-8d76bdb6984b?crop=entropy&cs=srgb&fm=jpg&q=85&w=1600";
+const HERO = "https://images.unsplash.com/photo-1556745757-8d76bdb6984b?crop=entropy&cs=srgb&fm=jpg&q=60&w=1200&auto=format";
 
 const DEFAULT = {
   nome_brand: "QuintoSubito", badge: "Verifica gratuita in 2 minuti",
@@ -60,7 +60,7 @@ export default function Acchiappo() {
 
       <section className="relative overflow-hidden">
         <div className="absolute inset-0 bg-[#0E1B2E]" />
-        <img src={HERO} alt="" className="absolute inset-0 w-full h-full object-cover opacity-30" />
+        <img src={HERO} alt="" loading="lazy" decoding="async" className="absolute inset-0 w-full h-full object-cover opacity-30" />
         <div className="absolute inset-0 bg-gradient-to-r from-[#0E1B2E] via-[#0E1B2E]/85 to-[#0E1B2E]/40" />
         <div className="relative max-w-6xl mx-auto px-4 sm:px-6 py-20 sm:py-28 grid lg:grid-cols-5 gap-10 items-center">
           <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6 }} className="lg:col-span-3">

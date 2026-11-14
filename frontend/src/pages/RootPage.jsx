@@ -1,6 +1,6 @@
-import { useEffect, useState } from "react";
-import Home from "@/pages/Home";
-import Acchiappo from "@/pages/Acchiappo";
+import { useEffect, useState, lazy } from "react";
+const Home = lazy(() => import("@/pages/Home"));
+const Acchiappo = lazy(() => import("@/pages/Acchiappo"));
 import { getPublicSettings } from "@/lib/api";
 
 const host = () => window.location.hostname.replace(/^www\./, "").toLowerCase();

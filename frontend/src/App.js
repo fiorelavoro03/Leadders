@@ -1,17 +1,25 @@
 import "@/App.css";
+import { lazy, Suspense } from "react";
 import { BrowserRouter, Routes, Route, useLocation } from "react-router-dom";
 import { Toaster } from "@/components/ui/sonner";
 import { AuthProvider } from "@/lib/auth";
 import ProtectedRoute from "@/components/ProtectedRoute";
-import AuthCallback from "@/components/AuthCallback";
-import Home from "@/pages/Home";
-import RootPage from "@/pages/RootPage";
-import Dashboard from "@/pages/Dashboard";
-import Login from "@/pages/Login";
-import Acchiappo from "@/pages/Acchiappo";
-import CookiePolicy from "@/pages/CookiePolicy";
 import CookieBanner from "@/components/CookieBanner";
 import Tracking from "@/components/Tracking";
+import RootPage from "@/pages/RootPage";
+
+const Home = lazy(() => import("@/pages/Home"));
+const Dashboard = lazy(() => import("@/pages/Dashboard"));
+const Login = lazy(() => import("@/pages/Login"));
+const Acchiappo = lazy(() => import("@/pages/Acchiappo"));
+const CookiePolicy = lazy(() => import("@/pages/CookiePolicy"));
+const AuthCallback = lazy(() => import("@/components/AuthCallback"));
+
+const Fallback = () => (
+  <div className="min-h-screen bg-white flex items-center justify-center" aria-busy="true">
+    <div className="h-6 w-6 rounded-full border-2 border-slate-200 border-t-blue-700 animate-spin" />
+  </div>
+);
 
 function AppRouter() {
   const location = useLocation();
@@ -33,7 +41,9 @@ function App() {
     <div className="App">
       <BrowserRouter>
         <AuthProvider>
-          <AppRouter />
+          <Suspense fallback={<Fallback />}>
+            <AppRouter />
+          </Suspense>
           <CookieBanner />
           <Tracking />
         </AuthProvider>
