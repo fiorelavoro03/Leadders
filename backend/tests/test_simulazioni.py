@@ -1,5 +1,4 @@
 """Simulazioni clienti (admin): GET/POST/DELETE /api/admin/simulazioni. Max n=2 (costo LLM)."""
-import os
 import time
 from datetime import datetime, timezone, timedelta
 import pytest

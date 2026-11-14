@@ -36,7 +36,7 @@ export default function CookiePolicy() {
               </thead>
               <tbody>
                 {ROWS.map((r) => (
-                  <tr key={r[0]} className="border-t border-border">{r.map((c, i) => <td key={i} className="px-4 py-3 align-top">{c}</td>)}</tr>
+                  <tr key={r[0]} className="border-t border-border">{r.map((c, i) => <td key={`${r[0]}-${i}`} className="px-4 py-3 align-top">{c}</td>)}</tr>
                 ))}
               </tbody>
             </table>

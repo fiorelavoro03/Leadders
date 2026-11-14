@@ -2,14 +2,13 @@
 import os
 import sys
 import uuid
-import time
 from datetime import datetime, timezone, timedelta
 import pytest
 import requests
 
 sys.path.insert(0, "/app/backend/tests")
 from backend_test import (  # noqa: E402
-    API, ADMIN_NAME, ADMIN_PASSWORD, ADMIN_EMAIL, full_login,
+    API, ADMIN_NAME, ADMIN_PASSWORD, full_login,
 )
 from pymongo import MongoClient  # noqa: E402
 

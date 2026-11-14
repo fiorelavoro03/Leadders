@@ -1,5 +1,5 @@
 # Manual LLM driver: verifies SYSTEM_PROMPT question flow (privato / pensionato / off-topic). Costly: run on demand.
-import os, sys, json, time, re, requests
+import os, sys, json, time, requests
 sys.path.insert(0, os.path.dirname(__file__))
 BASE = os.environ["REACT_APP_BACKEND_URL"].rstrip("/")
 API = f"{BASE}/api"

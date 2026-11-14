@@ -2,7 +2,6 @@
 import os
 import sys
 import time
-import subprocess
 import requests
 import pytest
 
@@ -35,8 +34,6 @@ def test_new_lead_email_notification(auth_sess):
     assert r.status_code == 200
     assert r.json()["notifiche"]["email_consulente"] == "delivered@resend.dev"
 
-    # Mark log timestamp
-    log_mark = f"__TEST_MARK_{int(time.time())}__"
     # Clear/mark log by appending nothing — we just read the file size now
     try:
         log_offset = os.path.getsize("/var/log/supervisor/backend.err.log")

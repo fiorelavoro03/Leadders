@@ -9,8 +9,8 @@ import time
 import asyncio
 import logging
 from pathlib import Path
-from pydantic import BaseModel, Field, ConfigDict
-from typing import List, Optional, Any, Dict
+from pydantic import BaseModel, Field
+from typing import Optional, Any, Dict
 import uuid
 from datetime import datetime, timezone, timedelta
 import jwt as pyjwt

@@ -46,8 +46,8 @@ export function AuthProvider({ children }) {
   const signOut = useCallback(async () => {
     try {
       await logoutApi();
-    } catch (err) {
-      console.warn("Logout server non riuscito (sessione già scaduta?)", err?.response?.status);
+    } catch {
+      // sessione già scaduta lato server: lo stato locale viene comunque azzerato
     }
     setUser(false);
   }, []);

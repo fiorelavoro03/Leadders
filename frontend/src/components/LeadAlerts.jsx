@@ -12,7 +12,9 @@ const beep = () => {
     const o = ctx.createOscillator(); const g = ctx.createGain();
     o.connect(g); g.connect(ctx.destination); o.frequency.value = 880; g.gain.value = 0.05;
     o.start(); o.stop(ctx.currentTime + 0.15);
-  } catch { /* audio non disponibile */ }
+  } catch (err) {
+    if (process.env.NODE_ENV !== "production") console.debug("beep skipped", err);
+  }
 };
 
 export default function LeadAlerts({ onNewLead }) {
@@ -41,7 +43,10 @@ export default function LeadAlerts({ onNewLead }) {
           onNewLead?.();
         }
         if (newest) lastRef.current = newest;
-      } catch { /* polling silenzioso */ }
+      } catch (err) {
+        if (err?.response?.status === 401) return; // sessione scaduta: ProtectedRoute gestisce il redirect
+        if (process.env.NODE_ENV !== "production") console.debug("lead polling", err);
+      }
       timer = setTimeout(tick, POLL_MS);
     };
     tick();

@@ -270,3 +270,6 @@ credito avviene con consenso esplicito, valutazione trasparente e tutela garanti
 ## 2026-06 — CRM Light Mode (Command Center)
 - Dashboard non più .dark: canvas #F8FAFC, superfici bianche con bordo rgba(15,41,74,.08) e ombra 0 4px 20px -2px; testi #090D16 / #475569; raggio 16px (12px interni); tab a pulsanti con hover/active scale; KPI tabular-nums; badge tinte soft (…-50/…-700). Sostituzioni token su Dashboard, LeadDetail, SettingsPanel, Criticita, Today, Simulazioni, Users, SchedaCliente, OutcomeDialog, TierBadge, RecensioniEditor, LeadAlerts, ProtectedRoute, ChangePasswordDialog, LandingPreview.
 - iteration_30: fix RemindersPanel light, logo header senza invert, CriticitaPanel amber-900, hover tab, bottoni bg-accent text-white, LandingPreview chiara.
+
+## 2026-06 — Code quality pass
+- scheda_pdf.build() scomposto in _header/_rows_*/_footer. Ruff F401/F841 puliti. Keys stabili (RecensioniEditor _k uuid, Testimonials, CookiePolicy). console.warn rimosso; catch vuoti ora loggano in dev e gestiscono 401. Hook deps: ESLint del progetto (CI build) non segnala exhaustive-deps; segnalazioni esterne erano setter/import stabili. localStorage usato solo per preferenze non sensibili (consenso cookie, toggle alert) — accettato.

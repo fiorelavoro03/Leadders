@@ -37,7 +37,9 @@ export const trackLead = (eventId, value, esito) => {
     window.fbq?.("track", "Lead", { currency: "EUR", value: value || 0, status: esito }, { eventID: eventId });
     window.gtag?.("event", "generate_lead", { currency: "EUR", value: value || 0, transaction_id: eventId });
     window.ttq?.track("SubmitForm", { currency: "EUR", value: value || 0, event_id: eventId });
-  } catch { /* pixel non caricato */ }
+  } catch (err) {
+    if (process.env.NODE_ENV !== "production") console.debug("trackLead skipped", err);
+  }
 };
 
 export const trackContact = (eventId) => {
@@ -45,7 +47,9 @@ export const trackContact = (eventId) => {
     window.fbq?.("track", "Contact", {}, { eventID: eventId });
     window.gtag?.("event", "contact", { transaction_id: eventId });
     window.ttq?.track("Contact", { event_id: eventId });
-  } catch { /* pixel non caricato */ }
+  } catch (err) {
+    if (process.env.NODE_ENV !== "production") console.debug("trackContact skipped", err);
+  }
 };
 
 export default function Tracking() {

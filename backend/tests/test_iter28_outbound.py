@@ -3,7 +3,6 @@ import asyncio
 import hashlib
 import hmac
 import json
-import os
 import sys
 import threading
 import time
@@ -134,7 +133,7 @@ class TestSettings:
 # ---------- webhook signature (unit, in-process with local receiver) ----------
 def test_send_webhook_signature_unit(monkeypatch):
     sys.path.insert(0, "/app/backend")
-    import outbound, company_data
+    import outbound
     got = {}
 
     class H(BaseHTTPRequestHandler):

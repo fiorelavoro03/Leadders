@@ -4,7 +4,7 @@ import { Star, ChevronLeft, ChevronRight } from "lucide-react";
 
 const Stars = ({ n }) => (
   <div className="flex gap-0.5" aria-label={`${n} stelle`}>
-    {[0, 1, 2, 3, 4].map((i) => <Star key={i} className={`h-3.5 w-3.5 ${i < n ? "fill-blue-700 text-blue-700" : "text-slate-300"}`} />)}
+    {["s1", "s2", "s3", "s4", "s5"].map((id, i) => <Star key={id} className={`h-3.5 w-3.5 ${i < n ? "fill-blue-700 text-blue-700" : "text-slate-300"}`} />)}
   </div>
 );
 
@@ -59,8 +59,8 @@ export default function Testimonials({ reviews = [] }) {
             </AnimatePresence>
           </div>
           <div className="flex gap-1.5 mt-5">
-            {REVIEWS.map((_, k) => (
-              <button key={k} onClick={() => { setDir(k > i ? 1 : -1); setI(k); }} aria-label={`Recensione ${k + 1}`}
+            {REVIEWS.map((rv, k) => (
+              <button key={`${rv.n}-${k}`} onClick={() => { setDir(k > i ? 1 : -1); setI(k); }} aria-label={`Recensione ${k + 1}`}
                 className={`h-0.5 transition-all duration-300 ${k === i ? "w-8 bg-blue-700" : "w-4 bg-slate-200 hover:bg-slate-400"}`} />
             ))}
           </div>

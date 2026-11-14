@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import { Star, Plus, Trash2, ArrowUp, ArrowDown } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -5,9 +6,13 @@ import { Textarea } from "@/components/ui/textarea";
 import { Switch } from "@/components/ui/switch";
 
 const EMPTY = { nome: "", ruolo: "", stelle: 5, testo: "" };
+const withKeys = (l) => l.map((r) => (r._k ? r : { ...r, _k: crypto.randomUUID() }));
 
 export default function RecensioniEditor({ value, onChange }) {
-  const lista = value?.lista || [];
+  const raw = value?.lista || [];
+  const needsKeys = raw.some((r) => !r._k);
+  useEffect(() => { if (needsKeys) onChange({ ...value, lista: withKeys(raw) }); }, [needsKeys]); // eslint-disable-line react-hooks/exhaustive-deps
+  const lista = raw;
   const set = (lista) => onChange({ ...value, lista });
   const upd = (i, k, v) => set(lista.map((r, j) => (j === i ? { ...r, [k]: v } : r)));
   const move = (i, d) => {
@@ -23,7 +28,7 @@ export default function RecensioniEditor({ value, onChange }) {
         <Switch checked={value?.attive !== false} onCheckedChange={(v) => onChange({ ...value, attive: v })} data-testid="setting-recensioni-attive" />
       </label>
       {lista.map((r, i) => (
-        <div key={i} className="rounded-xl bg-white border border-[rgba(15,41,74,0.08)] p-3 space-y-2" data-testid={`recensione-${i}`}>
+        <div key={r._k || i} className="rounded-xl bg-white border border-[rgba(15,41,74,0.08)] p-3 space-y-2" data-testid={`recensione-${i}`}>
           <div className="flex items-center gap-2">
             <span className="font-mono text-xs text-[#475569] w-6">#{i + 1}</span>
             <div className="flex gap-0.5" data-testid={`recensione-${i}-stelle`}>
@@ -47,7 +52,7 @@ export default function RecensioniEditor({ value, onChange }) {
         </div>
       ))}
       <Button type="button" variant="outline" size="sm" className="gap-2 border-[rgba(15,41,74,0.08)] text-[#090D16] hover:bg-slate-50" disabled={lista.length >= 30}
-        onClick={() => set([...lista, { ...EMPTY }])} data-testid="recensione-add">
+        onClick={() => set([...lista, { ...EMPTY, _k: crypto.randomUUID() }])} data-testid="recensione-add">
         <Plus className="h-4 w-4" /> Aggiungi recensione
       </Button>
     </div>

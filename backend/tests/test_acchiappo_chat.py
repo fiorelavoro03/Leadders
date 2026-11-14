@@ -1,5 +1,5 @@
 # Acchiappo site (/prestito) + interactive chatbot start (quick replies) + settings
-import os, sys, time
+import os, sys
 import pytest
 import requests
 

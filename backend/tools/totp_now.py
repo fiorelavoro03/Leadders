@@ -1,4 +1,4 @@
-import asyncio, os, sys, pyotp
+import asyncio, os, pyotp
 from dotenv import load_dotenv
 load_dotenv("/app/backend/.env")
 from motor.motor_asyncio import AsyncIOMotorClient
