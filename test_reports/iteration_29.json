@@ -1,0 +1,24 @@
+{
+  "summary": "Iter 29: lazy routes + non-blocking fonts, LeadAlerts polling/toast, GET /api/leads?limit. Backend: 15/15 pytest pass (new test_iter29_leads_limit.py + test_scoring_golden + test_criticita). Frontend: /, /prestito, /login, /cookie-policy load at 1920x800 and 390x844 with no white screen and no JS page errors; Suspense spinner is gone after load; Outfit and DM Sans load (document.fonts.check true, body font is 'DM Sans'). Unauthenticated /dashboard redirects to /login. CRM login with TOTP works, lead-alerts-toggle shows in header. In headless the Notification permission is 'denied': clicking the toggle shows the 'Permesso notifiche negato' toast, nothing crashes and the toggle stays off. Simulated lead (chat/start + chat/contatto from a separate session): the 'Nuovo lead: TEST_AlertUI · DA RICHIAMARE' toast with a 'Chiama' action appeared after 15.7s. onNewLead then called refresh (/api/stats and /api/leads), LEAD TOTALI went 8→9, and the next poll did not show the toast again. Regression: hero simulator 3 taps → rata shown, CTA scrolls to the chat (scrollY 0→2215, prefill message correct). Cookie banner accept hides it.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": []
+  },
+  "test_report_links": ["/app/backend/tests/test_iter29_leads_limit.py", "/app/test_reports/pytest/iter29.xml"],
+  "action_items": [],
+  "critical_code_review_comments": [
+    "LeadAlerts: lastRef starts as null, so if the DB has zero leads when the CRM opens, the first lead that arrives will not trigger a toast (only sets the baseline). Edge case: consider initializing lastRef to the current time (new Date().toISOString()) when the first poll returns an empty list.",
+    "LeadAlerts: the polling useEffect depends on [enabled]. Toggling restarts the loop and fires an extra immediate tick. Harmless, but a ref for 'enabled' would avoid the restart.",
+    "LeadAlerts compares created_at with string > comparison. This works only while every created_at is a UTC ISO string in the same format (now_iso). Keep it consistent.",
+    "list_leads: limit<=0 is clamped to 1 (returns 1 item), not an error. Non-integer limit returns 422. Acceptable.",
+    "Console shows expected 401s from /api/auth/me on public pages for anonymous users (noise only)."
+  ],
+  "updated_files": ["/app/backend/tests/test_iter29_leads_limit.py"],
+  "success_rate": {"backend": "100%", "frontend": "100%"},
+  "seed_data_creation": "Created 2 TEST_ partial leads (TEST_Iter29, TEST_AlertUI), both deleted by id. Deleted today's start/contatto keys in db.usage_daily per agent note, because chat/start returned 429.",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "Login via full_login in backend_test.py. The browser automation env has no pymongo/pyotp, so compute TOTP with hmac and read the secret from db.users.totp_secret via bash. chat/start may return 429: clear 'start:*'/'contatto:*' keys in db.usage_daily."
+}
