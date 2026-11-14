@@ -273,3 +273,10 @@ credito avviene con consenso esplicito, valutazione trasparente e tutela garanti
 
 ## 2026-06 — Code quality pass
 - scheda_pdf.build() scomposto in _header/_rows_*/_footer. Ruff F401/F841 puliti. Keys stabili (RecensioniEditor _k uuid, Testimonials, CookiePolicy). console.warn rimosso; catch vuoti ora loggano in dev e gestiscono 401. Hook deps: ESLint del progetto (CI build) non segnala exhaustive-deps; segnalazioni esterne erano setter/import stabili. localStorage usato solo per preferenze non sensibili (consenso cookie, toggle alert) — accettato.
+
+## Code Quality pass (giugno 2026) — testing_agent iteration_31: nessuna issue
+- `scheda_pdf.build()` scomposta in helper (`_header`, `_rows_*`, `_footer`); ruff pulito (F-rules).
+- Chat: `formatMd` verificata (escape + DOMPurify, solo `<strong>`); payload XSS non eseguiti.
+- Key stabili in RecensioniEditor (`_k` solo UI, strippato dal backend) e Testimonials; catch vuoti rimossi in Tracking/LeadAlerts.
+- Backlog qualità (P2): refactor `Chat.jsx`, `LeadDetail.jsx`, `outbound.capi`, `_finalize`, `_notify_new_lead`; revisione mirata hook dependencies (auth, Dashboard, RootPage); type hints backend.
+- Nota test: prima della suite pytest completa azzerare `usage_daily` e riavviare il backend (rate bucket in-memory).
