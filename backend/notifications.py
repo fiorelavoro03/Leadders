@@ -141,8 +141,17 @@ def normalize_phone(raw):
     return "+" + digits
 
 
+def _twilio(cfg, sender_key):
+    """Credenziali: pannello Impostazioni, altrimenti variabili d'ambiente (secret store)."""
+    sid = cfg.get("twilio_sid") or os.environ.get("TWILIO_ACCOUNT_SID", "")
+    token = cfg.get("twilio_token") or os.environ.get("TWILIO_AUTH_TOKEN", "")
+    env_key = "TWILIO_WHATSAPP_FROM" if sender_key == "twilio_whatsapp_from" else "TWILIO_FROM_NUMBER"
+    sender = cfg.get(sender_key) or os.environ.get(env_key, "")
+    return sid, token, sender
+
+
 async def send_sms(cfg, to, body):
-    sid, token, sender = cfg.get("twilio_sid"), cfg.get("twilio_token"), cfg.get("twilio_from")
+    sid, token, sender = _twilio(cfg, "twilio_from")
     if not (sid and token and sender):
         raise ValueError("Twilio non configurato: inserisci SID, Auth Token e numero mittente in Impostazioni")
     phone = normalize_phone(to)
@@ -162,7 +171,7 @@ async def send_sms(cfg, to, body):
 
 
 async def send_whatsapp(cfg, to, body):
-    sid, token, sender = cfg.get("twilio_sid"), cfg.get("twilio_token"), cfg.get("twilio_whatsapp_from")
+    sid, token, sender = _twilio(cfg, "twilio_whatsapp_from")
     if not (sid and token and sender):
         raise ValueError("WhatsApp non configurato: inserisci SID, Auth Token e numero WhatsApp Twilio in Impostazioni")
     phone = normalize_phone(to)

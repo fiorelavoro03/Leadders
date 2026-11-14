@@ -58,7 +58,7 @@ export default function LeadAlerts({ onNewLead }) {
 
   return (
     <button onClick={toggle} data-testid="lead-alerts-toggle" title={enabled ? "Notifiche push attive" : "Attiva notifiche push"}
-      className={`inline-flex items-center gap-1.5 h-8 px-2.5 rounded-md text-xs font-medium border transition-colors ${enabled ? "border-emerald-400/40 text-emerald-300 bg-emerald-500/10" : "border-blue-300/15 text-slate-300 hover:bg-[#15275A]"}`}>
+      className={`inline-flex items-center gap-1.5 h-8 px-2.5 rounded-xl text-xs font-medium border transition-colors ${enabled ? "border-emerald-200 text-emerald-700 bg-emerald-50" : "border-[rgba(15,41,74,0.08)] text-[#334155] hover:bg-slate-50"}`}>
       {enabled ? <Bell className="h-3.5 w-3.5" /> : <BellOff className="h-3.5 w-3.5" />}<span className="hidden sm:inline">{enabled ? "Alert attivi" : "Alert lead"}</span>
     </button>
   );

@@ -5,24 +5,24 @@ const yn = (v) => v === true ? "Sì" : v === false ? "No" : null;
 const txt = (v) => (v === null || v === undefined || v === "" ? null : String(v));
 
 const Val = ({ v, bad }) => {
-  if (v === null || v === undefined) return <span className="text-slate-600 inline-flex items-center gap-1"><Minus className="h-3 w-3" /> n.d.</span>;
+  if (v === null || v === undefined) return <span className="text-[#64748B] inline-flex items-center gap-1"><Minus className="h-3 w-3" /> n.d.</span>;
   if (v === "Sì" || v === "No") {
     const good = bad ? v === "No" : v === "Sì";
-    return <span className={`inline-flex items-center gap-1 font-semibold ${good ? "text-emerald-400" : "text-rose-400"}`}>{good ? <Check className="h-3.5 w-3.5" /> : <X className="h-3.5 w-3.5" />} {v}</span>;
+    return <span className={`inline-flex items-center gap-1 font-semibold ${good ? "text-emerald-700" : "text-rose-700"}`}>{good ? <Check className="h-3.5 w-3.5" /> : <X className="h-3.5 w-3.5" />} {v}</span>;
   }
-  return <span className="text-white">{v}</span>;
+  return <span className="text-[#090D16]">{v}</span>;
 };
 
 const Row = ({ n, label, children }) => (
-  <div className="grid grid-cols-[1.6rem_1fr_1.2fr] gap-2 py-1.5 border-b border-blue-300/10 last:border-0 text-sm items-start">
-    <span className="text-slate-600 font-mono text-xs pt-0.5">{n})</span>
-    <span className="text-slate-400">{label}</span>
+  <div className="grid grid-cols-[1.6rem_1fr_1.2fr] gap-2 py-1.5 border-b border-[rgba(15,41,74,0.06)] last:border-0 text-sm items-start">
+    <span className="text-[#64748B] font-mono text-xs pt-0.5">{n})</span>
+    <span className="text-[#475569]">{label}</span>
     <span className="text-right">{children}</span>
   </div>
 );
 
 const finRows = (fins) => (fins || []).filter(Boolean).map((f, i) => (
-  <div key={`${f.tipo}-${i}`} className="text-xs text-right text-slate-200">
+  <div key={`${f.tipo}-${i}`} className="text-xs text-right text-[#090D16]">
     <span className="font-bold text-accent">{f.tipo || "—"}</span> · inizio {f.inizio || "n.d."} · {f.durata_mesi ? `${f.durata_mesi} mesi` : "durata n.d."} · rata {eur(f.rata) || "n.d."} · {f.con_chi || "n.d."}
     {f.tipo !== "PP" && <> · rinnovabile <Val v={yn(f.rinnovabile)} /></>}
   </div>
@@ -39,8 +39,8 @@ export default function SchedaCliente({ lead }) {
   const titolo = isPens ? "Pensionato" : isPub ? "Ministeriale / Pubblico" : "Privato";
   if (lead.parziale) {
     return (
-      <div data-testid="scheda-cliente" className="rounded-lg bg-[#0F1E3F] border border-amber-400/30 p-4 text-sm text-slate-300">
-        <div className="text-xs font-bold uppercase text-amber-300 flex items-center gap-1 mb-1"><ClipboardCheck className="h-3.5 w-3.5" /> Lead parziale · chat interrotta</div>
+      <div data-testid="scheda-cliente" className="rounded-xl bg-white border border-amber-200 p-4 text-sm text-[#334155]">
+        <div className="text-xs font-bold uppercase text-amber-700 flex items-center gap-1 mb-1"><ClipboardCheck className="h-3.5 w-3.5" /> Lead parziale · chat interrotta</div>
         Il cliente ha lasciato solo il numero: richiamalo per completare la verifica. Scheda non disponibile.
       </div>
     );
@@ -48,10 +48,10 @@ export default function SchedaCliente({ lead }) {
   let n = 0; const next = () => ++n;
 
   return (
-    <div data-testid="scheda-cliente" className="rounded-lg bg-[#0F1E3F] border border-accent/30 p-4">
+    <div data-testid="scheda-cliente" className="rounded-xl bg-white border border-accent/30 p-4">
       <div className="flex items-center justify-between mb-2">
         <div className="text-xs font-bold uppercase text-accent flex items-center gap-1"><ClipboardCheck className="h-3.5 w-3.5" /> Scheda cliente · {titolo}</div>
-        <div className="text-xs text-slate-400">{s.eta ? `${s.eta} anni` : ""} {s.reddito_nucleo_familiare ? `· nucleo ${eur(s.reddito_nucleo_familiare)}` : ""}</div>
+        <div className="text-xs text-[#475569]">{s.eta ? `${s.eta} anni` : ""} {s.reddito_nucleo_familiare ? `· nucleo ${eur(s.reddito_nucleo_familiare)}` : ""}</div>
       </div>
 
       {isPens ? (<>

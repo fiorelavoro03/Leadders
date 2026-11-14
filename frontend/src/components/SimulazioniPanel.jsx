@@ -43,26 +43,26 @@ export default function SimulazioniPanel({ isAdmin, onChanged }) {
   const pct = st?.totale ? Math.round(((st.completate + st.errori) / st.totale) * 100) : 0;
 
   return (
-    <div className="rounded-xl bg-[#0F1E3F] border border-blue-300/15 p-4 sm:p-6 space-y-4 min-w-0" data-testid="simulazioni-panel">
+    <div className="rounded-xl bg-white border border-[rgba(15,41,74,0.08)] p-4 sm:p-6 space-y-4 min-w-0" data-testid="simulazioni-panel">
       <div className="flex items-start gap-3">
-        <div className="h-10 w-10 rounded-lg bg-violet-500/15 text-violet-300 flex items-center justify-center shrink-0"><FlaskConical className="h-5 w-5" /></div>
+        <div className="h-10 w-10 rounded-xl bg-blue-50 text-blue-700 flex items-center justify-center shrink-0"><FlaskConical className="h-5 w-5" /></div>
         <div>
-          <h3 className="font-display font-semibold text-white">Simulazioni clienti</h3>
-          <p className="text-xs text-slate-400">Clienti virtuali realistici parlano con il chatbot vero e popolano il CRM (origine "simulazione"). Utile per formare i consulenti e provare la pipeline. Ogni intervista usa l'AI: ~20 messaggi ciascuna.</p>
+          <h3 className="font-display font-semibold text-[#090D16]">Simulazioni clienti</h3>
+          <p className="text-xs text-[#475569]">Clienti virtuali realistici parlano con il chatbot vero e popolano il CRM (origine "simulazione"). Utile per formare i consulenti e provare la pipeline. Ogni intervista usa l'AI: ~20 messaggi ciascuna.</p>
         </div>
       </div>
       <div className="flex flex-wrap items-center gap-3 text-sm">
-        <span className="text-slate-300" data-testid="simulazioni-presenti">Nel CRM: <b className="text-white">{st?.presenti ?? "—"}</b> lead di simulazione</span>
+        <span className="text-[#334155]" data-testid="simulazioni-presenti">Nel CRM: <b className="text-[#090D16]">{st?.presenti ?? "—"}</b> lead di simulazione</span>
         {st?.running && (
-          <span className="text-violet-300 flex items-center gap-1.5" data-testid="simulazioni-progresso"><Loader2 className="h-4 w-4 animate-spin" /> {st.completate + st.errori}/{st.totale} ({pct}%) {st.ultimo && <span className="text-slate-400">· {st.ultimo}</span>}</span>
+          <span className="text-blue-700 flex items-center gap-1.5" data-testid="simulazioni-progresso"><Loader2 className="h-4 w-4 animate-spin" /> {st.completate + st.errori}/{st.totale} ({pct}%) {st.ultimo && <span className="text-[#475569]">· {st.ultimo}</span>}</span>
         )}
-        {!st?.running && st?.fine && <span className="text-emerald-300 text-xs" data-testid="simulazioni-esito">Ultima generazione: {st.completate} completate, {st.errori} errori</span>}
+        {!st?.running && st?.fine && <span className="text-emerald-700 text-xs" data-testid="simulazioni-esito">Ultima generazione: {st.completate} completate, {st.errori} errori</span>}
       </div>
       {isAdmin && (
         <div className="flex flex-wrap items-center gap-2">
-          <Input data-testid="simulazioni-n" type="number" min={1} max={150} value={n} onChange={(e) => setN(e.target.value)} className="w-24 bg-[#15275A] border-blue-300/15 text-white" disabled={busy || st?.running} />
-          <Button data-testid="simulazioni-avvia" onClick={start} disabled={busy || st?.running} className="bg-violet-600 hover:bg-violet-700 text-white gap-2"><Play className="h-4 w-4" /> Genera simulazioni</Button>
-          <Button data-testid="simulazioni-elimina" onClick={remove} disabled={busy || st?.running || !st?.presenti} variant="outline" className="border-rose-500/40 text-rose-300 hover:bg-rose-500/10 gap-2"><Trash2 className="h-4 w-4" /> Elimina simulazioni</Button>
+          <Input data-testid="simulazioni-n" type="number" min={1} max={150} value={n} onChange={(e) => setN(e.target.value)} className="w-24 bg-slate-50 border-[rgba(15,41,74,0.08)] text-[#090D16]" disabled={busy || st?.running} />
+          <Button data-testid="simulazioni-avvia" onClick={start} disabled={busy || st?.running} className="bg-blue-700 hover:bg-blue-800 text-white gap-2"><Play className="h-4 w-4" /> Genera simulazioni</Button>
+          <Button data-testid="simulazioni-elimina" onClick={remove} disabled={busy || st?.running || !st?.presenti} variant="outline" className="border-rose-200 text-rose-700 hover:bg-rose-50 gap-2"><Trash2 className="h-4 w-4" /> Elimina simulazioni</Button>
         </div>
       )}
     </div>

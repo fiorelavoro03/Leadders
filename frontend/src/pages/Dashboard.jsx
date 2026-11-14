@@ -108,30 +108,30 @@ export default function Dashboard() {
   };
 
   return (
-    <div className="min-h-screen bg-background dark">
-      <div className="crm-canvas min-h-screen text-slate-100 relative">
+    <div className="min-h-screen bg-background">
+      <div className="crm-canvas min-h-screen text-[#090D16] relative">
         <div className="pointer-events-none absolute inset-x-0 top-0 h-[420px] bg-[radial-gradient(ellipse_60%_50%_at_50%_-10%,rgba(37,99,235,.22),transparent)]" />
         {/* Header */}
-        <header className="sticky top-0 z-40 ld-glass border-b border-white/[0.06]">
+        <header className="sticky top-0 z-40 bg-white/85 backdrop-blur-xl border-b border-[rgba(15,41,74,0.08)]">
           <div className="max-w-[1600px] mx-auto px-3 sm:px-6 lg:px-8 h-14 sm:h-16 flex items-center justify-between gap-2">
             <div className="flex items-center gap-3 min-w-0">
               <img src={LOGO} alt="Leadders" className="h-7 sm:h-8 w-auto brightness-0 invert" />
-              <span className="hidden md:flex items-center gap-2 text-[11px] font-mono uppercase tracking-[0.2em] text-slate-400 border-l border-blue-300/15 pl-3 whitespace-nowrap">
+              <span className="hidden md:flex items-center gap-2 text-[11px] font-mono uppercase tracking-[0.2em] text-[#475569] border-l border-[rgba(15,41,74,0.08)] pl-3 whitespace-nowrap">
                 <span className="h-1.5 w-1.5 rounded-full bg-sky-400 shadow-[0_0_10px_2px_rgba(56,189,248,.6)]" /> Command center
               </span>
             </div>
             <div className="flex items-center gap-0.5 sm:gap-2 shrink-0">
-              <span className="hidden lg:inline-flex items-center gap-2 text-sm text-slate-300 mr-2 px-3 py-1 rounded-full bg-white/5 border border-blue-300/15">
-                <span className="h-6 w-6 rounded-full bg-gradient-to-br from-blue-500 to-sky-400 text-white text-[11px] font-bold flex items-center justify-center">{(user?.name || user?.email || "?").slice(0, 1).toUpperCase()}</span>
+              <span className="hidden lg:inline-flex items-center gap-2 text-sm text-[#334155] mr-2 px-3 py-1 rounded-full bg-slate-50 border border-[rgba(15,41,74,0.08)]">
+                <span className="h-6 w-6 rounded-full bg-gradient-to-br from-blue-500 to-sky-400 text-[#090D16] text-[11px] font-bold flex items-center justify-center">{(user?.name || user?.email || "?").slice(0, 1).toUpperCase()}</span>
                 {user?.name || user?.email}
               </span>
               <ChangePasswordDialog />
-              <Button data-testid="back-home-link" asChild variant="ghost" size="sm" className="gap-2 text-slate-300 hover:text-white px-2 sm:px-3">
+              <Button data-testid="back-home-link" asChild variant="ghost" size="sm" className="gap-2 text-[#334155] hover:text-[#090D16] px-2 sm:px-3">
                 <Link to="/"><ArrowLeft className="h-4 w-4" /><span className="hidden sm:inline">Landing</span></Link>
               </Button>
               <LeadAlerts onNewLead={(id) => { refresh(); if (id) setSelected(id); }} />
               <Button data-testid="logout-button" onClick={signOut} variant="ghost" size="sm"
-                className="gap-2 text-slate-300 hover:text-white px-2 sm:px-3">
+                className="gap-2 text-[#334155] hover:text-[#090D16] px-2 sm:px-3">
                 <LogOut className="h-4 w-4" /><span className="hidden sm:inline">Esci</span>
               </Button>
             </div>
@@ -141,22 +141,22 @@ export default function Dashboard() {
         <main className="relative max-w-[1600px] mx-auto px-3 sm:px-6 lg:px-8 py-5 sm:py-8">
           <div className="mb-5 sm:mb-7 flex items-end justify-between gap-3 flex-wrap">
             <div>
-              <div className="text-[11px] font-mono uppercase tracking-[0.2em] text-slate-500">{new Date().toLocaleDateString("it-IT", { weekday: "long", day: "numeric", month: "long" })}</div>
-              <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-white mt-1">Buongiorno{user?.name ? `, ${user.name.split(" ")[0]}` : ""}<span className="text-sky-400">.</span></h1>
+              <div className="text-[11px] font-mono uppercase tracking-[0.2em] text-[#475569]">{new Date().toLocaleDateString("it-IT", { weekday: "long", day: "numeric", month: "long" })}</div>
+              <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-[#090D16] mt-1">Buongiorno{user?.name ? `, ${user.name.split(" ")[0]}` : ""}<span className="text-blue-700">.</span></h1>
             </div>
-            {stats?.criticita_aperte > 0 && <span className="text-xs text-amber-200 bg-amber-400/10 border border-amber-400/25 rounded-full px-3 py-1">{stats.criticita_aperte} criticità aziendali da verificare</span>}
+            {stats?.criticita_aperte > 0 && <span className="text-xs text-amber-700 bg-amber-50 border border-amber-400/25 rounded-full px-3 py-1">{stats.criticita_aperte} criticità aziendali da verificare</span>}
           </div>
           {/* KPI */}
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mb-6 sm:mb-8">
-            <Kpi testid="kpi-total" icon={Users} label="Lead totali" value={stats?.total ?? "—"} color="#60A5FA" hint="in pipeline" />
-            <Kpi testid="kpi-rate" icon={Target} label="Tasso qualifica" value={stats ? `${stats.tasso_qualifica}%` : "—"} color="#38BDF8" hint="qualificati / totali" />
+            <Kpi testid="kpi-total" icon={Users} label="Lead totali" value={stats?.total ?? "—"} color="#1D4ED8" hint="in pipeline" />
+            <Kpi testid="kpi-rate" icon={Target} label="Tasso qualifica" value={stats ? `${stats.tasso_qualifica}%` : "—"} color="#0284C7" hint="qualificati / totali" />
             <Kpi testid="kpi-value" icon={Wallet} label="Valore potenziale" value={stats ? fmt(stats.valore_potenziale) : "—"} color="#FCD34D" hint="importi richiesti" />
             <Kpi testid="kpi-qualified" icon={Clock} label="Qualificati" value={stats?.qualificati ?? "—"} color="#34D399" hint="pronti per il contatto" />
           </div>
 
           <Tabs defaultValue="today">
             <div className="-mx-3 px-3 sm:mx-0 sm:px-0 overflow-x-auto no-scrollbar">
-              <TabsList data-testid="dashboard-tabs" className="crm-surface rounded-full p-1 w-max min-w-full sm:min-w-0 sm:w-auto justify-start h-11 gap-0.5 [&>button]:rounded-full [&>button]:px-4 [&>button]:text-slate-400 [&>button[data-state=active]]:bg-blue-600 [&>button[data-state=active]]:text-white [&>button[data-state=active]]:font-semibold [&>button[data-state=active]]:shadow-[0_6px_18px_-8px_rgba(37,99,235,.9)]">
+              <TabsList data-testid="dashboard-tabs" className="crm-surface rounded-2xl p-1.5 w-max min-w-full sm:min-w-0 sm:w-auto justify-start h-12 gap-1 [&>button]:rounded-xl [&>button]:px-5 [&>button]:h-9 [&>button]:text-[#475569] [&>button]:font-medium [&>button]:transition-all [&>button]:duration-150 [&>button:hover]:bg-slate-50 [&>button:hover]:text-white [&>button:active]:scale-[.97] [&>button[data-state=active]]:bg-blue-700 [&>button[data-state=active]]:text-white [&>button[data-state=active]]:shadow-[0_6px_16px_-8px_rgba(29,78,216,.6)]">
                 <TabsTrigger data-testid="tab-today" value="today">Oggi</TabsTrigger>
                 <TabsTrigger data-testid="tab-pipeline" value="pipeline">Pipeline</TabsTrigger>
                 <TabsTrigger data-testid="tab-criticita" value="criticita" className="gap-1.5">Criticità{stats?.criticita_aperte > 0 && <span data-testid="tab-criticita-count" className="text-[10px] font-bold px-1.5 rounded-full bg-amber-400 text-slate-900">{stats.criticita_aperte}</span>}</TabsTrigger>
@@ -182,24 +182,24 @@ export default function Dashboard() {
                     onDragOver={(e) => { e.preventDefault(); if (dragOver !== stage) setDragOver(stage); }}
                     onDragLeave={() => setDragOver(null)}
                     onDrop={(e) => onDrop(e, stage)}
-                    className={`shrink-0 w-[85vw] max-w-[320px] sm:w-72 snap-center crm-surface rounded-2xl transition-colors ${dragOver === stage ? "!border-blue-400/70 ring-2 ring-blue-400/30" : ""}`}>
-                    <div className="px-4 py-3 border-b border-blue-300/15 flex items-center justify-between">
-                      <span className="font-display font-semibold text-sm text-white">{stage}</span>
-                      <Badge variant="secondary" className="bg-[#15275A] text-slate-300">{board?.[stage]?.length || 0}</Badge>
+                    className={`shrink-0 w-[85vw] max-w-[320px] sm:w-72 snap-center crm-surface rounded-2xl transition-colors ${dragOver === stage ? "!border-blue-400 ring-2 ring-blue-400/30" : ""}`}>
+                    <div className="px-4 py-3 border-b border-[rgba(15,41,74,0.08)] flex items-center justify-between">
+                      <span className="font-display font-semibold text-sm text-[#090D16]">{stage}</span>
+                      <Badge variant="secondary" className="bg-slate-50 text-[#334155]">{board?.[stage]?.length || 0}</Badge>
                     </div>
                     <div className="p-2 space-y-2 max-h-[60vh] overflow-y-auto min-h-[80px]">
                       {(board?.[stage] || []).map((l) => (
                         <button key={l.id} data-testid={`pipeline-card-${l.id}`} onClick={() => setSelected(l.id)}
                           draggable
                           onDragStart={(e) => { e.dataTransfer.setData("text/lead-id", l.id); e.dataTransfer.setData("text/lead-stage", stage); e.dataTransfer.effectAllowed = "move"; }}
-                          className="w-full text-left p-3 rounded-xl bg-[#15275A] hover:bg-[#1B3170] border border-blue-300/10 hover:border-blue-400/40 transition-all duration-200 cursor-grab active:cursor-grabbing hover:-translate-y-0.5">
+                          className="w-full text-left p-3 rounded-xl bg-slate-50 hover:bg-slate-50 border border-[rgba(15,41,74,0.06)] hover:border-blue-200 transition-all duration-200 cursor-grab active:cursor-grabbing hover:-translate-y-0.5">
                           <div className="flex items-center justify-between gap-2">
-                            <span className="flex items-center gap-1.5 min-w-0"><GripVertical className="h-3.5 w-3.5 text-blue-200/40 shrink-0" /><span className="font-medium text-sm text-white truncate">{l.contatto?.nome || "Senza nome"}</span></span>
+                            <span className="flex items-center gap-1.5 min-w-0"><GripVertical className="h-3.5 w-3.5 text-[#94A3B8] shrink-0" /><span className="font-medium text-sm text-[#090D16] truncate">{l.contatto?.nome || "Senza nome"}</span></span>
                             <TierBadge tier={l.tier} testid={`pipeline-tier-${l.id}`} className="shrink-0" />
-                            {l.source === "acchiappo" && <span className="text-[10px] font-bold uppercase px-1.5 py-0.5 rounded bg-orange-500/20 text-orange-300 shrink-0" data-testid={`pipeline-source-${l.id}`}>Acchiappo</span>}
+                            {l.source === "acchiappo" && <span className="text-[10px] font-bold uppercase px-1.5 py-0.5 rounded bg-orange-100 text-orange-700 shrink-0" data-testid={`pipeline-source-${l.id}`}>Acchiappo</span>}
                             <span className="font-mono text-xs text-accent font-bold shrink-0">{l.score_categoriale}/10</span>
                           </div>
-                          <div className="text-xs text-slate-400 mt-1 truncate">{l.score_categoriale_label}</div>
+                          <div className="text-xs text-[#475569] mt-1 truncate">{l.score_categoriale_label}</div>
                           <div className="mt-2">
                             <span className={`text-[10px] font-bold uppercase px-1.5 py-0.5 rounded border ${ESITO_BADGE[l.esito_algoritmo]}`}>
                               {ESITO_LABEL[l.esito_algoritmo]}
@@ -208,7 +208,7 @@ export default function Dashboard() {
                         </button>
                       ))}
                       {(!board?.[stage] || board[stage].length === 0) && (
-                        <div className="text-center py-6 text-blue-200/50 text-xs">Vuoto</div>
+                        <div className="text-center py-6 text-[#94A3B8] text-xs">Vuoto</div>
                       )}
                     </div>
                   </div>
@@ -220,13 +220,13 @@ export default function Dashboard() {
             <TabsContent value="leads" className="mt-6">
               <div className="flex flex-col sm:flex-row gap-3 mb-4">
                 <div className="relative flex-1">
-                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-500" />
+                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-[#475569]" />
                   <Input data-testid="lead-search" placeholder="Cerca per nome, email, telefono..."
                     value={search} onChange={(e) => setSearch(e.target.value)}
-                    className="pl-9 bg-[#0F1E3F] border-blue-300/15 text-white" />
+                    className="pl-9 bg-white border-[rgba(15,41,74,0.08)] text-[#090D16]" />
                 </div>
                 <Select value={esitoFilter} onValueChange={setEsitoFilter}>
-                  <SelectTrigger data-testid="lead-filter-esito" className="w-full sm:w-56 bg-[#0F1E3F] border-blue-300/15 text-white">
+                  <SelectTrigger data-testid="lead-filter-esito" className="w-full sm:w-56 bg-white border-[rgba(15,41,74,0.08)] text-[#090D16]">
                     <Filter className="h-4 w-4 mr-2" />
                     <SelectValue />
                   </SelectTrigger>
@@ -240,9 +240,9 @@ export default function Dashboard() {
                 </Select>
               </div>
 
-              <div className="rounded-xl border border-blue-300/15 overflow-x-auto">
+              <div className="rounded-xl border border-[rgba(15,41,74,0.08)] overflow-x-auto">
                 <table className="w-full text-sm">
-                  <thead className="bg-[#0F1E3F] text-slate-400">
+                  <thead className="bg-white text-[#475569]">
                     <tr>
                       <th className="text-left font-medium px-4 py-3">Contatto</th>
                       <th className="text-left font-medium px-4 py-3 hidden md:table-cell">Categoria</th>
@@ -255,26 +255,26 @@ export default function Dashboard() {
                   <tbody>
                     {filtered.map((l) => (
                       <tr key={l.id} data-testid={`lead-row-${l.id}`} onClick={() => setSelected(l.id)}
-                        className="border-t border-blue-300/10 hover:bg-[#0F1E3F]/60 cursor-pointer">
+                        className="border-t border-[rgba(15,41,74,0.06)] hover:bg-white/70 cursor-pointer">
                         <td className="px-4 py-3">
-                          <div className="font-medium text-white flex items-center gap-2">{l.contatto?.nome || "—"}<TierBadge tier={l.tier} testid={`list-tier-${l.id}`} /></div>
-                          <div className="text-xs text-slate-500">{l.contatto?.email}</div>
+                          <div className="font-medium text-[#090D16] flex items-center gap-2">{l.contatto?.nome || "—"}<TierBadge tier={l.tier} testid={`list-tier-${l.id}`} /></div>
+                          <div className="text-xs text-[#475569]">{l.contatto?.email}</div>
                         </td>
-                        <td className="px-4 py-3 text-slate-400 hidden md:table-cell">{l.score_categoriale_label}</td>
+                        <td className="px-4 py-3 text-[#475569] hidden md:table-cell">{l.score_categoriale_label}</td>
                         <td className="px-4 py-3 text-center font-mono font-bold text-accent">{l.score_categoriale}/10</td>
-                        <td className="px-4 py-3 text-center font-mono text-slate-300 hidden sm:table-cell">{l.score_assicurativo}</td>
+                        <td className="px-4 py-3 text-center font-mono text-[#334155] hidden sm:table-cell">{l.score_assicurativo}</td>
                         <td className="px-4 py-3">
                           <span className={`text-[10px] font-bold uppercase px-2 py-1 rounded border ${ESITO_BADGE[l.esito_algoritmo]}`}>
                             {ESITO_LABEL[l.esito_algoritmo]}
                           </span>
                         </td>
-                        <td className="px-4 py-3 text-slate-400 text-xs hidden lg:table-cell">{l.pipeline_stage}</td>
+                        <td className="px-4 py-3 text-[#475569] text-xs hidden lg:table-cell">{l.pipeline_stage}</td>
                       </tr>
                     ))}
                   </tbody>
                 </table>
                 {filtered.length === 0 && (
-                  <div className="text-center py-16 text-slate-500">
+                  <div className="text-center py-16 text-[#475569]">
                     <Inbox className="h-10 w-10 mx-auto mb-3 opacity-40" />
                     Nessun lead. Completa l'intervista dalla landing per generarne uno.
                   </div>
@@ -285,18 +285,18 @@ export default function Dashboard() {
             {/* Consensi GDPR */}
             <TabsContent value="consents" className="mt-6">
               <div className="flex items-center justify-between mb-4">
-                <div className="flex items-center gap-2 text-slate-300">
-                  <ShieldCheck className="h-5 w-5 text-emerald-400" />
+                <div className="flex items-center gap-2 text-[#334155]">
+                  <ShieldCheck className="h-5 w-5 text-emerald-700" />
                   <span className="text-sm">Registro consensi tracciato e immutabile — {consents.length} record</span>
                 </div>
                 <Button data-testid="export-consents-button" onClick={downloadConsents} size="sm"
-                  className="gap-2 bg-accent hover:bg-accent/90 text-white">
+                  className="gap-2 bg-accent hover:bg-accent/90 text-[#090D16]">
                   <Download className="h-4 w-4" /> Esporta CSV
                 </Button>
               </div>
-              <div className="rounded-xl border border-blue-300/15 overflow-x-auto">
+              <div className="rounded-xl border border-[rgba(15,41,74,0.08)] overflow-x-auto">
                 <table className="w-full text-sm">
-                  <thead className="bg-[#0F1E3F] text-slate-400">
+                  <thead className="bg-white text-[#475569]">
                     <tr>
                       <th className="text-left font-medium px-4 py-3">Interessato</th>
                       <th className="text-left font-medium px-4 py-3 hidden sm:table-cell">Data/ora</th>
@@ -307,12 +307,12 @@ export default function Dashboard() {
                   </thead>
                   <tbody>
                     {consents.map((c) => (
-                      <tr key={c.id} data-testid={`consent-row-${c.id}`} className="border-t border-blue-300/10">
+                      <tr key={c.id} data-testid={`consent-row-${c.id}`} className="border-t border-[rgba(15,41,74,0.06)]">
                         <td className="px-4 py-3">
-                          <div className="font-medium text-white">{c.nome || "—"}</div>
-                          <div className="text-xs text-slate-500">{c.email}</div>
+                          <div className="font-medium text-[#090D16]">{c.nome || "—"}</div>
+                          <div className="text-xs text-[#475569]">{c.email}</div>
                         </td>
-                        <td className="px-4 py-3 text-slate-400 font-mono text-xs hidden sm:table-cell">
+                        <td className="px-4 py-3 text-[#475569] font-mono text-xs hidden sm:table-cell">
                           {new Date(c.timestamp).toLocaleString("it-IT")}
                         </td>
                         <td className="px-4 py-3 text-center">
@@ -320,14 +320,14 @@ export default function Dashboard() {
                             Acconsente
                           </span>
                         </td>
-                        <td className="px-4 py-3 text-center text-slate-400 hidden md:table-cell">v{c.versione}</td>
-                        <td className="px-4 py-3 text-slate-500 font-mono text-xs hidden lg:table-cell">{c.ip || "n.d."}</td>
+                        <td className="px-4 py-3 text-center text-[#475569] hidden md:table-cell">v{c.versione}</td>
+                        <td className="px-4 py-3 text-[#475569] font-mono text-xs hidden lg:table-cell">{c.ip || "n.d."}</td>
                       </tr>
                     ))}
                   </tbody>
                 </table>
                 {consents.length === 0 && (
-                  <div className="text-center py-16 text-slate-500">
+                  <div className="text-center py-16 text-[#475569]">
                     <ShieldCheck className="h-10 w-10 mx-auto mb-3 opacity-40" />
                     Nessun consenso registrato. Verrà tracciato automaticamente al termine di ogni intervista.
                   </div>
@@ -351,12 +351,12 @@ export default function Dashboard() {
 
 const Kpi = ({ icon: Icon, label, value, color, testid, hint }) => (
   <div data-testid={testid} className="crm-kpi rounded-2xl p-3.5 sm:p-5 relative overflow-hidden">
-    <div className="absolute -right-6 -top-6 h-20 w-20 rounded-full blur-2xl opacity-30" style={{ background: color }} />
+    <div className="absolute -right-6 -top-6 h-20 w-20 rounded-full blur-2xl opacity-15" style={{ background: color }} />
     <div className="flex items-center justify-between gap-2">
-      <span className="text-[10px] sm:text-[11px] font-mono uppercase tracking-[0.18em] text-slate-400 leading-tight">{label}</span>
-      <span className="h-8 w-8 rounded-lg flex items-center justify-center bg-white/5 border border-blue-300/15 shrink-0"><Icon className="h-4 w-4" style={{ color }} /></span>
+      <span className="text-[10px] sm:text-[11px] font-mono uppercase tracking-[0.18em] text-[#475569] leading-tight">{label}</span>
+      <span className="h-8 w-8 rounded-xl flex items-center justify-center bg-slate-50 border border-[rgba(15,41,74,0.08)] shrink-0"><Icon className="h-4 w-4" style={{ color }} /></span>
     </div>
-    <div className="font-mono font-bold text-xl sm:text-3xl text-white mt-2 sm:mt-3 truncate tracking-tight">{value}</div>
-    {hint && <div className="text-[11px] text-slate-500 mt-1 hidden sm:block">{hint}</div>}
+    <div className="font-display font-semibold text-2xl sm:text-3xl text-[#090D16] mt-2 sm:mt-3 truncate tracking-tight tabular-nums">{value}</div>
+    {hint && <div className="text-[11px] text-[#475569] mt-1 hidden sm:block">{hint}</div>}
   </div>
 );

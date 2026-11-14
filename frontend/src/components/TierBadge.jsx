@@ -1,7 +1,7 @@
 const STYLES = {
-  gold: "bg-amber-400/20 text-amber-300 border-amber-400/40",
-  silver: "bg-slate-300/20 text-slate-200 border-slate-300/40",
-  bronze: "bg-orange-700/25 text-orange-300 border-orange-600/40",
+  gold: "bg-amber-400/20 text-amber-700 border-amber-200",
+  silver: "bg-slate-200 text-[#090D16] border-slate-300/40",
+  bronze: "bg-orange-700/25 text-orange-700 border-orange-600/40",
 };
 const LABELS = { gold: "Gold", silver: "Silver", bronze: "Bronze" };
 
