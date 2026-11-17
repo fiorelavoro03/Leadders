@@ -1,0 +1,4 @@
+Contact: mailto:[DA COMPILARE: email per le segnalazioni di sicurezza]
+Expires: 2027-11-12T21:40:44Z
+Preferred-Languages: it, en
+Canonical: https://leadders.it/.well-known/security.txt

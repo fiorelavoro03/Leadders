@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useAuth } from "@/lib/auth";
 import { LOGO } from "@/lib/brand";
+import { LegalFooter } from "@/components/LegalFooter";
 import { toast } from "sonner";
 
 const formatErr = (detail) => {
@@ -152,6 +153,7 @@ export default function Login() {
         <p className="text-center text-[11px] uppercase tracking-[0.18em] text-slate-500 mt-6">
           Leadders · CRM protetto con autenticazione a due fattori · GDPR UE 2016/679
         </p>
+        <div className="text-center mt-4"><LegalFooter /></div>
       </motion.div>
     </div>
   );

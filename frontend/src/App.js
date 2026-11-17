@@ -13,6 +13,7 @@ const Dashboard = lazy(() => import("@/pages/Dashboard"));
 const Login = lazy(() => import("@/pages/Login"));
 const Acchiappo = lazy(() => import("@/pages/Acchiappo"));
 const CookiePolicy = lazy(() => import("@/pages/CookiePolicy"));
+const PrivacyPolicy = lazy(() => import("@/pages/PrivacyPolicy"));
 const AuthCallback = lazy(() => import("@/components/AuthCallback"));
 
 const Fallback = () => (
@@ -30,6 +31,7 @@ function AppRouter() {
       <Route path="/leadders" element={<Home />} />
       <Route path="/prestito" element={<Acchiappo />} />
       <Route path="/cookie-policy" element={<CookiePolicy />} />
+      <Route path="/privacy" element={<PrivacyPolicy />} />
       <Route path="/login" element={<Login />} />
       <Route path="/dashboard" element={<ProtectedRoute><Dashboard /></ProtectedRoute>} />
     </Routes>

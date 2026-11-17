@@ -280,3 +280,12 @@ credito avviene con consenso esplicito, valutazione trasparente e tutela garanti
 - Key stabili in RecensioniEditor (`_k` solo UI, strippato dal backend) e Testimonials; catch vuoti rimossi in Tracking/LeadAlerts.
 - Backlog qualità (P2): refactor `Chat.jsx`, `LeadDetail.jsx`, `outbound.capi`, `_finalize`, `_notify_new_lead`; revisione mirata hook dependencies (auth, Dashboard, RootPage); type hints backend.
 - Nota test: prima della suite pytest completa azzerare `usage_daily` e riavviare il backend (rate bucket in-memory).
+
+## Conformità InRegola (in preview, NON pubblicato)
+- PostHog avviato solo con consenso "Statistici" (index.html); revoca cancella cookie/LS `ph_`.
+- Nuova pagina `/privacy` (PrivacyPolicy.jsx), `LegalFooter` su home, /prestito, /login, cookie-policy, privacy; link privacy in chat, RecuperoForm, banner.
+- Dati legali centralizzati in `frontend/src/lib/legal.js` con segnaposto [DA COMPILARE] (anche in PrivacyPolicy.jsx tabella fornitori/trasferimenti e in public/.well-known/security.txt).
+- Font self-hosted in public/fonts; source map disattivate nel build; security.txt (Expires 2027-11-12, da rinnovare ogni anno).
+- API: X-Frame-Options SAMEORIGIN + CSP Report-Only. Header sulle pagine HTML: non impostabili dal codice (hosting piattaforma).
+- DNS (IONOS): SPF ok, DMARC p=none senza rua: da modificare dall'utente.
+- Aperto: CAPI server-side non rispetta consenso marketing (audit SEC-001).

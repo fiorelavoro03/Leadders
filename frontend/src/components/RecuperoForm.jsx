@@ -30,7 +30,7 @@ export default function RecuperoForm({ sessionId, onClose, onDone }) {
         <div className="h-9 w-9 rounded-xl border border-slate-200 bg-white text-blue-700 flex items-center justify-center shrink-0"><PhoneCall className="h-4 w-4" /></div>
         <div className="flex-1">
           <div className="text-[15px] font-medium text-slate-900">Vai di fretta? Lascia il numero</div>
-          <p className="text-xs text-slate-500 font-light mt-0.5">Un consulente OAM ti richiama e completa la verifica con te. Lasciando il numero acconsenti a essere ricontattato (anche via WhatsApp/SMS) solo per questa richiesta.</p>
+          <p className="text-xs text-slate-500 font-light mt-0.5">Un consulente OAM ti richiama e completa la verifica con te. Lasciando il numero acconsenti a essere ricontattato (anche via WhatsApp/SMS) solo per questa richiesta. <a href="/privacy" target="_blank" rel="noopener noreferrer" className="underline underline-offset-2" data-testid="recupero-privacy-link">Informativa privacy</a></p>
           <div className="mt-3 flex gap-2">
             <input data-testid="recupero-telefono" type="tel" inputMode="tel" autoComplete="tel" value={tel} onChange={(e) => setTel(e.target.value)} placeholder="333 1234567"
               className="flex-1 h-11 rounded-xl border border-slate-200 bg-white px-3 text-base text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-1 focus:ring-blue-700" />

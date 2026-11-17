@@ -9,6 +9,7 @@ import Chat from "@/components/Chat";
 import HeroSimulator from "@/components/HeroSimulator";
 import Testimonials from "@/components/Testimonials";
 import { LOGO } from "@/lib/brand";
+import { LegalFooter } from "@/components/LegalFooter";
 import { getPublicSettings } from "@/lib/api";
 
 const DEFAULT_LANDING = {
@@ -209,6 +210,7 @@ export default function Home() {
           </div>
           <p className="text-xs text-slate-500 font-light sm:text-right max-w-xl leading-relaxed">{L.footer_testo} <Link to="/cookie-policy" className="underline underline-offset-2 hover:text-blue-700" data-testid="footer-cookie-link">Cookie Policy</Link></p>
         </div>
+        <div className="max-w-6xl mx-auto px-5 sm:px-8 mt-8 pt-6 border-t border-slate-200"><LegalFooter /></div>
       </footer>
     </div>
   );

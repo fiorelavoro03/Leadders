@@ -46,7 +46,7 @@ export default function CookieBanner() {
               <p className="font-medium text-[15px] text-slate-900">La tua privacy, le tue regole</p>
               <p className="text-slate-500 font-light mt-1">
                 Usiamo cookie tecnici per far funzionare il sito e, solo se lo vuoi tu, cookie statistici e di marketing.
-                Nessun tracciamento nascosto. <Link to="/cookie-policy" className="font-medium text-blue-700 underline underline-offset-2" data-testid="cookie-policy-link">Cookie Policy</Link>
+                Nessun tracciamento nascosto. <Link to="/cookie-policy" className="font-medium text-blue-700 underline underline-offset-2" data-testid="cookie-policy-link">Cookie Policy</Link> · <Link to="/privacy" className="font-medium text-blue-700 underline underline-offset-2" data-testid="cookie-privacy-link">Informativa privacy</Link>
               </p>
               {custom && (
                 <div className="mt-4 grid sm:grid-cols-3 gap-2" data-testid="cookie-custom">

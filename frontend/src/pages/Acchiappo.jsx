@@ -1,6 +1,7 @@
 import { useState, useRef, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
+import { LegalFooter } from "@/components/LegalFooter";
 import { ArrowRight, CheckCircle2, Phone, ShieldCheck, Timer, Wallet, BadgeCheck, Star } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import Chat from "@/components/Chat";
@@ -119,6 +120,7 @@ export default function Acchiappo() {
           <div className="flex items-center gap-2 text-white font-display font-bold"><ShieldCheck className="h-5 w-5 text-orange-400" />{A.nome_brand}</div>
           <p className="text-xs max-w-xl leading-relaxed">{A.footer_testo} <Link to="/cookie-policy" className="underline">Cookie Policy</Link></p>
         </div>
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 mt-6 pt-5 border-t border-white/10"><LegalFooter className="text-stone-400" /></div>
       </footer>
     </div>
   );

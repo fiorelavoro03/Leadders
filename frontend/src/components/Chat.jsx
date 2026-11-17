@@ -201,7 +201,7 @@ export default function Chat({ assistantName = "Assistente Leadders", source = "
             </Button>
           </div>
           <p className="text-[11px] text-slate-500 mt-2 text-center">
-            Dati trattati nel rispetto del GDPR UE 2016/679
+            Dati trattati nel rispetto del GDPR UE 2016/679 · <a href="/privacy" target="_blank" rel="noopener noreferrer" className="underline underline-offset-2" data-testid="chat-privacy-link">Informativa privacy</a>
           </p>
         </div>
       </div>

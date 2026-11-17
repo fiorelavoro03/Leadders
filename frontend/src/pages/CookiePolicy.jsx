@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { LOGO } from "@/lib/brand";
+import { LegalFooter } from "@/components/LegalFooter";
 
 const ROWS = [
   ["Necessari", "Cookie di sessione, protezione CSRF, preferenze cookie (leadders_cookie_consent).", "Sessione / 12 mesi", "Non richiesto (interesse legittimo)"],
@@ -54,8 +55,9 @@ export default function CookiePolicy() {
         </section>
         <section className="space-y-3">
           <h2 className="font-display text-base md:text-lg font-bold">Titolare del trattamento</h2>
-          <p className="text-sm leading-relaxed">Leadders. Per esercitare i diritti previsti dagli artt. 15-22 GDPR puoi scrivere ai contatti indicati nel sito.</p>
+          <p className="text-sm leading-relaxed">Leadders. Per esercitare i diritti previsti dagli artt. 15-22 GDPR puoi scrivere ai contatti indicati nell'<Link to="/privacy" className="underline" data-testid="cookie-policy-privacy-link">Informativa privacy</Link>.</p>
         </section>
+        <div className="border-t border-border pt-6"><LegalFooter className="text-muted-foreground" /></div>
       </main>
     </div>
   );
