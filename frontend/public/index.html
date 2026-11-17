@@ -120,14 +120,61 @@
                     }),
                     (e.__SV = 1));
             })(document, window.posthog || []);
-            posthog.init("phc_DbsPb39SRc8z3EiQ6Dhj6ikv4H4rTKcht9d4sZSesceP", {
-                api_host: "https://ap.emergent.sh",
-                person_profiles: "identified_only", // or 'always' to create profiles for anonymous users as well,
-                session_recording: {
-                    recordCrossOriginIframes: true,
-                    capturePerformance: false,
-                },
-            });
+            (function () {
+                var started = false;
+                function allowed() {
+                    try {
+                        var c = JSON.parse(localStorage.getItem("leadders_cookie_consent"));
+                        return !!(c && c.analytics);
+                    } catch (e) {
+                        return false;
+                    }
+                }
+                function clear() {
+                    try {
+                        var parts = location.hostname.split(".");
+                        document.cookie.split(";").forEach(function (ck) {
+                            var name = ck.split("=")[0].trim();
+                            if (name.indexOf("ph_") !== 0) return;
+                            document.cookie = name + "=; Max-Age=0; path=/";
+                            for (var i = 0; i < parts.length - 1; i++) {
+                                document.cookie = name + "=; Max-Age=0; path=/; domain=." + parts.slice(i).join(".");
+                            }
+                        });
+                        [localStorage, sessionStorage].forEach(function (st) {
+                            Object.keys(st).forEach(function (k) {
+                                if (k.indexOf("ph_") === 0) st.removeItem(k);
+                            });
+                        });
+                    } catch (e) {}
+                }
+                function apply() {
+                    if (allowed()) {
+                        if (started) {
+                            posthog.set_config({ disable_persistence: false });
+                            return posthog.opt_in_capturing();
+                        }
+                        started = true;
+                        posthog.init("phc_DbsPb39SRc8z3EiQ6Dhj6ikv4H4rTKcht9d4sZSesceP", {
+                            api_host: "https://ap.emergent.sh",
+                            person_profiles: "identified_only",
+                            session_recording: {
+                                recordCrossOriginIframes: true,
+                                capturePerformance: false,
+                            },
+                        });
+                    } else {
+                        if (started) {
+                            posthog.opt_out_capturing();
+                            posthog.set_config({ disable_persistence: true });
+                        }
+                        clear();
+                        setTimeout(clear, 500);
+                    }
+                }
+                apply();
+                window.addEventListener("cookie-consent", apply);
+            })();
         </script>
     </body>
 </html>
