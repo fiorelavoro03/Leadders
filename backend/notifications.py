@@ -1,4 +1,4 @@
-"""Invio notifiche: email (Emergent managed email) e SMS (Twilio REST)."""
+"""Invio notifiche: email (provider da configurare — invio Emergent disattivato) e SMS (Twilio REST)."""
 import os
 import re
 import ipaddress
@@ -10,17 +10,17 @@ from urllib.parse import urlparse
 
 logger = logging.getLogger(__name__)
 
-# Proxy email gestito da Emergent: costante, mai da env.
+# Proxy email Emergent: NON più usato (invio disattivato, vedi send_email).
 EMAIL_BASE_URL = "https://integrations.emergentagent.com"
 TWILIO_BASE_URL = "https://api.twilio.com/2010-04-01"
 
 
 def _email_key():
-    return os.environ["EMERGENT_EMAIL_KEY"]
+    return os.environ.get("EMERGENT_EMAIL_KEY")
 
 
 def _from_name():
-    return os.environ["EMAIL_FROM_NAME"]
+    return os.environ.get("EMAIL_FROM_NAME", "Leadders")
 
 
 # ---- Guardrail gate (G2/G3) ----
@@ -98,6 +98,13 @@ def _assert_safe_email(subject, html):
 
 
 async def send_email(*, to, subject, html, reply_to=None):
+    if not _email_key():
+        raise ValueError(
+            "Invio email non configurato: il provider email Emergent è stato "
+            "disattivato nel deploy fuori da Emergent. Serve un provider email "
+            "proprio (TODO deploy: EMAIL_PROVIDER / EMAIL_API_KEY) — "
+            "vedi deploy-prep-2026-12-10.md."
+        )
     _assert_safe_email(subject, html)
     payload = {"to": [to], "subject": subject, "html": html, "from_name": _from_name()}
     reply = reply_to or os.environ.get("EMAIL_REPLY_TO")

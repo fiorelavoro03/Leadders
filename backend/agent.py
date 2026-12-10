@@ -1,17 +1,51 @@
-"""Agente conversazionale Leadders (Claude Sonnet 5.5 via Emergent LLM key)."""
+"""Agente conversazionale Leadders.
+
+Stato deploy (branch deploy/vercel-render-cleanup): l'assistente AI via Emergent
+(EMERGENT_LLM_KEY + emergentintegrations) è DISATTIVATO — vedi _require_llm() e
+deploy-prep-2026-12-10.md. TODO deploy: chiave LLM propria (LLM_PROVIDER /
+LLM_API_KEY / LLM_MODEL) e reimplementazione del client LLM; finché manca,
+le funzioni sotto sollevano RuntimeError e /api/chat/message risponde 503
+con messaggio pulito.
+"""
 import os
 import json
 import uuid
 import logging
 from dotenv import load_dotenv
 from pathlib import Path
-from emergentintegrations.llm.chat import LlmChat, UserMessage
+try:
+    # Pacchetto Emergent: rimosso da backend/requirements.txt (deploy fuori da Emergent).
+    # Import opzionale: se assente, le funzioni LLM restano disattivate (vedi _require_llm).
+    from emergentintegrations.llm.chat import LlmChat, UserMessage
+except ImportError:  # pragma: no cover - ambiente senza pacchetto Emergent
+    LlmChat = None
+    UserMessage = None
 
 load_dotenv(Path(__file__).parent / ".env")
 logger = logging.getLogger(__name__)
 
+# Chiave Emergent storica: letta solo per compatibilità, NON usata finché
+# LlmChat è None. TODO deploy: sostituire con LLM_API_KEY propria + LLM_PROVIDER / LLM_MODEL.
 KEY = os.environ.get("EMERGENT_LLM_KEY")
 PROVIDER, MODEL = "anthropic", "claude-sonnet-5-5"
+
+LLM_DISABLED_MSG = (
+    "Assistente AI non configurato: il provider LLM Emergent è stato disattivato "
+    "nel deploy fuori da Emergent. Serve una chiave LLM propria "
+    "(TODO deploy: LLM_PROVIDER / LLM_API_KEY / LLM_MODEL)."
+)
+
+
+def _require_llm():
+    """Solleva un errore chiaro se l'LLM non è configurato.
+
+    /api/chat/message lo converte in 503 con messaggio pulito; detect_company e
+    analyze_company sono già chiamati dentro try/except in server.py. La
+    finalizzazione (_finalize -> extract_data) è raggiungibile solo dopo un
+    next_message andato a buon fine, quindi non può partire con l'LLM disattivato.
+    """
+    if LlmChat is None or not KEY:
+        raise RuntimeError(LLM_DISABLED_MSG)
 
 GREETING = (
     "Ciao, benvenuto in Leadders. Sono il tuo assistente per la cessione del quinto: "
@@ -165,12 +199,14 @@ def company_context(a):
 async def detect_company(last_assistant, user_text):
     if len((user_text or "").strip()) < 2:
         return None
+    _require_llm()
     chat = LlmChat(api_key=KEY, session_id=str(uuid.uuid4()), system_message=COMPANY_DETECT_PROMPT).with_model(PROVIDER, MODEL)
     resp = str(await chat.send_message(UserMessage(text=f"Assistente: {last_assistant}\nCliente: {user_text}"))).strip().strip('"')
     return None if (not resp or resp.upper().startswith("NULL") or len(resp) > 80) else resp
 
 
 async def next_message(history, user_text, cfg=None):
+    _require_llm()
     convo = ""
     for m in history:
         who = "Cliente" if m["role"] == "user" else "Assistente"
@@ -182,6 +218,7 @@ async def next_message(history, user_text, cfg=None):
 
 
 async def extract_data(history):
+    _require_llm()
     convo = "\n".join(
         f"{'Cliente' if m['role'] == 'user' else 'Assistente'}: {m['content']}" for m in history
     )
@@ -197,6 +234,7 @@ async def extract_data(history):
 async def analyze_company(nome):
     if not nome:
         return None
+    _require_llm()
     chat = LlmChat(api_key=KEY, session_id=str(uuid.uuid4()), system_message=COMPANY_PROMPT).with_model(PROVIDER, MODEL)
     resp = await chat.send_message(UserMessage(text=f"Azienda: {nome}"))
     try:

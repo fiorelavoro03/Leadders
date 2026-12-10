@@ -1,0 +1,30 @@
+# Render Blueprint — backend Leadders (FastAPI).
+# TODO deploy: creare il servizio da questo file (o configurarlo manualmente in
+# dashboard con gli stessi valori) e compilare le variabili segnate sync: false.
+services:
+  - type: web
+    name: leadders-api
+    runtime: python
+    rootDir: backend
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn server:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /
+    envVars:
+      - key: MONGO_URL
+        sync: false
+      - key: DB_NAME
+        value: leadders
+      - key: JWT_SECRET
+        generateValue: true
+      - key: ADMIN_EMAIL
+        sync: false
+      - key: ADMIN_PASSWORD
+        generateValue: true
+      - key: ADMIN_NAME
+        sync: false
+      - key: CORS_ORIGINS
+        value: https://leadders.it,https://www.leadders.it
+      - key: WEBHOOK_CRON_SECRET
+        generateValue: true
+      - key: PYTHON_VERSION
+        value: 3.12.0
