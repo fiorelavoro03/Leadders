@@ -10,6 +10,10 @@
 // Via delle Cisternole 145 int. 01, Frascati (RM).
 // Gabriele NON possiede l'iscrizione OAM: nessun numero OAM va inventato
 // per lui (vedi oam / oam_note). Il codice fiscale NON va mai nel repo.
+// Email di contatto e privacy confermata da Gabriele (2026-12-10):
+// lead.ders.bank@gmail.com. È solo l'indirizzo di contatto: la ragione
+// sociale resta Fiore Gabriele (ditta individuale), non "Leadders Bank",
+// e Leadders non è una banca.
 // I campi con [TODO: ...] non sono inventati: restano da confermare
 // prima di qualsiasi pubblicazione in produzione.
 export const LEGAL = {
@@ -22,8 +26,8 @@ export const LEGAL = {
   oam: "Non iscritto OAM",
   oam_note:
     "Leadders è gestita da Fiore Gabriele, che non è iscritto OAM. Le richieste vengono indirizzate a consulenti indipendenti iscritti OAM; il numero di iscrizione OAM è indicato per ciascun consulente quando disponibile.",
-  email: "[TODO: email di contatto — da confermare, non inventare]",
-  email_privacy: "[TODO: email per richieste privacy — da confermare, non inventare]",
+  email: "lead.ders.bank@gmail.com",
+  email_privacy: "lead.ders.bank@gmail.com",
   pec: "[TODO: PEC, se presente — da confermare]",
   dpo: "[TODO: contatti del DPO, oppure «non nominato» — da confermare]",
   conservazione_lead: "[TODO: es. 24 mesi dall'ultimo contatto — da confermare]",
