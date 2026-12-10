@@ -15,15 +15,15 @@ const FINALITA = [
 ];
 
 const FORNITORI = [
-  ["Emergent", "Hosting dell'applicazione e del database, invio email di servizio", "[DA COMPILARE: paese / regione dei dati]"],
+  ["Emergent", "Hosting dell'applicazione e del database, invio email di servizio", "[TODO: paese / regione dei dati — da confermare]"],
   ["Cloudflare", "Rete di distribuzione e protezione del sito", "UE / USA"],
   ["Anthropic (Claude), tramite Emergent", "Assistente AI che conduce la verifica in chat", "USA"],
   ["Openapi.it / InfoCamere", "Verifica dei dati dell'azienda datrice di lavoro", "Italia"],
   ["Tavily", "Ricerca di notizie pubbliche sull'azienda datrice di lavoro", "USA"],
   ["Twilio", "Invio di SMS / WhatsApp di ricontatto (se attivato)", "USA"],
-  ["PostHog, tramite Emergent", "Statistiche di utilizzo, solo con consenso", "[DA COMPILARE: UE / USA]"],
+  ["PostHog, tramite Emergent", "Statistiche di utilizzo, solo con consenso", "[TODO: UE / USA — da confermare]"],
   ["Meta, Google Analytics, TikTok", "Misurazione campagne, solo con consenso e se attivati", "USA / extra UE"],
-  ["[DA COMPILARE: altri servizi]", "[DA COMPILARE: es. CRM esterno via webhook, newsletter, pagamenti]", "[DA COMPILARE]"],
+  ["[TODO: altri servizi — da confermare]", "[TODO: es. CRM esterno via webhook, newsletter, pagamenti — da confermare]", "[TODO]"],
 ];
 
 const H2 = ({ children }) => <h2 className="font-display text-base md:text-lg font-bold">{children}</h2>;
@@ -63,6 +63,8 @@ export default function PrivacyPolicy() {
         <section className="space-y-3">
           <H2>1. Titolare del trattamento</H2>
           <P>{LEGAL.ragione_sociale}, {LEGAL.sede}, P.IVA {LEGAL.piva}. Email: <MailLink email={LEGAL.email_privacy} testid="privacy-email" /> · PEC: {LEGAL.pec}.</P>
+          <P>Attività: {LEGAL.attivita}. Inizio attività: {LEGAL.inizio_attivita}.</P>
+          <P>{LEGAL.oam_note}</P>
           <P>Responsabile della protezione dei dati (DPO): {LEGAL.dpo}.</P>
         </section>
 
@@ -97,7 +99,7 @@ export default function PrivacyPolicy() {
 
         <section className="space-y-3">
           <H2>7. Trasferimenti fuori dall'Unione europea</H2>
-          <P>Alcuni fornitori hanno sede o infrastrutture negli Stati Uniti o in altri paesi extra UE. In questi casi il trasferimento avviene sulla base di: [DA COMPILARE: garanzie verificate per ciascun fornitore, es. decisione di adeguatezza UE-USA Data Privacy Framework o clausole contrattuali standard].</P>
+          <P>Alcuni fornitori hanno sede o infrastrutture negli Stati Uniti o in altri paesi extra UE. In questi casi il trasferimento avviene sulla base di: [TODO: garanzie verificate per ciascun fornitore, es. decisione di adeguatezza UE-USA Data Privacy Framework o clausole contrattuali standard — da confermare].</P>
         </section>
 
         <section className="space-y-3">
