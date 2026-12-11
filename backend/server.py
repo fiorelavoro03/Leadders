@@ -1110,6 +1110,15 @@ async def export_consents(current=Depends(get_current_user)):
 
 app.include_router(api_router)
 
+
+# ---------- Health check Render (solo test) ----------
+# Render controlla GET / alla radice: prima non esisteva nessuna rotta
+# sull'app (la rotta "/" era solo su /api), quindi rispondeva 404 e il
+# deploy veniva ucciso. Questa rotta non tocca il database e non richiede auth.
+@app.get("/")
+async def health_root():
+    return {"ok": True, "service": "leadders-api"}
+
 _cors_env = (dotenv_values(ROOT_DIR / '.env').get('CORS_ORIGINS') or os.environ.get('CORS_ORIGINS', '')).strip()
 ALLOWED_ORIGINS = [o.strip().rstrip('/') for o in _cors_env.split(',') if o.strip() and o.strip() != '*']
 # Fallback sicuro: solo il dominio del prodotto (mai riflettere origini arbitrarie con credenziali)
