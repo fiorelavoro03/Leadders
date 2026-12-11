@@ -1,6 +1,5 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "_TODO": "Sostituire https://leadders-api.onrender.com con l'URL reale del servizio Render prima del deploy di produzione (vedi deploy-prep-2026-12-10.md).",
   "rewrites": [
     {
       "source": "/api/(.*)",
